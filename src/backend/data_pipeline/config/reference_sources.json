@@ -1,0 +1,247 @@
+[
+  {
+    "id": "baidu_astar",
+    "name": "百度之星·程序设计大赛",
+    "official": "https://star.baidu.com/#/program-design-match2026",
+    "type": "competition",
+    "terms": [
+      "百度之星",
+      "程序设计"
+    ],
+    "entries": [
+      {
+        "url": "https://star.baidu.com/#/program-design-match2026",
+        "scope": "官方赛事页面"
+      },
+      {
+        "url": "https://www.cuit.edu.cn/info/1006/16824.htm",
+        "scope": "校内省赛通知",
+        "selector": ".v_news_content"
+      }
+    ]
+  },
+  {
+    "id": "c4",
+    "name": "中国高校计算机大赛",
+    "official": "https://www.appcontest.net/home/",
+    "type": "competition",
+    "terms": [
+      "中国高校计算机大赛"
+    ],
+    "entries": [
+      {
+        "url": "https://www.appcontest.net/home/",
+        "scope": "官方移动应用创新分赛页面"
+      },
+      {
+        "url": "https://jcsysx.shmtu.edu.cn/2026/1204/c12467a334423/page.htm",
+        "scope": "高校系列赛通知",
+        "selector": ".wp_articlecontent"
+      }
+    ],
+    "official_note": "登记的是移动应用创新分赛官网，本次另有高校系列赛通知作为采集备选。"
+  },
+  {
+    "id": "huawei_ict",
+    "name": "华为 ICT 大赛",
+    "official": "https://e.huawei.com/cn/talent/ict-academy/#/ict-contest",
+    "type": "competition",
+    "terms": [
+      "华为ICT大赛"
+    ],
+    "entries": [
+      {
+        "url": "https://e-file.huawei.com/marketingcloud/pep/asset/20000001/Material/d669576d54064e609b5b87924aa24be2/M3T1A669N1301556209789747400/%E5%8D%8E%E4%B8%BAICT%E5%A4%A7%E8%B5%9B%E6%89%8B%E5%86%8C2026-2027.pdf",
+        "scope": "主办方手册"
+      },
+      {
+        "url": "https://www.jwc.ynu.edu.cn/info/1009/4393.htm",
+        "scope": "校内通知",
+        "selector": ".v_news_content"
+      }
+    ]
+  },
+  {
+    "id": "robomaster",
+    "name": "全国大学生机器人大赛 RoboMaster",
+    "official": "https://www.robomaster.com/",
+    "type": "competition",
+    "terms": [
+      "RoboMaster",
+      "机甲大师"
+    ],
+    "entries": [
+      {
+        "url": "https://www.robomaster.com/zh-CN/robo/rm",
+        "scope": "官方赛项介绍",
+        "selector": ".match-content"
+      },
+      {
+        "url": "https://www.robomaster.com/zh-CN/resource/announcement/competition",
+        "scope": "官方赛事公告栏"
+      }
+    ]
+  },
+  {
+    "id": "smartcar",
+    "name": "全国大学生智能汽车竞赛",
+    "official": "https://www.smartcar.zone/",
+    "type": "competition",
+    "terms": [
+      "全国大学生智能汽车竞赛"
+    ],
+    "entries": [
+      {
+        "url": "https://www.smartcar.zone/",
+        "scope": "组委会公告栏"
+      },
+      {
+        "url": "https://eee.wzu.edu.cn/info/1022/36240.htm",
+        "scope": "校内转发预报名通知",
+        "selector": ".v_news_content"
+      }
+    ]
+  },
+  {
+    "id": "robot_creation",
+    "name": "中国高校智能机器人创意大赛",
+    "official": "https://www.robotcontest.cn/",
+    "type": "competition",
+    "terms": [
+      "智能机器人创意大赛"
+    ],
+    "entries": [
+      {
+        "url": "https://www.robotcontest.cn/",
+        "scope": "组委会公告栏"
+      },
+      {
+        "url": "https://www2.scut.edu.cn/smae/2026/0114/c20619a617322/page.htm",
+        "scope": "校内分赛通知",
+        "selector": ".wp_articlecontent"
+      }
+    ]
+  },
+  {
+    "id": "century_cup",
+    "name": "“21世纪杯”全国英语演讲比赛",
+    "official": "https://contest.i21st.cn/",
+    "type": "competition",
+    "terms": [
+      "世纪杯",
+      "英语演讲"
+    ],
+    "entries": [
+      {
+        "url": "https://contest.i21st.cn/article/final/7101_1.html",
+        "scope": "主办方全国赛通知",
+        "selector": ".bodyBoxBg"
+      },
+      {
+        "url": "https://contest.i21st.cn/",
+        "scope": "主办方公告栏"
+      }
+    ]
+  },
+  {
+    "id": "mcm_icm",
+    "name": "美国大学生数学建模竞赛 MCM/ICM",
+    "official": "https://www.comap.org/contests/mcm-icm",
+    "type": "competition",
+    "terms": [
+      "MCM",
+      "ICM"
+    ],
+    "entries": [
+      {
+        "url": "https://www.comap.org/contests/mcm-icm",
+        "scope": "COMAP 官方赛历与竞赛介绍"
+      },
+      {
+        "url": "https://www.contest.comap.com/undergraduate/contests/mcm/flyer/2027_MCM-ICM_Flyer.pdf",
+        "scope": "COMAP 官方赛事传单"
+      },
+      {
+        "url": "https://www.contest.comap.org/undergraduate/contests/mcm/instructions.html",
+        "scope": "COMAP 报名与规则"
+      }
+    ]
+  },
+  {
+    "id": "neccs",
+    "name": "全国大学生英语竞赛",
+    "official": "https://neccs.saikr.com/",
+    "type": "competition",
+    "terms": [
+      "全国大学生英语竞赛"
+    ],
+    "entries": [
+      {
+        "url": "https://neccs.saikr.com/",
+        "scope": "赛事报名平台"
+      },
+      {
+        "url": "https://xspace.njust.edu.cn/_upload/article/files/27/e4/43e2abf044d6b420db1c9007d209/71d3c767-867d-409b-a978-fcb97cbae5b8.pdf",
+        "scope": "高校公布的赛事通知附件"
+      }
+    ]
+  },
+  {
+    "id": "ccpc",
+    "name": "中国大学生程序设计竞赛（CCPC）",
+    "official": "https://ccpc.io/",
+    "type": "competition",
+    "terms": [
+      "中国大学生程序设计竞赛"
+    ],
+    "entries": [
+      {
+        "url": "https://ccpc.io/uploads/20260317/%E7%AC%AC%E5%8D%81%E4%B8%80%E5%B1%8A%E4%B8%AD%E5%9B%BD%E5%A4%A7%E5%AD%A6%E7%94%9F%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E7%AB%9E%E8%B5%9B%E6%80%BB%E5%86%B3%E8%B5%9B%E9%82%80%E8%AF%B7%E5%87%BD_%E7%9B%96%E7%AB%A0%E7%89%88.pdf",
+        "scope": "组委会总决赛邀请函"
+      },
+      {
+        "url": "https://ccpc.io/intro/352",
+        "scope": "官方赛事介绍"
+      }
+    ]
+  },
+  {
+    "id": "huawei_codecraft",
+    "name": "华为软件精英挑战赛",
+    "official": "https://developer.huaweicloud.com/hackathon",
+    "type": "competition",
+    "terms": [
+      "华为软件精英挑战赛"
+    ],
+    "entries": [
+      {
+        "url": "https://www.huaweicloud.com/news/2026/20260517153529145.html",
+        "scope": "主办方总决赛公告"
+      },
+      {
+        "url": "https://bbs.huaweicloud.com/live/competition_live/202603231900.html",
+        "scope": "主办方报名宣讲"
+      }
+    ]
+  },
+  {
+    "id": "storage",
+    "name": "全国大学生信息存储技术竞赛",
+    "official": "https://competition.huaweicloud.com/information/1000041751/introduction",
+    "type": "competition",
+    "terms": [
+      "大学生信息存储技术竞赛"
+    ],
+    "entries": [
+      {
+        "url": "https://competition.huaweicloud.com/information/1000041751/introduction",
+        "scope": "主办方首届赛事平台"
+      },
+      {
+        "url": "https://news.hust.edu.cn/info/1003/54465.htm",
+        "scope": "主办高校第二届赛况"
+      }
+    ],
+    "official_note": "华为云首届赛事页面，第二届主办高校为华中科技大学；未确认持续维护的总官网。"
+  }
+]

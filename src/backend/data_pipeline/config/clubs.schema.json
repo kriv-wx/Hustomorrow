@@ -1,0 +1,121 @@
+{
+  "entity": "club",
+  "label": "社团",
+  "description": "社团数据由 Web 管理端维护，App 只读；不采集个人联系方式。",
+  "form_fields": [
+    {
+      "key": "name",
+      "label": "社团名称",
+      "type": "text",
+      "required": true,
+      "max_length": 50,
+      "placeholder": "如：华中科技大学机器人协会"
+    },
+    {
+      "key": "category",
+      "label": "类别",
+      "type": "select",
+      "required": true,
+      "options": [
+        "学术科技",
+        "文艺",
+        "体育",
+        "公益",
+        "创新创业",
+        "其他"
+      ]
+    },
+    {
+      "key": "college",
+      "label": "所属学院/指导单位",
+      "type": "select",
+      "required": true,
+      "options": [
+        "校级社团",
+        "计算机科学与技术学院",
+        "机械科学与工程学院",
+        "生命科学与技术学院",
+        "同济医学院",
+        "其他"
+      ]
+    },
+    {
+      "key": "summary",
+      "label": "一句话简介",
+      "type": "textarea",
+      "required": true,
+      "max_length": 100,
+      "help": "App 列表页直接展示"
+    },
+    {
+      "key": "official_url",
+      "label": "官网链接",
+      "type": "url",
+      "required": true,
+      "pattern": "^https://",
+      "help": "学校官网、社团主页或公众号文章；不使用个人联系方式"
+    },
+    {
+      "key": "description",
+      "label": "详细介绍",
+      "type": "textarea",
+      "required": false,
+      "max_length": 2000,
+      "format": "plain_text",
+      "help": "纯文本或 Markdown，不保存原始 HTML"
+    },
+    {
+      "key": "logo_url",
+      "label": "Logo",
+      "type": "image",
+      "required": false,
+      "help": "可选，管理端上传后保存图片 URL"
+    }
+  ],
+  "system_fields": [
+    {
+      "key": "id",
+      "type": "integer",
+      "note": "数据库主键"
+    },
+    {
+      "key": "slug",
+      "type": "string",
+      "note": "稳定标识，创建后不建议修改；批量导入按 slug 匹配"
+    },
+    {
+      "key": "status",
+      "type": "enum",
+      "options": [
+        "draft",
+        "published",
+        "hidden"
+      ],
+      "default": "draft",
+      "note": "App 只返回 published"
+    },
+    {
+      "key": "sort_order",
+      "type": "integer",
+      "default": 0
+    },
+    {
+      "key": "updated_at",
+      "type": "datetime"
+    },
+    {
+      "key": "updated_by",
+      "type": "string"
+    }
+  ],
+  "app_display_fields": [
+    "name",
+    "category",
+    "college",
+    "summary",
+    "description",
+    "official_url",
+    "logo_url"
+  ],
+  "privacy": "不采集、不保存、不展示邮箱、手机号、成员名单等个人信息；联系方式统一使用 official_url。"
+}

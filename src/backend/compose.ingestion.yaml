@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ingestion
+      POSTGRES_USER: ingestion
+      POSTGRES_PASSWORD: local-ingestion-only
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - ingestion-db:/var/lib/postgresql/data
+      - ./ingestion.preview.sql:/docker-entrypoint-initdb.d/10-ingestion.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "ingestion", "-d", "ingestion"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+volumes:
+  ingestion-db:
