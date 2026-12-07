@@ -1,0 +1,59 @@
+[
+  {
+    "id": "cet_set",
+    "name": "全国大学英语四、六级考试（湖北考区）",
+    "official": "https://www.hbea.edu.cn/html/cet/index.html",
+    "type": "exam",
+    "terms": [
+      "四、六级"
+    ],
+    "entries": [
+      {
+        "url": "https://cet.neea.edu.cn/xhtml1/report/2609/1-1.htm",
+        "scope": "中国教育考试网公告",
+        "selector": "#ReportIDtext"
+      },
+      {
+        "url": "https://www.neea.edu.cn/html1/report/2609/1-1.htm",
+        "scope": "中国教育考试网公告",
+        "selector": "#ReportIDtext"
+      }
+    ],
+    "index": {
+      "url": "https://www.hbea.edu.cn/html/cet/index.html",
+      "links": "a[href*='/html/']",
+      "link_pattern": "/html/\\d{4}-\\d{2}/(?P<number>\\d+)\\.html",
+      "title_pattern": "报名",
+      "selector": ".article-box",
+      "scope": "湖北省教育考试院四六级栏目"
+    }
+  },
+  {
+    "id": "ruankao",
+    "name": "全国计算机技术与软件专业技术资格（水平）考试",
+    "official": "https://bm.ruankao.org.cn/sign/welcome",
+    "type": "exam",
+    "terms": [
+      "计算机技术与软件",
+      "资格"
+    ],
+    "entries": [
+      {
+        "url": "https://rsj.sh.gov.cn/tkwap_17826/20260811/t0035_1443017.html",
+        "scope": "上海人社局地区报考通知",
+        "selector": "#ivs_content"
+      },
+      {
+        "url": "https://www.miiteec.org.cn/news_details?code=17726402B5ZXG7PC",
+        "scope": "工信部考试中心工作安排",
+        "selector": ".news_details"
+      }
+    ],
+    "index": {
+      "url": "https://bm.ruankao.org.cn/sign/welcome",
+      "feed": "ruankao_sign",
+      "province": "湖北",
+      "scope": "全国软考报名门户（湖北考区）"
+    }
+  }
+]

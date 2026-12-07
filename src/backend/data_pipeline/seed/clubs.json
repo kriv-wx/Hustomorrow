@@ -1,0 +1,38 @@
+[
+  {
+    "slug": "example-academic-club",
+    "name": "示例社团（学术科技类，请替换）",
+    "category": "学术科技",
+    "college": "校级社团",
+    "summary": "示例数据：正式内容由 Web 管理端录入。",
+    "description": "这是一条示例数据，用于验证社团列表与详情页的字段展示。正式数据请通过管理端写入数据库。",
+    "official_url": "https://www.hust.edu.cn/",
+    "logo_url": null,
+    "status": "draft",
+    "sort_order": 0
+  },
+  {
+    "slug": "example-arts-club",
+    "name": "示例社团（文艺类，请替换）",
+    "category": "文艺",
+    "college": "其他",
+    "summary": "示例数据：一句话简介不超过 100 字。",
+    "description": "示例数据，请替换为真实社团介绍。",
+    "official_url": "https://www.hust.edu.cn/",
+    "logo_url": null,
+    "status": "draft",
+    "sort_order": 1
+  },
+  {
+    "slug": "example-tech-club",
+    "name": "示例社团（创新创业类，请替换）",
+    "category": "创新创业",
+    "college": "计算机科学与技术学院",
+    "summary": "示例数据：正式社团信息由管理端维护。",
+    "description": "示例数据，请替换为真实社团介绍。",
+    "official_url": "https://www.hust.edu.cn/",
+    "logo_url": null,
+    "status": "draft",
+    "sort_order": 2
+  }
+]

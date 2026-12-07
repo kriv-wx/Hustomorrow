@@ -8,11 +8,11 @@ Hustomorrow 面向高校学生，汇总赛事通知、报名截止时间和导�
 
 ```powershell
 py -3.14 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r src/backend/requirements-crawler.txt
-.\.venv\Scripts\python.exe src/backend/crawler/challenge_cup_crawler.py
+.\.venv\Scripts\python.exe -m pip install -r src/backend/requirements-scraping.txt
+.\.venv\Scripts\python.exe src/backend/data_pipeline/crawl_competitions.py challenge_entrepreneurship --latest-only
 ```
 
-脚本需要访问公告官网，成功后将 UTF-8 文本写到 `src/backend/crawler/crawler_results/`。失败时请查看终端显示的来源和错误。
+脚本需要访问公告官网，成功后将最新通知写入 `src/backend/data_pipeline/data/txt/latest/`。赛事名单、批量采集、去重、定时任务和入库见 [采集与入库说明](src/backend/data_pipeline/README.md)。
 
 ## 部署状态
 
