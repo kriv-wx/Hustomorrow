@@ -1,0 +1,11 @@
+alembic>=1.16,<2
+argon2-cffi>=25,<26
+fastapi>=0.116,<1
+httpx>=0.28,<1
+psycopg[binary]>=3.2,<4
+pydantic-settings>=2.10,<3
+PyJWT>=2.10,<3
+pytest>=8,<10
+redis>=6.4,<8
+SQLAlchemy>=2.0,<2.1
+uvicorn[standard]>=0.35,<1
