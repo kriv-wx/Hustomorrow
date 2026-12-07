@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+crawler_results/
+node_modules/
+.gradle/
+local.properties
+/dist/
+校园赛事订阅与导师信息聚合平台-团队协作稿.md
