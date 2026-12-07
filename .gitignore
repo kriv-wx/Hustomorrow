@@ -8,7 +8,9 @@ htmlcov/
 .env
 .env.*
 !.env.example
-crawler_results/
+!.env.ingestion.example
+/src/backend/data_pipeline/data/
+/src/backend/.secrets/
 node_modules/
 .gradle/
 local.properties

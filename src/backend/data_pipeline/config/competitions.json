@@ -1,0 +1,517 @@
+[
+  {
+    "id": "innovation",
+    "name": "中国国际大学生创新大赛（原互联网+）",
+    "official": "https://cy.ncss.cn/",
+    "type": "competition",
+    "terms": [
+      "中国国际大学生创新大赛"
+    ],
+    "entries": [
+      {
+        "url": "https://www.moe.gov.cn/srcsite/A08/s5672/202607/t20260731_1445670.html",
+        "scope": "主管部门通知",
+        "selector": "#downloadContent"
+      },
+      {
+        "url": "https://hudong.moe.gov.cn/srcsite/A08/s5672/202607/t20260731_1445670.html",
+        "scope": "主管部门通知",
+        "selector": "#downloadContent"
+      }
+    ],
+    "index": {
+      "url": "https://cy.ncss.cn/information/dsdtlist?typeCode=CYDS_2TH_DSDT&pageIndex=0&pageSize=10",
+      "links": "a[href^='/information/']",
+      "link_pattern": "/information/[0-9a-f]{32}",
+      "title_pattern": "创新大赛|大赛|通知|报名|赛",
+      "scope": "教育部大赛动态",
+      "attachments": [
+        "cy.ncss.cn",
+        "t1.chei.com.cn",
+        "t2.chei.com.cn",
+        "t3.chei.com.cn",
+        "t4.chei.com.cn"
+      ]
+    }
+  },
+  {
+    "id": "challenge_academic",
+    "name": "“挑战杯”全国大学生课外学术科技作品竞赛",
+    "official": "https://www.tiaozhanbei.net/",
+    "type": "competition",
+    "terms": [
+      "课外学术科技作品竞赛"
+    ],
+    "entries": [
+      {
+        "url": "https://www.tiaozhanbei.net/article/15795/",
+        "scope": "组委会赛事通知",
+        "selector": "article"
+      },
+      {
+        "url": "https://2025.tiaozhanbei.net/media/ckeditor_uploads/49/2025/06/13/1.%E2%80%9C%E6%8C%91%E6%88%98%E6%9D%AF%E2%80%9D%E5%85%A8%E5%9B%BD%E5%A4%A7%E5%AD%A6%E7%94%9F%E8%AF%BE%E5%A4%96%E5%AD%A6%E6%9C%AF%E7%A7%91%E6%8A%80%E4%BD%9C%E5%93%81%E7%AB%9E%E8%B5%9B%E7%AB%A0%E7%A8%8B.pdf",
+        "scope": "组委会章程附件"
+      }
+    ],
+    "index": {
+      "url": "https://www.tiaozhanbei.net/tzb/notice",
+      "links": "a[href^='/article/']",
+      "title_pattern": "课外学术科技作品竞赛.*(?:通知|竞赛来啦|报名|申报|规程)",
+      "link_pattern": "/article/(?P<number>\\d+)/",
+      "selector": "article",
+      "scope": "挑战杯课外学术组委会通知"
+    }
+  },
+  {
+    "id": "challenge_entrepreneurship",
+    "name": "“挑战杯”中国大学生创业计划竞赛",
+    "official": "https://www.tiaozhanbei.net/",
+    "type": "competition",
+    "terms": [
+      "中国大学生创业计划竞赛"
+    ],
+    "entries": [
+      {
+        "url": "https://www.tiaozhanbei.net/article/15842/",
+        "scope": "组委会通知",
+        "selector": "article"
+      }
+    ],
+    "index": {
+      "url": "https://www.tiaozhanbei.net/tzb/notice",
+      "links": "a[href^='/article/']",
+      "title_pattern": "中国大学生创业计划竞赛",
+      "link_pattern": "/article/(?P<number>\\d+)/",
+      "selector": "article",
+      "scope": "挑战杯创业计划组委会通知",
+      "require_schedule": false
+    }
+  },
+  {
+    "id": "icpc",
+    "name": "ACM-ICPC 国际大学生程序设计竞赛",
+    "official": "https://icpc.global/",
+    "type": "competition",
+    "terms": [
+      "ICPC"
+    ],
+    "entries": [
+      {
+        "url": "https://registration.nerc.icpc.global/regionals/finder/aec",
+        "scope": "官方亚东区域赛赛历"
+      },
+      {
+        "url": "https://icpc.pku.edu.cn/tzgg/",
+        "scope": "ICPC 北京总部公告栏",
+        "selector": ".article"
+      },
+      {
+        "url": "https://news.nuaa.edu.cn/2026/1109/c740a417215/page.htm",
+        "scope": "南京站承办高校赛况",
+        "selector": ".wp_articlecontent"
+      }
+    ],
+    "index": {
+      "url": "https://icpc.pku.edu.cn/tzgg/",
+      "links": ".article li a[href]",
+      "title_pattern": "ICPC.*(?:邀请函|参赛指南|报名指南)",
+      "link_pattern": "/tzgg/[a-f0-9]{32}\\.htm",
+      "scope": "ICPC 北京总部最新参赛公告"
+    }
+  },
+  {
+    "id": "nscscc",
+    "name": "全国大学生计算机系统能力大赛",
+    "official": "https://www.csc-he.cn/",
+    "type": "competition",
+    "terms": [
+      "计算机系统能力大赛"
+    ],
+    "entries": [
+      {
+        "url": "https://www.nscscc.com/?p=940",
+        "scope": "CPU设计分赛决赛通知",
+        "selector": ".entry-content"
+      },
+      {
+        "url": "https://www.nscscc.com/?page_id=467",
+        "scope": "CPU设计分赛报名",
+        "selector": ".entry-content"
+      },
+      {
+        "url": "https://due.xjtu.edu.cn/info/1172/9851.htm",
+        "scope": "校内通知",
+        "selector": ".v_news_content"
+      }
+    ],
+    "official_note": "总入口为系统能力产学研网站，CPU 设计分赛使用龙芯杯公开通知。",
+    "index": {
+      "url": "https://www.nscscc.com/",
+      "links": ".wp-block-post-title a[href]",
+      "title_pattern": "计算机系统能力大赛.*通知",
+      "link_pattern": "/\\?p=(?P<number>\\d+)",
+      "selector": ".entry-content",
+      "scope": "龙芯杯分赛最新通知"
+    }
+  },
+  {
+    "id": "lanqiao",
+    "name": "蓝桥杯全国软件和信息技术专业人才大赛",
+    "official": "https://dasai.lanqiao.cn/",
+    "type": "competition",
+    "terms": [
+      "蓝桥杯"
+    ],
+    "entries": [
+      {
+        "url": "https://dasai.lanqiao.cn/notices/3004",
+        "scope": "组委会赛程附件",
+        "adapter": "lanqiao"
+      }
+    ],
+    "index": {
+      "url": "https://www.guoxinlanqiao.com/api/news/find?status=1&project=dasai&progid=20&pageno=1&pagesize=10",
+      "feed": "lanqiao",
+      "title_pattern": "蓝桥杯.*(?:大赛|竞赛|比赛)|(?:大赛|竞赛|比赛).*蓝桥杯",
+      "limit": 10,
+      "scope": "组委会大赛通知"
+    }
+  },
+  {
+    "id": "software_cup",
+    "name": "“中国软件杯”大学生软件设计大赛",
+    "official": "https://www.cnsoftbei.com/",
+    "type": "competition",
+    "terms": [
+      "中国软件杯",
+      "软件设计"
+    ],
+    "entries": [
+      {
+        "url": "https://www.cnsoftbei.com/",
+        "scope": "官方赛事页面"
+      },
+      {
+        "url": "https://qihang.hrbeu.edu.cn/2026/0531/c3223a349416/page.htm",
+        "scope": "校内转发通知"
+      }
+    ],
+    "index": {
+      "url": "https://www.cnsoftbei.com/list-1-1.html",
+      "links": "a[href*='content-']",
+      "link_pattern": "/content-\\d+-(?P<number>\\d+)-\\d+\\.html",
+      "title_pattern": "软件杯|大赛",
+      "selector": ".layout_cont",
+      "scope": "官网新闻动态"
+    }
+  },
+  {
+    "id": "aic",
+    "name": "全球校园人工智能算法精英大赛",
+    "official": "https://www.aicomp.cn/",
+    "type": "competition",
+    "terms": [
+      "算法",
+      "大赛"
+    ],
+    "entries": [
+      {
+        "url": "https://www.aicomp.cn/wp-content/uploads/2026/04/%E5%85%B3%E4%BA%8E%E4%B8%BE%E5%8A%9E%E7%AC%AC%E5%85%AB%E5%B1%8AAIC%E7%AE%97%E6%B3%95%E5%A4%A7%E8%B5%9B%E7%9A%84%E9%80%9A%E7%9F%A5-2.pdf",
+        "scope": "组委会通知附件"
+      },
+      {
+        "url": "https://www.aicomp.cn/",
+        "scope": "官方赛事页面"
+      }
+    ],
+    "official_note": "官网当前名称为全球校园人工智能算法精英大赛。",
+    "index": {
+      "url": "https://www.aicomp.cn/",
+      "links": "li a[href]",
+      "title_pattern": "全球校园人工智能算法精英大赛.*通知",
+      "link_pattern": "/notice/(?:notice-\\d+/)?(?P<number>\\d+)\\.html",
+      "scope": "算法精英大赛最新公告"
+    }
+  },
+  {
+    "id": "robocon",
+    "name": "全国大学生机器人大赛 RoboCon",
+    "official": "https://www.robocon.org.cn/",
+    "type": "competition",
+    "terms": [
+      "ROBOCON",
+      "机器人大赛"
+    ],
+    "entries": [
+      {
+        "url": "https://30049936.s21i.faiusr.com/61/1/ABUIABA9GAAg1NPD1AYogIiIqgU.pdf",
+        "scope": "组委会赛事文件附件"
+      },
+      {
+        "url": "https://www.robocon.org.cn/h-col-104.html",
+        "scope": "官方赛事栏目"
+      },
+      {
+        "url": "https://www.cnrobocon.net/",
+        "scope": "赛事历史官网"
+      }
+    ],
+    "index": {
+      "url": "https://www.robocon.org.cn/h-col-104.html",
+      "links": "a[href*='/sys-nd/']",
+      "link_pattern": "/sys-nd/(?P<number>\\d+)\\.html",
+      "title_pattern": "报名|通知|规则|赛程|大赛|竞赛|赛事",
+      "selector": ".jz_web_content",
+      "attachments": [
+        "www.robocon.org.cn",
+        "download.s21i.co99.net",
+        "30049936.s21i.faiusr.com",
+        "30049936.s21i.co99.net"
+      ],
+      "limit": 10,
+      "scope": "官网赛事动态",
+      "require_schedule": false
+    }
+  },
+  {
+    "id": "computer_design",
+    "name": "中国大学生计算机设计大赛",
+    "official": "https://jsjds.blcu.edu.cn/",
+    "type": "competition",
+    "terms": [
+      "中国大学生计算机设计大赛"
+    ],
+    "entries": [
+      {
+        "url": "https://jsjds.blcu.edu.cn/",
+        "scope": "组委会公告栏"
+      },
+      {
+        "url": "https://sit.cdcas.edu.cn/rootfiles/2026/04/10/1777387725125510-1777387725397950.pdf",
+        "scope": "高校公布的组委会函件"
+      }
+    ],
+    "index": {
+      "url": "https://jsjds.blcu.edu.cn/",
+      "links": "li a[href]",
+      "title_pattern": "中国大学生计算机设计大赛.*(?:通知|公告|公示)",
+      "link_pattern": "/info/\\d+/(?P<number>\\d+)\\.htm",
+      "scope": "计算机设计大赛最新公告"
+    }
+  },
+  {
+    "id": "cumcm",
+    "name": "全国大学生数学建模竞赛",
+    "official": "https://www.mcm.edu.cn/",
+    "type": "competition",
+    "terms": [
+      "全国大学生数学建模竞赛"
+    ],
+    "entries": [
+      {
+        "url": "https://www.cmathc.org.cn/cumcm/tzgg/418.html",
+        "scope": "2026 年竞赛第一次通知",
+        "selector": "#maximg"
+      },
+      {
+        "url": "https://www.mcm.edu.cn/upload_cn/node/779/D3txF20S95f4041e22b41b4a1f9e0e22ac8a1389.pdf",
+        "scope": "组委会第一次通知附件"
+      },
+      {
+        "url": "https://www.cmathc.org.cn/mcm/tz_3/",
+        "scope": "学会公告栏"
+      }
+    ],
+    "index": {
+      "url": "https://www.cmathc.org.cn/cumcm/tzgg/",
+      "links": "li a[href]",
+      "title_pattern": "全国大学生数学建模竞赛.*(?:通知|通报|公告)",
+      "link_pattern": "/cumcm/tzgg/\\d+\\.html",
+      "selector": "#maximg",
+      "scope": "数学建模组委会栏目最新通知"
+    }
+  },
+  {
+    "id": "cmc",
+    "name": "全国大学生数学竞赛",
+    "official": "https://www.cmathc.org.cn/",
+    "type": "competition",
+    "terms": [
+      "全国大学生数学竞赛"
+    ],
+    "entries": [
+      {
+        "url": "https://www.cmathc.org.cn/jianjie/",
+        "scope": "官方竞赛简介"
+      },
+      {
+        "url": "https://www.cmathc.org.cn/",
+        "scope": "组委会公告栏"
+      }
+    ],
+    "index": {
+      "url": "https://www.cmathc.org.cn/tzxz/",
+      "links": "li a[href]",
+      "title_pattern": "全国大学生数学竞赛的通知",
+      "link_pattern": "/static/upload/file/(?:[^/]+/)*[^/]+\\.pdf",
+      "scope": "全国大学生数学竞赛最新赛务通知"
+    }
+  },
+  {
+    "id": "fltrp",
+    "name": "外研社全国大学生英语系列赛（外语能力大赛英语组）",
+    "official": "https://ucc.fltrp.com/",
+    "type": "competition",
+    "terms": [
+      "外研社",
+      "理解当代中国"
+    ],
+    "entries": [
+      {
+        "url": "https://ucc.fltrp.com/c/2026-04-15/517928.shtml",
+        "scope": "主办方 2026 大赛通知"
+      },
+      {
+        "url": "https://ucc.fltrp.com/news/index.shtml",
+        "scope": "主办方大赛资讯栏",
+        "selector": ".text-list"
+      },
+      {
+        "url": "https://wgy.hue.edu.cn/2026/0417/c19635a197766/page.htm",
+        "scope": "高校转发大赛通知",
+        "selector": ".wp_articlecontent"
+      }
+    ],
+    "official_note": "采集当前“外研社·国才杯”“理解当代中国”全国大学生外语能力大赛相关信息。",
+    "index": {
+      "url": "https://ucc.fltrp.com/news/index.shtml",
+      "links": ".text-list li a[href]",
+      "title_pattern": "英语组.*(?:通知|报名|须知)",
+      "link_pattern": "/c/20\\d{2}-\\d{2}-\\d{2}/\\d+\\.shtml",
+      "selector": ".detail",
+      "scope": "外研社官网最新英语组公告"
+    }
+  },
+  {
+    "id": "nuedc",
+    "name": "全国大学生电子设计竞赛",
+    "official": "https://nuedc-training.com.cn/",
+    "type": "competition",
+    "terms": [
+      "全国大学生电子设计竞赛"
+    ],
+    "entries": [
+      {
+        "url": "https://nuedc-training.com.cn/index/news/details/new_id/353",
+        "scope": "专题赛组委会通知",
+        "selector": ".newsMain-content"
+      }
+    ],
+    "index": {
+      "url": "https://www.nuedc-training.com.cn/",
+      "links": "a[href*='/index/news/details/new_id/']",
+      "title_pattern": "全国大学生电子设计竞赛.*通知",
+      "link_pattern": "/index/news/details/new_id/(?P<number>\\d+)",
+      "selector": ".newsMain-content",
+      "scope": "电赛组委会最新通知"
+    }
+  },
+  {
+    "id": "ccsp",
+    "name": "CCF 大学生计算机系统与程序设计竞赛（CCSP）",
+    "official": "https://ccsp.ccf.org.cn/",
+    "type": "competition",
+    "terms": [
+      "CCSP",
+      "竞赛"
+    ],
+    "entries": [
+      {
+        "url": "https://www.ccf.org.cn/Media_list/ccsp/2026-09-09/931087.shtml",
+        "scope": "CCF 全国报名通知"
+      },
+      {
+        "url": "https://ccsp.ccf.org.cn/ccsp/tzgg/index.shtml",
+        "scope": "CCF 官方公告栏"
+      }
+    ],
+    "index": {
+      "url": "https://ccsp.ccf.org.cn/ccsp/tzgg/index.shtml",
+      "links": ".info a[href]",
+      "title_pattern": "CCSP.*(?:通知|报名|竞赛)",
+      "link_pattern": "/ccsp/tzgg/20\\d{2}-\\d{2}-\\d{2}/\\d+\\.shtml",
+      "scope": "CCF 最新 CCSP 公告",
+      "date_from_url": true
+    }
+  },
+  {
+    "id": "embedded",
+    "name": "全国大学生嵌入式芯片与系统设计竞赛",
+    "official": "https://www.socchina.net/",
+    "type": "competition",
+    "terms": [
+      "嵌入式"
+    ],
+    "entries": [
+      {
+        "url": "https://www.socchina.net/home",
+        "scope": "官方参赛流程",
+        "selector": ".cslc_box:has(> .cs_sm_box)"
+      }
+    ],
+    "index": {
+      "url": "https://www.socchina.net/inform",
+      "links": "a[href*='details?id=']",
+      "link_pattern": "/details\\?id=[0-9a-f]{32}",
+      "title_pattern": "^(?!.*(?:活动通知|讲堂|获奖|名单|证书|成绩|教师|答辩)).*(?:报名|大赛通知|竞赛通知|通知|赛程|安排|测评)",
+      "selector": ".notice-details",
+      "attachments": [
+        "socoss.socchina.net",
+        "www.socchina.net"
+      ],
+      "rank_by": "order",
+      "limit": 10,
+      "scope": "官网通知公告",
+      "prefer_attachment": true,
+      "require_schedule": false
+    }
+  },
+  {
+    "id": "medical_innovation",
+    "name": "全国大学生医学创新大赛暨“一带一路”国际竞赛",
+    "official": "http://www.jcyxds.com/",
+    "type": "competition",
+    "terms": [
+      "医学创新大赛"
+    ],
+    "entries": [],
+    "index": {
+      "url": "http://www.jcyxds.com/prod-api",
+      "feed": "jcyxds",
+      "competition_name": "全国大学生医学创新大赛",
+      "title_pattern": "通知|大赛|竞赛|报名|章程|方案",
+      "scope": "大赛官方资讯"
+    }
+  },
+  {
+    "id": "hust_dachuang",
+    "name": "华中科技大学大学生创新创业训练计划（大创）",
+    "official": "https://ugs.hust.edu.cn/tzgg.htm",
+    "type": "competition",
+    "terms": [
+      "大学生创新训练计划"
+    ],
+    "entries": [],
+    "index": {
+      "urls": [
+        "https://ugs.hust.edu.cn/tzgg.htm",
+        "https://ugs.hust.edu.cn/tzgg/143.htm"
+      ],
+      "links": "a[href*='/info/']",
+      "link_pattern": "/info/\\d+/(?P<number>\\d+)\\.htm",
+      "title_pattern": "创新训练计划|大创",
+      "require_schedule": false,
+      "scope": "华中科技大学本科生院通知公告"
+    }
+  }
+]

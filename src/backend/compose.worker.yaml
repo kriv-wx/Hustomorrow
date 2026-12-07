@@ -1,0 +1,26 @@
+services:
+  competition-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    environment:
+      DEEPSEEK_API_KEY_FILE: /run/secrets/deepseek_key
+      LLM_PROVIDER: ${LLM_PROVIDER:-deepseek}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-}
+      CRAWL_INTERVAL_HOURS: ${CRAWL_INTERVAL_HOURS:-6}
+      INGESTION_DATABASE_URL_FILE: /run/secrets/database_url
+    secrets:
+      - deepseek_key
+      - database_url
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+secrets:
+  deepseek_key:
+    file: ${DEEPSEEK_KEY_FILE:-./.secrets/deepseek_key}
+  database_url:
+    file: ${INGESTION_DATABASE_FILE:-./.secrets/database_url}

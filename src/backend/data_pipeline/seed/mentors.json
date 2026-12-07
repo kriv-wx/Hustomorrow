@@ -1,0 +1,3404 @@
+[
+  {
+    "name": "丁俊文",
+    "college": "计算机科学与技术学院",
+    "research_direction": "智能计算、启发式优化与NP难问题求解，制造系统调度优化及复杂系统建模",
+    "profile_url": "https://faculty.hust.edu.cn/dingjunwen1/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:18:53+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "丁思睿",
+    "college": "计算机科学与技术学院",
+    "research_direction": "人工智能算法及其生物医学应用，AI4Science、大模型与智能体",
+    "profile_url": "https://faculty.hust.edu.cn/DINGSIRUI/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:18:58+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "丁晓锋",
+    "college": "计算机科学与技术学院",
+    "research_direction": "数据库、多模态数据管理、向量数据库、数据智能与大模型、数据隐私与安全",
+    "profile_url": "https://faculty.hust.edu.cn/dingxiaofeng/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:18:54+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "万瑶",
+    "college": "计算机科学与技术学院",
+    "research_direction": "自然语言处理、程序语言分析、数据挖掘，聚焦代码智能",
+    "profile_url": "https://faculty.hust.edu.cn/wanyao/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:15+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "万继光",
+    "college": "计算机科学与技术学院",
+    "research_direction": "云存储系统优化、新型存储系统软件及基于AI的存储系统优化研究",
+    "profile_url": "https://faculty.hust.edu.cn/wanjiguang/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:57+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "万胜刚",
+    "college": "计算机科学与技术学院",
+    "research_direction": "分布式与并行存储系统、系统可靠性与可用性",
+    "profile_url": "https://faculty.hust.edu.cn/wanshenggang/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:00+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "于俊清",
+    "college": "计算机科学与技术学院",
+    "research_direction": "多核计算与流编译、网络安全与大数据处理、智能视频分析",
+    "profile_url": "https://faculty.hust.edu.cn/yujunqing/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:36+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "付铨",
+    "college": "计算机科学与技术学院",
+    "research_direction": null,
+    "profile_url": "https://faculty.hust.edu.cn/fuquan/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:05+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "何琨",
+    "college": "计算机科学与技术学院",
+    "research_direction": "深度学习可解释性与安全性、社交网络挖掘、机器学习与强化学习、组合优化",
+    "profile_url": "https://faculty.hust.edu.cn/hekun/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:20+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "余辰",
+    "college": "计算机科学与技术学院",
+    "research_direction": "计算机系统结构、普适计算、边缘智能、工业互联网、大数据分析及可视化",
+    "profile_url": "https://faculty.hust.edu.cn/yuchen1/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:44+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "冯丹",
+    "college": "计算机科学与技术学院",
+    "research_direction": "计算机系统结构、大数据存储系统、非易失存储技术、存算融合技术",
+    "profile_url": "https://faculty.hust.edu.cn/dfeng/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:05+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "冯琪",
+    "college": "计算机科学与技术学院",
+    "research_direction": null,
+    "profile_url": "https://faculty.hust.edu.cn/fengqi/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:18:59+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "凌贺飞",
+    "college": "计算机科学与技术学院",
+    "research_direction": "多模态智能、AI安全、大数据智能",
+    "profile_url": "https://faculty.hust.edu.cn/linghefei/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:17+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "刘宏",
+    "college": "计算机科学与技术学院",
+    "research_direction": "人工智能、机器视觉、人机交互、图像处理",
+    "profile_url": "https://faculty.hust.edu.cn/liuhong11/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:04+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "刘康",
+    "college": "计算机科学与技术学院",
+    "research_direction": "芯片设计自动化、数据压缩、人工智能安全与隐私",
+    "profile_url": "https://faculty.hust.edu.cn/kangliu/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:09+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "刘海坤",
+    "college": "计算机科学与技术学院",
+    "research_direction": "内存型存储系统、异构计算、机器学习",
+    "profile_url": "https://faculty.hust.edu.cn/liuhaikun/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:06+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "刘渝",
+    "college": "计算机科学与技术学院",
+    "research_direction": "相似性哈希、智能存储、暗数据与智能运维",
+    "profile_url": "https://faculty.hust.edu.cn/liuyu123/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:10+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "刘辉宇",
+    "college": "计算机科学与技术学院",
+    "research_direction": "大数据、人工智能、推荐系统",
+    "profile_url": "https://faculty.hust.edu.cn/liuhuiyu_cs/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:07+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "华宇",
+    "college": "计算机科学与技术学院",
+    "research_direction": "云计算、数据中心、网络存储与大数据分析系统",
+    "profile_url": "https://faculty.hust.edu.cn/huayu/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:31+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "华强胜",
+    "college": "计算机科学与技术学院",
+    "research_direction": "并行与分布式计算理论、算法与系统，大数据算法与理论",
+    "profile_url": "https://faculty.hust.edu.cn/huaqiangsheng/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:30+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "卢萍",
+    "college": "计算机科学与技术学院",
+    "research_direction": "信息存储理论与技术、大数据与机器学习、图像处理与情感识别",
+    "profile_url": "https://faculty.hust.edu.cn/luping/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:13+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "叶晨成",
+    "college": "计算机科学与技术学院",
+    "research_direction": "新型内存系统（分离式/持久内存、近内存计算）、大模型推理系统、智能体运行时系统",
+    "profile_url": "https://faculty.hust.edu.cn/YECHENCHENG/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:49+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "吕志鹏",
+    "college": "计算机科学与技术学院",
+    "research_direction": "EDA、工业优化、计算智能、大模型、启发式优化与NP难问题求解",
+    "profile_url": "https://faculty.hust.edu.cn/lzp/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:15+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "吴兵",
+    "college": "计算机科学与技术学院",
+    "research_direction": "计算机系统结构、非易失存储技术、存算融合技术",
+    "profile_url": "https://faculty.hust.edu.cn/%7EQvEFbe/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:52+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "吴松",
+    "college": "计算机科学与技术学院",
+    "research_direction": "云计算系统、虚拟化技术",
+    "profile_url": "https://faculty.hust.edu.cn/wusong2/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:12+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "吴海",
+    "college": "计算机科学与技术学院",
+    "research_direction": null,
+    "profile_url": "https://faculty.hust.edu.cn/wuhai/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:58+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "吴非",
+    "college": "计算机科学与技术学院",
+    "research_direction": "智能存储、固态存储、新型非易失存储系统结构与存储设备系统",
+    "profile_url": "https://faculty.hust.edu.cn/wufei1/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:10+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "周全",
+    "college": "计算机科学与技术学院",
+    "research_direction": "实时计算、移动计算、机器学习及实时嵌入式系统软件设计",
+    "profile_url": "https://faculty.hust.edu.cn/ZHOUQUAN/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:22:16+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "周可",
+    "college": "计算机科学与技术学院",
+    "research_direction": "智能数据存储与管理",
+    "profile_url": "https://faculty.hust.edu.cn/zhouke2/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:22:15+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "周正勇",
+    "college": "计算机科学与技术学院",
+    "research_direction": null,
+    "profile_url": "https://faculty.hust.edu.cn/zhouzhengyong/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:22:19+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "周游",
+    "college": "计算机科学与技术学院",
+    "research_direction": "新型存储设备及软硬件协同存储系统设计，构建高效固态存储系统",
+    "profile_url": "https://faculty.hust.edu.cn/zhouyou12/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:22:01+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "周英飚",
+    "college": "计算机科学与技术学院",
+    "research_direction": "现代数据库理论与技术，数据库管理系统、多媒体处理、云计算与大数据、密码技术",
+    "profile_url": "https://faculty.hust.edu.cn/zhouyingbiao/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:22:18+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "夏涛",
+    "college": "计算机科学与技术学院",
+    "research_direction": "移动计算、深度学习",
+    "profile_url": "https://faculty.hust.edu.cn/xiatao1/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:25+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "姚德中",
+    "college": "计算机科学与技术学院",
+    "research_direction": "分布式机器学习、联邦学习、边缘智能、云原生",
+    "profile_url": "https://faculty.hust.edu.cn/dezhong/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:40+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "姚杰",
+    "college": "计算机科学与技术学院",
+    "research_direction": "计算机存储系统、嵌入式系统",
+    "profile_url": "https://faculty.hust.edu.cn/yaojie2/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:41+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "姚鹏程",
+    "college": "计算机科学与技术学院",
+    "research_direction": "计算机体系结构与智能计算加速器",
+    "profile_url": "https://faculty.hust.edu.cn/yaopengcheng1/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:32+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "孙伟平",
+    "college": "计算机科学与技术学院",
+    "research_direction": "计算机视觉、机器学习",
+    "profile_url": "https://faculty.hust.edu.cn/sunweiping1/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:43+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "宋子恺",
+    "college": "计算机科学与技术学院",
+    "research_direction": "社会认知计算、多模态人工智能与大模型可信推理",
+    "profile_url": "https://faculty.hust.edu.cn/SONGZIKAI/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:30+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "宋恩民",
+    "college": "计算机科学与技术学院",
+    "research_direction": "计算机科学理论、大数据挖掘、人工智能、图像处理及医学图像分析",
+    "profile_url": "https://faculty.hust.edu.cn/songenmin1/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:38+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "崔金华",
+    "college": "计算机科学与技术学院",
+    "research_direction": "计算机系统结构、新型存储技术与器件、嵌入式系统、大数据与云计算",
+    "profile_url": "https://faculty.hust.edu.cn/cuijinhua/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:18:43+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "左琼",
+    "college": "计算机科学与技术学院",
+    "research_direction": "现代数据库技术、云计算与大数据管理技术、数据库安全技术",
+    "profile_url": "https://faculty.hust.edu.cn/zuoqiong/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:22:22+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "廖小飞",
+    "college": "计算机科学与技术学院",
+    "research_direction": "内存计算、图计算、大数据系统",
+    "profile_url": "https://faculty.hust.edu.cn/xfliao/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:03+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张书豪",
+    "college": "计算机科学与技术学院",
+    "research_direction": "大模型推理引擎与系统优化、分布式推理与服务调度、KV Cache与内存系统",
+    "profile_url": "https://faculty.hust.edu.cn/ZHANG_SHUHAO/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:52+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张勇",
+    "college": "计算机科学与技术学院",
+    "research_direction": "现代数据库理论与技术、互联网与移动应用、硬盘故障修复及数据恢复",
+    "profile_url": "https://faculty.hust.edu.cn/zhangyong8/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:22:11+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张宇",
+    "college": "计算机科学与技术学院",
+    "research_direction": "高性能计算；计算机体系结构和系统软件；人工智能",
+    "profile_url": "https://faculty.hust.edu.cn/ZhangYu/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:22:05+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张晓今",
+    "college": "计算机科学与技术学院",
+    "research_direction": "可信人工智能、可信联邦学习、大小模型，关注隐私保护、安全、效用效率与公平性",
+    "profile_url": "https://faculty.hust.edu.cn/ZHANGXiaojin/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:55+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张杰",
+    "college": "计算机科学与技术学院",
+    "research_direction": "嵌入式系统与智能设备、计算机操作系统、实时系统",
+    "profile_url": "https://faculty.hust.edu.cn/tozhangjie/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:22:08+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张猛",
+    "college": "计算机科学与技术学院",
+    "research_direction": "闪存存储、新型非易失存储、全息光存储与纠错编码",
+    "profile_url": "https://faculty.hust.edu.cn/zhangmeng12345/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:58+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张瑞",
+    "college": "计算机科学与技术学院",
+    "research_direction": "人工智能（大模型、RAG、多模态、推荐、知识图谱、对话系统）与大数据（数据库、数据挖掘、图与时空数据管理）",
+    "profile_url": "https://faculty.hust.edu.cn/zr/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:22:44+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张腾",
+    "college": "计算机科学与技术学院",
+    "research_direction": "机器学习和数据挖掘",
+    "profile_url": "https://faculty.hust.edu.cn/zhangteng/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:22:24+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "徐海银",
+    "college": "计算机科学与技术学院",
+    "research_direction": null,
+    "profile_url": "https://faculty.hust.edu.cn/xuhaiyin/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:20+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "戴小海",
+    "college": "计算机科学与技术学院",
+    "research_direction": "异步拜占庭容错共识协议、区块链与分布式系统安全",
+    "profile_url": "https://faculty.hust.edu.cn/xiaohai/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:03+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "施展",
+    "college": "计算机科学与技术学院",
+    "research_direction": "海量数据存储、云存储系统、大数据处理、图数据处理",
+    "profile_url": "https://faculty.hust.edu.cn/shizhan/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:41+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "曹强",
+    "college": "计算机科学与技术学院",
+    "research_direction": "高性能I/O体系结构",
+    "profile_url": "https://faculty.hust.edu.cn/caoqiang/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:18:48+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "曹忠升",
+    "college": "计算机科学与技术学院",
+    "research_direction": "现代数据库理论与技术",
+    "profile_url": "https://faculty.hust.edu.cn/caozhongsheng/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:18:33+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "朱盈盈",
+    "college": "计算机科学与技术学院",
+    "research_direction": "论文成果 专利 著作成果 科研项目 教学研究 教学资源 授课信息 教学成果 获奖信息 招生信息 学生信息 我的相册 教师博客 教师个人主页 EN EN 首页 科",
+    "profile_url": "https://faculty.hust.edu.cn/ZHUYINGYING/zh_CN/jsxx/2625416/jsxx/jsxx.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:51+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "朱虹",
+    "college": "计算机科学与技术学院",
+    "research_direction": "新一代云数据库管理系统、大数据隐私保护与数据挖掘、高安全等级系统测试",
+    "profile_url": "https://faculty.hust.edu.cn/zhuhong4/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:22:21+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李专",
+    "college": "计算机科学与技术学院",
+    "research_direction": null,
+    "profile_url": "https://faculty.hust.edu.cn/lizhuan/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:01+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李剑军",
+    "college": "计算机科学与技术学院",
+    "research_direction": "信息物理系统、实时计算、推荐系统、自然语言处理、空间数据管理",
+    "profile_url": "https://faculty.hust.edu.cn/lijianjun1/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:53+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李国徽",
+    "college": "计算机科学与技术学院",
+    "research_direction": "现代数据工程、实时计算、节能策略、开放环境下的机器学习",
+    "profile_url": "https://faculty.hust.edu.cn/liguohui/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:49+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李春花",
+    "college": "计算机科学与技术学院",
+    "research_direction": "智能存储优化、海量数据管理与高效检索、数据库性能优化",
+    "profile_url": "https://faculty.hust.edu.cn/lichunhua/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:48+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李晓露",
+    "college": "计算机科学与技术学院",
+    "research_direction": null,
+    "profile_url": "https://faculty.hust.edu.cn/lixiaolu666/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:58+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李榕",
+    "college": "计算机科学与技术学院",
+    "research_direction": "VR及其应用、人工智能及大数据分析、图像处理",
+    "profile_url": "https://faculty.hust.edu.cn/lirong7/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:53+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李海波",
+    "college": "计算机科学与技术学院",
+    "research_direction": null,
+    "profile_url": "https://faculty.hust.edu.cn/lihaibo/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:50+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李玉华",
+    "college": "计算机科学与技术学院",
+    "research_direction": "数据挖掘、社会网络分析挖掘、大数据分析、机器学习与人工智能",
+    "profile_url": "https://faculty.hust.edu.cn/yhli/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:00+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李瑞轩",
+    "college": "计算机科学与技术学院",
+    "research_direction": "分布式计算与云计算、数据挖掘与机器学习、大数据管理与分析、大数据系统安全",
+    "profile_url": "https://faculty.hust.edu.cn/rxli/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:56+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李贤芝",
+    "college": "计算机科学与技术学院",
+    "research_direction": "三维视觉、计算机图形学、深度学习",
+    "profile_url": "https://faculty.hust.edu.cn/lixianzhi1/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:56+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李钦宾",
+    "college": "计算机科学与技术学院",
+    "research_direction": "分布式系统与自进化大模型智能体、大模型系统",
+    "profile_url": "https://faculty.hust.edu.cn/LIQINBIN/zh_CN",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:46+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "杜冰倩",
+    "college": "计算机科学与技术学院",
+    "research_direction": "分布式深度学习系统、边缘计算",
+    "profile_url": "https://faculty.hust.edu.cn/dubingqian/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:18:55+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "杨卫",
+    "college": "计算机科学与技术学院",
+    "research_direction": "计算机视觉、计算摄影学、三维场景理解与重建、人体捕捉与隐式表征",
+    "profile_url": "https://faculty.hust.edu.cn/weiyangcs/zh_CN/index/2404039/list/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:38+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "杨欣",
+    "college": "计算机科学与技术学院",
+    "research_direction": "计算机视觉、空间感知与空间智能、人工智能",
+    "profile_url": "https://faculty.hust.edu.cn/yangxin3/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:31+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "杨茂林",
+    "college": "计算机科学与技术学院",
+    "research_direction": "软件工程、数据工程",
+    "profile_url": "https://faculty.hust.edu.cn/yangmaolin/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:39+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "梁定康",
+    "college": "计算机科学与技术学院",
+    "research_direction": "计算机视觉、世界模型、空间智能、自动驾驶与具身智能",
+    "profile_url": "https://faculty.hust.edu.cn/dkliang/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:45+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "段卓辉",
+    "college": "计算机科学与技术学院",
+    "research_direction": "新型非易失内存与异构内存存储系统、内存池化共享、近数据计算",
+    "profile_url": "https://faculty.hust.edu.cn/DUANZHUOHUI/zh_CN/index/2703952/list/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:18:59+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "毛伏兵",
+    "college": "计算机科学与技术学院",
+    "research_direction": "高性能计算与大模型系统、图计算、FPGA/ASIC物理设计、人工智能",
+    "profile_url": "https://faculty.hust.edu.cn/maofubing/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:24+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "毛言粲",
+    "college": "计算机科学与技术学院",
+    "research_direction": "分布式系统、分布式大模型系统、分布式数据库与流处理系统",
+    "profile_url": "https://faculty.hust.edu.cn/MAOYANCAN/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:18+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "汪承宁",
+    "college": "计算机科学与技术学院",
+    "research_direction": "机理与数据融合科学计算、高性能矩阵计算、AI加速、异构并行与存储设计",
+    "profile_url": "https://faculty.hust.edu.cn/cnwang/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:16+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "涂刚",
+    "college": "计算机科学与技术学院",
+    "research_direction": "人工智能、机器学习、深度学习、图像识别与分割、自然语言处理",
+    "profile_url": "https://faculty.hust.edu.cn/tugang/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:49+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "潘鹏",
+    "college": "计算机科学与技术学院",
+    "research_direction": null,
+    "profile_url": "https://faculty.hust.edu.cn/panpeng1/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:25+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "王号召",
+    "college": "计算机科学与技术学院",
+    "research_direction": "智能体系统与算法、物理具身智能体、数字智能体及终端智能效率与精度提升",
+    "profile_url": "https://faculty.hust.edu.cn/WANGHAOZHAO/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:56+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "王多强",
+    "college": "计算机科学与技术学院",
+    "research_direction": "并行与分布式计算、高性能计算、云计算、计算机应用",
+    "profile_url": "https://faculty.hust.edu.cn/wangduoqiang/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:01+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "王庆刚",
+    "college": "计算机科学与技术学院",
+    "research_direction": "基于GPU/FPGA/近存计算设备的大模型推理系统与芯片设计",
+    "profile_url": "https://faculty.hust.edu.cn/QinggangWang/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:53+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "王桦",
+    "college": "计算机科学与技术学院",
+    "research_direction": "云存储、智能存储、智能资源调度",
+    "profile_url": "https://faculty.hust.edu.cn/hwang/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:06+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "王海卫",
+    "college": "计算机科学与技术学院",
+    "research_direction": null,
+    "profile_url": "https://faculty.hust.edu.cn/wanghaiwei/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:04+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "王芳",
+    "college": "计算机科学与技术学院",
+    "research_direction": "网络存储、并行存储系统、并行文件系统、基于非易失存储技术",
+    "profile_url": "https://faculty.hust.edu.cn/wangfang16/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:03+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "王蔚",
+    "college": "计算机科学与技术学院",
+    "research_direction": "密码学与网络空间安全，涵盖大数据安全、云安全、网络编码等",
+    "profile_url": "https://faculty.hust.edu.cn/vivia_wangwei/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:07+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "王跃嵩",
+    "college": "计算机科学与技术学院",
+    "research_direction": null,
+    "profile_url": "https://faculty.hust.edu.cn/wangyuesong/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:50+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "王雄",
+    "college": "计算机科学与技术学院",
+    "research_direction": "机器学习系统、大模型训练与推理、分布式与联邦学习、数据中心网络",
+    "profile_url": "https://faculty.hust.edu.cn/xiongwang/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:14+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "班鹏新",
+    "college": "计算机科学与技术学院",
+    "research_direction": "现代数据库理论与技术、数据库安全、大数据、机器学习",
+    "profile_url": "https://faculty.hust.edu.cn/banpengxin/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:18:37+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "甘早斌",
+    "college": "计算机科学与技术学院",
+    "research_direction": "自然语言处理（知识图谱与自动问答）、大数据分析、计算机及网络应用技术",
+    "profile_url": "https://faculty.hust.edu.cn/ganzaobin/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:07+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "瞿彬彬",
+    "college": "计算机科学与技术学院",
+    "research_direction": "人工智能、软件安全测试",
+    "profile_url": "https://faculty.hust.edu.cn/jubinbin/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:28+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "石宣化",
+    "college": "计算机科学与技术学院",
+    "research_direction": "高性能计算系统，大数据技术与系统，GPU计算与深度学习系统",
+    "profile_url": "https://faculty.hust.edu.cn/shixuanhua/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:41+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "石柯",
+    "college": "计算机科学与技术学院",
+    "research_direction": "物联网、无线自组织与传感器网络、工业大数据、网络化嵌入式系统",
+    "profile_url": "https://faculty.hust.edu.cn/keshi/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:36+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "秦磊华",
+    "college": "计算机科学与技术学院",
+    "research_direction": null,
+    "profile_url": "https://faculty.hust.edu.cn/qinleihua/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:27+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "童薇",
+    "college": "计算机科学与技术学院",
+    "research_direction": "软件定义存储、非易失存储系统",
+    "profile_url": "https://faculty.hust.edu.cn/tongwei/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:48+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "管涛",
+    "college": "计算机科学与技术学院",
+    "research_direction": "数字孪生与建模仿真、游戏与仿真智能化技术、计算机视觉",
+    "profile_url": "https://faculty.hust.edu.cn/guantao1/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:09+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "纪俊文",
+    "college": "计算机科学与技术学院",
+    "research_direction": "图像分类、图形仿真、模式识别",
+    "profile_url": "https://faculty.hust.edu.cn/jijunwen/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:34+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "肖亮",
+    "college": "计算机科学与技术学院",
+    "research_direction": "网络存储系统、数字媒体技术",
+    "profile_url": "https://faculty.hust.edu.cn/xiaoliang/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:22+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "肖江",
+    "college": "计算机科学与技术学院",
+    "research_direction": "区块链、分布式计算与系统、无线室内定位与智能感知",
+    "profile_url": "https://faculty.hust.edu.cn/jxiao/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:26+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "胡燏翀",
+    "college": "计算机科学与技术学院",
+    "research_direction": "基于网络编码与纠删码的高可靠、高性能、高安全存储系统",
+    "profile_url": "https://faculty.hust.edu.cn/huyuchong/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:30+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "胡贯荣",
+    "college": "计算机科学与技术学院",
+    "research_direction": "智能控制与嵌入式系统",
+    "profile_url": "https://faculty.hust.edu.cn/huguanrong/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:27+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "胡迪青",
+    "college": "计算机科学与技术学院",
+    "research_direction": "海量数据存储系统、新型存储技术与器件、光存储技术及系统、嵌入式系统与SoC设计",
+    "profile_url": "https://faculty.hust.edu.cn/hudiqing/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:36+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "胡龙",
+    "college": "计算机科学与技术学院",
+    "research_direction": "情感计算、抑郁症诊疗与干预、多模态大模型、强化学习对抗博弈",
+    "profile_url": "https://faculty.hust.edu.cn/hulong/zh_CN/index/585065/list/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:18+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "苏奕昕",
+    "college": "计算机科学与技术学院",
+    "research_direction": "推荐系统、图神经网络与大语言模型融合应用",
+    "profile_url": "https://faculty.hust.edu.cn/suyixin/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:33+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "苏宙行",
+    "college": "计算机科学与技术学院",
+    "research_direction": "智能优化算法与NP难组合优化，工业软件算法内核研发",
+    "profile_url": "https://faculty.hust.edu.cn/suzhouxing1/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:34+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "范晔斌",
+    "college": "计算机科学与技术学院",
+    "research_direction": "人工智能、多媒体、计算机网络",
+    "profile_url": "https://faculty.hust.edu.cn/fanyebin/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:01+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "莫益军",
+    "college": "计算机科学与技术学院",
+    "research_direction": "边缘计算、算网融合、图计算、智能体推理优化",
+    "profile_url": "https://faculty.hust.edu.cn/moyj/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:23:48+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "蒋文斌",
+    "college": "计算机科学与技术学院",
+    "research_direction": "深度学习系统、图计算、并行分布式计算与计算机系统结构",
+    "profile_url": "https://faculty.hust.edu.cn/jiangwenbin/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:41+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "蒙在桥",
+    "college": "计算机科学与技术学院",
+    "research_direction": "大模型驱动的AI智能体、多智能体协同与自进化、自然语言处理及信息检索",
+    "profile_url": "https://faculty.hust.edu.cn/mengzaiqiao/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:23:50+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "袁凌",
+    "college": "计算机科学与技术学院",
+    "research_direction": "大数据分析与处理、机器学习、联邦学习隐私保护",
+    "profile_url": "https://faculty.hust.edu.cn/yuanling1/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:45+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "袁平鹏",
+    "college": "计算机科学与技术学院",
+    "research_direction": "图数据库、时态数据库、并行分布式计算、自然语言处理与数据挖掘",
+    "profile_url": "https://faculty.hust.edu.cn/ppyuan/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:47+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "许向阳",
+    "college": "计算机科学与技术学院",
+    "research_direction": "图像处理和分析、机器学习",
+    "profile_url": "https://faculty.hust.edu.cn/xuxiangyang/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:17+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "许贵平",
+    "college": "计算机科学与技术学院",
+    "research_direction": "现代数据库技术、数据挖掘、机器学习、可满足性问题（SAT）智能求解算法",
+    "profile_url": "https://faculty.hust.edu.cn/xuguiping/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:23+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "谢美意",
+    "college": "计算机科学与技术学院",
+    "research_direction": "数据库安全、现代数据库理论与技术",
+    "profile_url": "https://faculty.hust.edu.cn/xiemeiyi/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:29+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "谢长生",
+    "college": "计算机科学与技术学院",
+    "research_direction": null,
+    "profile_url": "https://faculty.hust.edu.cn/xiezhangsheng/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:28+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "谭志虎",
+    "college": "计算机科学与技术学院",
+    "research_direction": "大规模数据存储系统、存储可靠性与并行分布式计算",
+    "profile_url": "https://faculty.hust.edu.cn/tanzhihu/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:45+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "谭支鹏",
+    "college": "计算机科学与技术学院",
+    "research_direction": "计算机系统结构、大数据存储与管理、移动存储",
+    "profile_url": "https://faculty.hust.edu.cn/tanzhipeng/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:46+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "赵小松",
+    "college": "计算机科学与技术学院",
+    "research_direction": "社会兼职 Social Affiliations",
+    "profile_url": "https://faculty.hust.edu.cn/zhaoxiaosong/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:22:07+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "赵峰",
+    "college": "计算机科学与技术学院",
+    "research_direction": "自然语言处理、知识图谱与大模型、知识发现、语义计算、数据挖掘",
+    "profile_url": "https://faculty.hust.edu.cn/zffeng/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:59+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "赵进",
+    "college": "计算机科学与技术学院",
+    "research_direction": "高性能体系结构与系统软件、图计算、智能计算",
+    "profile_url": "https://faculty.hust.edu.cn/zhaojin123/zh_CN/index/2612153/list/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:49+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "辜希武",
+    "college": "计算机科学与技术学院",
+    "research_direction": "分布式计算、云计算、信息检索与社会网络分析",
+    "profile_url": "https://faculty.hust.edu.cn/guxiwu/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:11+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "邵志远",
+    "college": "计算机科学与技术学院",
+    "research_direction": "计算机体系结构、操作系统、多模态大模型、具身智能、FPGA与并行计算",
+    "profile_url": "https://faculty.hust.edu.cn/zyshao/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:39+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "邹逸雄",
+    "college": "计算机科学与技术学院",
+    "research_direction": "小样本学习、跨域识别、类增量学习与对抗鲁棒性",
+    "profile_url": "https://faculty.hust.edu.cn/zouyixiong/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:22:00+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "郑渤龙",
+    "college": "计算机科学与技术学院",
+    "research_direction": "智能大数据管理与分析",
+    "profile_url": "https://faculty.hust.edu.cn/BOLONGZHENG/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:22:12+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "郑然",
+    "college": "计算机科学与技术学院",
+    "research_direction": "高性能计算及应用、分布式计算",
+    "profile_url": "https://faculty.hust.edu.cn/zhengran/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:22:13+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "郑龙",
+    "college": "计算机科学与技术学院",
+    "research_direction": "计算机体系结构、并行编程与运行时系统、存算一体与近数据处理",
+    "profile_url": "https://faculty.hust.edu.cn/ZhengLong/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:22:03+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "郝义学",
+    "college": "计算机科学与技术学院",
+    "research_direction": "边缘计算、无人智能系统、多智能体强化学习",
+    "profile_url": "https://faculty.hust.edu.cn/haoyixue1/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:22+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "郭红星",
+    "college": "计算机科学与技术学院",
+    "research_direction": "视频编码与图像识别、网络流媒体系统、认知无线网络与位置服务",
+    "profile_url": "https://faculty.hust.edu.cn/guohongxing/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:13+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "金人超",
+    "college": "计算机科学与技术学院",
+    "research_direction": "人工智能、医学图像处理与分析、计算机视觉",
+    "profile_url": "https://faculty.hust.edu.cn/rjin/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:40+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "金海",
+    "college": "计算机科学与技术学院",
+    "research_direction": null,
+    "profile_url": "https://faculty.hust.edu.cn/jinhai/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:43+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "金燕",
+    "college": "计算机科学与技术学院",
+    "research_direction": "组合优化、强化学习",
+    "profile_url": "https://faculty.hust.edu.cn/jinyan1/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:37+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "金良海",
+    "college": "计算机科学与技术学院",
+    "research_direction": null,
+    "profile_url": "https://faculty.hust.edu.cn/LianghaiJin/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:38+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "阳富民",
+    "college": "计算机科学与技术学院",
+    "research_direction": "嵌入式系统与智能控制",
+    "profile_url": "https://faculty.hust.edu.cn/yangfumin/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:34+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "陆枫",
+    "college": "计算机科学与技术学院",
+    "research_direction": "大数据分析、人工智能、分布式计算",
+    "profile_url": "https://faculty.hust.edu.cn/lufeng2/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:12+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "陈俭喜",
+    "college": "计算机科学与技术学院",
+    "research_direction": "新型非易失存储系统与技术、计算机存储系统基础软件、大数据存储系统及应用",
+    "profile_url": "https://faculty.hust.edu.cn/chenjianxi/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:18:42+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "陈加忠",
+    "college": "计算机科学与技术学院",
+    "research_direction": "社会兼职 Social Affiliations 计算机视觉, 机器学习, 深度学习, 大数据分析, 多媒体数据分布式计算, 图像",
+    "profile_url": "https://faculty.hust.edu.cn/chenjiazhong/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:18:45+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "陈汉华",
+    "college": "计算机科学与技术学院",
+    "research_direction": "主要从事大数据、分布式系统等方面的研究工作",
+    "profile_url": "https://faculty.hust.edu.cn/chen/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:18:38+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "陈瑶",
+    "college": "计算机科学与技术学院",
+    "research_direction": "超智融合体系结构、专用计算架构软硬协同设计、电子设计自动化",
+    "profile_url": "https://faculty.hust.edu.cn/chenyao_cs/zh_CN/index/2699631/list/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:18:40+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "韩建军",
+    "college": "计算机科学与技术学院",
+    "research_direction": "并行与分布式计算、嵌入式实时操作系统、人工智能算法",
+    "profile_url": "https://faculty.hust.edu.cn/jianjunhan/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:23+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "项翔",
+    "college": "计算机科学与技术学院",
+    "research_direction": "计算机视觉、机器学习理论与实践、健康信息学、机器人应用",
+    "profile_url": "https://faculty.hust.edu.cn/xex",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:20+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "顾琳",
+    "college": "计算机科学与技术学院",
+    "research_direction": "物联网、网络功能虚拟化、云计算",
+    "profile_url": "https://faculty.hust.edu.cn/gulin/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:11+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "马志远",
+    "college": "计算机科学与技术学院",
+    "research_direction": "多模态大模型、扩散与可控生成模型、科学智能",
+    "profile_url": "https://faculty.hust.edu.cn/MAZHIYUAN/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:20:21+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "魏巍",
+    "college": "计算机科学与技术学院",
+    "research_direction": "人工智能、自然语言处理、信息检索与推荐、文本数据挖掘、社交媒体分析",
+    "profile_url": "https://faculty.hust.edu.cn/weiw/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:21:09+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "黄宏",
+    "college": "计算机科学与技术学院",
+    "research_direction": "大数据分析、社会计算、数据挖掘、社交网络分析",
+    "profile_url": "https://faculty.hust.edu.cn/honghuang/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:32+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "黄志",
+    "college": "计算机科学与技术学院",
+    "research_direction": "NP难问题高效算法、运筹学、生物信息学、信息哲学与跨专业哲学",
+    "profile_url": "https://faculty.hust.edu.cn/huangzhi/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:20+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "黄柯柯",
+    "college": "计算机科学与技术学院",
+    "research_direction": "数据管理与分析、近似算法设计、图神经网络、大模型及AI for Science",
+    "profile_url": "https://faculty.hust.edu.cn/huangkeke/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:15+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "黄航",
+    "college": "计算机科学与技术学院",
+    "research_direction": "以大模型推理为中心的全栈云计算系统架构演进",
+    "profile_url": "https://faculty.hust.edu.cn/huanghang/zh_CN/index.htm",
+    "source": "计算机学院教师名录",
+    "fetched_at": "2026-12-07T11:19:17+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "丁建完",
+    "college": "机械科学与工程学院",
+    "research_direction": "多领域系统建模与仿真、机械系统动力学分析、嵌入式半物理仿真技术、陈述式建模与模型求解",
+    "profile_url": "https://mse.hust.edu.cn/info/1144/1398.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:33+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "丁汉",
+    "college": "机械科学与工程学院",
+    "research_direction": "数字化制造技术、机器人化智能制造",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1346.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:35+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "万立",
+    "college": "机械科学与工程学院",
+    "research_direction": "数字化设计与制造、产品全生命周期管理、机械设计及理论",
+    "profile_url": "https://mse.hust.edu.cn/info/1144/1395.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:55+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "严思杰",
+    "college": "机械科学与工程学院",
+    "research_direction": "机器人化智能制造技术与装备、机器人技能学习与灵巧操作",
+    "profile_url": "https://mse.hust.edu.cn/info/1145/1427.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:06+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "付艳",
+    "college": "机械科学与工程学院",
+    "research_direction": "人因工程、人的行为建模与仿真、人机混合智能系统",
+    "profile_url": "https://mse.hust.edu.cn/info/1151/1538.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:37+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "任国旗",
+    "college": "机械科学与工程学院",
+    "research_direction": "超快激光精密加工、激光诱导瞬态物性调控、时空分辨超快成像测量与激光装备",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/18827.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:51+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "何岭松",
+    "college": "机械科学与工程学院",
+    "research_direction": "计算机虚拟仪器、手机化仪器与移动医疗、设备故障远程诊断",
+    "profile_url": "https://mse.hust.edu.cn/info/1149/1499.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:14:29+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "余文勇",
+    "college": "机械科学与工程学院",
+    "research_direction": "机器视觉与智能检测、缺陷检测技术与装备",
+    "profile_url": "https://mse.hust.edu.cn/info/1145/1440.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:12+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "傅晓云",
+    "college": "机械科学与工程学院",
+    "research_direction": "电子设计与计算机、气动控制技术、液压控制技术",
+    "profile_url": "https://mse.hust.edu.cn/info/1150/1531.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:38+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "冀晶晶",
+    "college": "机械科学与工程学院",
+    "research_direction": "柔性传感测量、人工智能数据重构、视触觉传感器与感-存-算一体",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1330.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:14:43+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "冯劲松",
+    "college": "机械科学与工程学院",
+    "research_direction": null,
+    "profile_url": "https://mse.hust.edu.cn/info/1146/16234.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:39+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "冯搏",
+    "college": "机械科学与工程学院",
+    "research_direction": "电磁无损检测、超声无损检测、智能传感技术与仪器、数字信号处理算法",
+    "profile_url": "https://mse.hust.edu.cn/info/1149/1514.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:39+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "凌玲",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能设计、优化设计、知识工程、机械系统动力学",
+    "profile_url": "https://mse.hust.edu.cn/info/1147/1467.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:14:57+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "刘世元",
+    "college": "机械科学与工程学院",
+    "research_direction": "计算成像、计算测量与计算光刻的理论方法、仪器装备及算法软件",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/1484.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:29+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "刘世平",
+    "college": "机械科学与工程学院",
+    "research_direction": "机器人、机器视觉与增强现实、建筑机器人及智能建造",
+    "profile_url": "https://mse.hust.edu.cn/info/1147/1462.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:22:50+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "刘云华",
+    "college": "机械科学与工程学院",
+    "research_direction": "三维造型、三维模型轻量可视化及数字化设计与制造软件技术",
+    "profile_url": "https://mse.hust.edu.cn/info/1144/1401.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:13+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "刘伦洪",
+    "college": "机械科学与工程学院",
+    "research_direction": null,
+    "profile_url": "https://mse.hust.edu.cn/info/1147/1472.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:23:05+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "刘佳敏",
+    "college": "机械科学与工程学院",
+    "research_direction": "IC纳米材料及纳米结构测量检测、极紫外计算光刻、原位穆勒矩阵椭偏",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/18202.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:04+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "刘晓军",
+    "college": "机械科学与工程学院",
+    "research_direction": "光学精密测量技术及仪器、复杂微纳结构表面测量、精密工程与医学传感检测",
+    "profile_url": "https://mse.hust.edu.cn/info/1149/1512.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:14:53+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "刘智勇",
+    "college": "机械科学与工程学院",
+    "research_direction": "微纳传感器、微流控芯片、高能射线探测器、微电子封装测量及AI辅助医疗装备",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/1487.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:47+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "刘清华",
+    "college": "机械科学与工程学院",
+    "research_direction": "协同设计与产品全生命周期管理",
+    "profile_url": "https://mse.hust.edu.cn/info/1144/1391.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:12+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "刘潇",
+    "college": "机械科学与工程学院",
+    "research_direction": "能场辅助原子层沉积技术及先进信息、能源、材料防护应用",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1359.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:44+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "刘琼",
+    "college": "机械科学与工程学院",
+    "research_direction": "制造系统集成优化、可持续制造、物流与供应链管理",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/1369.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:20+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "刘竞",
+    "college": "机械科学与工程学院",
+    "research_direction": "物联网、嵌入式系统与企业信息化",
+    "profile_url": "https://mse.hust.edu.cn/info/1151/1537.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:00+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "刘红奇",
+    "college": "机械科学与工程学院",
+    "research_direction": "数控技术、加工过程智能监控、装备健康状态监测与制造大数据",
+    "profile_url": "https://mse.hust.edu.cn/info/1145/1417.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:17+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "刘银水",
+    "college": "机械科学与工程学院",
+    "research_direction": "水液压技术、深海液压技术、生物降解液流体传动技术、全无油微型高压压缩机",
+    "profile_url": "https://mse.hust.edu.cn/info/1150/1527.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:08+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "刘长清",
+    "college": "机械科学与工程学院",
+    "research_direction": "先进电子材料与制造技术，半导体异构集成、电子互连封装及可靠性",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/14115.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:53+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "刘齐浩",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能制造系统运行优化、集成式工艺规划与车间调度、智能车间调度",
+    "profile_url": "https://mse.hust.edu.cn/info/1151/16126.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:58+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "卢文龙",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能光学传感、柔性感知、超精密测量与柔性内窥技术及装备",
+    "profile_url": "https://mse.hust.edu.cn/info/1149/1508.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:04+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "厉侃",
+    "college": "机械科学与工程学院",
+    "research_direction": "三维柔性微飞行器与三维柔性可拉伸电子器件",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/11317.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:50+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "史铁林",
+    "college": "机械科学与工程学院",
+    "research_direction": "微系统与微制造 MEMS测试、封装及可靠性 精密仪器与装备 状态监测与故障诊断 信号分析 开设课程 本科生课程：工程测试与信号处理 硕士研究生课程：故障诊断学",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/1481.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:23:57+00:00",
+    "extraction_mode": "heuristic (JSONDecodeError)"
+  },
+  {
+    "name": "叶伯生",
+    "college": "机械科学与工程学院",
+    "research_direction": "数控技术与机器人控制技术，包括开放式数控系统、工业机器人控制及自适应控制",
+    "profile_url": "https://mse.hust.edu.cn/info/1145/1430.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:12+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "叶冬",
+    "college": "机械科学与工程学院",
+    "research_direction": "柔性/曲面电子喷印制造、机器人化共形制造、等离子体微纳/原子级制造",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1355.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:23+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "叶畅",
+    "college": "机械科学与工程学院",
+    "research_direction": "激光冲击强化、激光辅助先进制造、残余应力工程、失效分析",
+    "profile_url": "https://mse.hust.edu.cn/info/1146/10504.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:27+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "向华",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能化/网络化数控技术、CAD/CAM技术、制造装备数字化技术",
+    "profile_url": "https://mse.hust.edu.cn/info/1145/1441.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:13:05+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "吴义忠",
+    "college": "机械科学与工程学院",
+    "research_direction": "多领域建模与仿真、多学科设计优化",
+    "profile_url": "https://mse.hust.edu.cn/info/1144/1399.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:57+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "吴九林",
+    "college": "机械科学与工程学院",
+    "research_direction": "高端装备动力学设计、准零刚度减振与机电系统动力学分析",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/14537.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:13:02+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "吴从义",
+    "college": "机械科学与工程学院",
+    "research_direction": "激光精细加工技术与装备；功能微结构设计与制造",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/12194.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:13:01+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "吴德发",
+    "college": "机械科学与工程学院",
+    "research_direction": "深海水液压元件及系统、深海水压机械手、深海摩擦磨损腐蚀密封",
+    "profile_url": "https://mse.hust.edu.cn/info/1150/1521.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:13:01+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "吴志刚",
+    "college": "机械科学与工程学院",
+    "research_direction": "人形结构仿生机器人、具身智能软体机器人、数字（AI）驱动的智能软体设计与制造",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1348.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:13:00+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "吴景铼",
+    "college": "机械科学与工程学院",
+    "research_direction": "机械动力学、多体动力学、车辆动力学、不确定性优化设计",
+    "profile_url": "https://mse.hust.edu.cn/info/1144/1411.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:13:00+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "吴珂",
+    "college": "机械科学与工程学院",
+    "research_direction": "聚焦智能感知与仪器，研究先进微纳制造、电磁超材料、磁共振成像及无源传感监测",
+    "profile_url": "https://mse.hust.edu.cn/info/1149/18756.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:13:03+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "吴豪",
+    "college": "机械科学与工程学院",
+    "research_direction": "柔性电子器件与系统集成、先进电子封装技术，面向机器人感知与健康监测",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1347.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:58+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "周会成",
+    "college": "机械科学与工程学院",
+    "research_direction": "数控系统体系架构与软件平台、高速高精运动控制及智能机床技术",
+    "profile_url": "https://mse.hust.edu.cn/info/1145/1432.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:44+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "周向东",
+    "college": "机械科学与工程学院",
+    "research_direction": "高档数控系统核心插补技术、加工工艺及智能化编程技术",
+    "profile_url": "https://mse.hust.edu.cn/info/1145/1418.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:18:00+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "周培源",
+    "college": "机械科学与工程学院",
+    "research_direction": null,
+    "profile_url": "https://mse.hust.edu.cn/info/1151/1540.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:23:03+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "周新平",
+    "college": "机械科学与工程学院",
+    "research_direction": "仿生流体机械/机器、界面流体力学、微流控",
+    "profile_url": "https://mse.hust.edu.cn/info/1150/1528.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:18:04+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "唐小卫",
+    "college": "机械科学与工程学院",
+    "research_direction": "多轴数控加工技术与机器人加工技术与装备（铣削动力学、精度控制、数字孪生）",
+    "profile_url": "https://mse.hust.edu.cn/info/1145/1436.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:56+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "唐晓群",
+    "college": "机械科学与工程学院",
+    "research_direction": null,
+    "profile_url": "https://mse.hust.edu.cn/info/1150/1517.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:55+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "唐立新",
+    "college": "机械科学与工程学院",
+    "research_direction": "计算机视觉技术与机器人控制技术",
+    "profile_url": "https://mse.hust.edu.cn/info/1149/1505.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:53+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "唐群国",
+    "college": "机械科学与工程学院",
+    "research_direction": "海水/淡水液压元件与系统、高性能液压元件设计及水介质摩擦润滑",
+    "profile_url": "https://mse.hust.edu.cn/info/1150/1519.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:53+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "夏兆辉",
+    "college": "机械科学与工程学院",
+    "research_direction": "人工智能驱动的CAD/CAE设计分析一体化与拓扑优化智能设计",
+    "profile_url": "https://mse.hust.edu.cn/info/1144/1410.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:45+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "夏凉",
+    "college": "机械科学与工程学院",
+    "research_direction": "轻质点阵结构优化设计、声学/振动功能结构优化及非线性拓扑优化",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/1486.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:28+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "夏奇",
+    "college": "机械科学与工程学院",
+    "research_direction": "结构拓扑优化理论与方法，包括水平集方法、复合材料与微结构优化设计",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/1483.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:36+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "姜伟",
+    "college": "机械科学与工程学院",
+    "research_direction": "机械动力学设计与振动控制，包括复杂机电系统动力学建模、精密减振与智能控制",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1350.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:14:50+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "孙俊峰",
+    "college": "机械科学与工程学院",
+    "research_direction": "印刷柔性电子、柔性传感及IC器件、柔性电子卷对卷（R2R）装备",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/18208.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:53+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "孙容磊（双聘）",
+    "college": "机械科学与工程学院",
+    "research_direction": "机器人学、数字化康复与医疗装备、智能制造、机器学习",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1339.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:52+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "孙柏杨（双聘）",
+    "college": "机械科学与工程学院",
+    "research_direction": "机器人学、人机混合智能装备，脑机接口与仿生灵巧操作",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/16634.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:52+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "孙燕华",
+    "college": "机械科学与工程学院",
+    "research_direction": "数字化/智能化无损检测传感仪器与装备",
+    "profile_url": "https://mse.hust.edu.cn/info/1149/1503.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:52+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "宋宝",
+    "college": "机械科学与工程学院",
+    "research_direction": "数控技术、交流伺服驱动、现场总线技术及设备远程监控",
+    "profile_url": "https://mse.hust.edu.cn/info/1145/1419.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:50+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "尤政",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能微系统及其在空间应用",
+    "profile_url": "https://mse.hust.edu.cn/info/1149/10513.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:54+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "尹周平",
+    "college": "机械科学与工程学院",
+    "research_direction": "电子制造技术与装备、智能感知与机器人技术",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1331.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:18+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "崔岩",
+    "college": "机械科学与工程学院",
+    "research_direction": "多相流、主动物质集群动力学、流体传动与智能控制",
+    "profile_url": "https://mse.hust.edu.cn/info/1150/1529.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:33+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "布天昭",
+    "college": "机械科学与工程学院",
+    "research_direction": "柔性传感器设计制造、机器人触觉感知与人体健康监测",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/13650.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:31+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "常素萍",
+    "college": "机械科学与工程学院",
+    "research_direction": "光学精密测量技术及仪器、表面测量及分析、精密工程",
+    "profile_url": "https://mse.hust.edu.cn/info/1149/1502.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:32+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "廖广兰",
+    "college": "机械科学与工程学院",
+    "research_direction": "微纳制造与测试、微电子封装、故障诊断",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/1485.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:30+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张东",
+    "college": "机械科学与工程学院",
+    "research_direction": "制造过程仿真技术、工业软件开发、机器人运动规划、在线监测技术",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/11067.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:18:14+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张云清",
+    "college": "机械科学与工程学院",
+    "research_direction": "机械设计及理论、车辆系统动力学、多体系统动力学与不确定性分析",
+    "profile_url": "https://mse.hust.edu.cn/info/1144/1402.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:35+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张代林",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能检测与控制技术、智能制造、机器人装备",
+    "profile_url": "https://mse.hust.edu.cn/info/1145/1420.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:39+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张传维",
+    "college": "机械科学与工程学院",
+    "research_direction": "纳米光学测量，包括关键尺寸、3D形貌及套刻精度的光学测量",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/1477.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:52+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张俐",
+    "college": "机械科学与工程学院",
+    "research_direction": "拓扑优化、增材制造与决策支持系统",
+    "profile_url": "https://mse.hust.edu.cn/info/1147/1460.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:28+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张兆坤",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能制造与机器人技术、索驱动机器人与机构学",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/18790.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:18:21+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张冈",
+    "college": "机械科学与工程学院",
+    "research_direction": "传感器技术，特别是光纤传感、智能传感器与自动检测技术",
+    "profile_url": "https://mse.hust.edu.cn/info/1145/1414.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:42+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张凌云",
+    "college": "机械科学与工程学院",
+    "research_direction": "超构表面与智能微光机电系统，聚焦可调级联超构表面、微纳加工及多维传感",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/17630.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:18:19+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张国军",
+    "college": "机械科学与工程学院",
+    "research_direction": "特种加工工艺与装备、机器人与数字化工厂、数字化仿真与工艺设计",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/1364.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:45+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张小俭",
+    "college": "机械科学与工程学院",
+    "research_direction": "多轴加工智能化编程与仿真、加工动力学、机器人测量与路径规划及加工工艺",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1345.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:38+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张小明",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能制造、制造过程数字孪生、机器人化智能制造与自主工业软件研发",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1351.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:57+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张帆",
+    "college": "机械科学与工程学院",
+    "research_direction": "柔性结构及电子器件的设计、理论与制造",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/11319.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:18:15+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张建国",
+    "college": "机械科学与工程学院",
+    "research_direction": "难加工材料超精密加工、椭圆振动与激光辅助金刚石切削、功能微纳结构制造",
+    "profile_url": "https://mse.hust.edu.cn/info/1146/1451.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:18:03+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张春江",
+    "college": "机械科学与工程学院",
+    "research_direction": "车间智能调度理论与方法",
+    "profile_url": "https://mse.hust.edu.cn/info/1151/10572.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:18:12+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张琴",
+    "college": "机械科学与工程学院",
+    "research_direction": "生物启发式感知与建模、意图解码与行为规划、神经启发式运动控制",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1336.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:54+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张超勇",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能调度、制造执行系统(MES)、可持续制造与制造系统优化",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/1376.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:48+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "张飞",
+    "college": "机械科学与工程学院",
+    "research_direction": "界面稳定性、界面波动力学与毛细流体力学",
+    "profile_url": "https://mse.hust.edu.cn/info/1150/12201.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:18:17+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "彭义兵",
+    "college": "机械科学与工程学院",
+    "research_direction": "数字化工艺与制造",
+    "profile_url": "https://mse.hust.edu.cn/info/1146/1442.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:15+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "彭江英",
+    "college": "机械科学与工程学院",
+    "research_direction": "新能源材料及器件",
+    "profile_url": "https://mse.hust.edu.cn/info/1147/1454.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:12+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "彭芳瑜",
+    "college": "机械科学与工程学院",
+    "research_direction": "机器人加工技能泛化、振动控制与误差调控，及多能场辅助增减材制造",
+    "profile_url": "https://mse.hust.edu.cn/info/1145/1438.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:25+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "徐国强",
+    "college": "机械科学与工程学院",
+    "research_direction": "具身智能、数据手套、触觉交互及灵巧手",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/18758.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:52+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "徐江",
+    "college": "机械科学与工程学院",
+    "research_direction": "电-磁-声无损检测技术、智能传感与高端检测仪器、数字信号处理算法",
+    "profile_url": "https://mse.hust.edu.cn/info/1149/1500.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:13:05+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "易朋兴",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能检测与诊断控制、装备智能维护与再利用、特种载运装备设计开发",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/1479.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:14+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "曹坤",
+    "college": "机械科学与工程学院",
+    "research_direction": "原子级制造：原子层沉积/刻蚀、区域选择性原子层沉积及装备研发，面向集成电路先进制程",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1354.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:32+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "曹树平",
+    "college": "机械科学与工程学院",
+    "research_direction": "重型车辆油气悬架、电液伺服控制、船舶操舵系统及粉末成型研究",
+    "profile_url": "https://mse.hust.edu.cn/info/1150/1522.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:28+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "曾理湛",
+    "college": "机械科学与工程学院",
+    "research_direction": "机电系统动力学与控制、超精密磁浮致动系统、高性能伺服驱动系统",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1337.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:51+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "曾祥瑞",
+    "college": "机械科学与工程学院",
+    "research_direction": "机器人、具身智能、自动驾驶与人机交互",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/10006.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:18:11+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "朱国力",
+    "college": "机械科学与工程学院",
+    "research_direction": "数控技术及应用、激光加工、嵌入式控制、掘进装备姿态测量与控制",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/1372.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:46+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "朱洲",
+    "college": "机械科学与工程学院",
+    "research_direction": "机械设计、三维图形、计算机视觉、模式识别与图像处理",
+    "profile_url": "https://mse.hust.edu.cn/info/1147/1473.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:59+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "朱海平",
+    "college": "机械科学与工程学院",
+    "research_direction": "生产系统建模仿真与优化、智能制造、工业大数据及数字化车间应用",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/1371.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:50+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "朱碧海",
+    "college": "机械科学与工程学院",
+    "research_direction": "流体动力与控制，深海电液动力元件、深海传感器及先进工程材料应用",
+    "profile_url": "https://mse.hust.edu.cn/info/1150/1524.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:32+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "朱福龙",
+    "college": "机械科学与工程学院",
+    "research_direction": "微电子芯片集成与封装、微纳制造、微纳米力学、微纳米测试与测量",
+    "profile_url": "https://mse.hust.edu.cn/info/1146/1445.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:58+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "朱金龙",
+    "college": "机械科学与工程学院",
+    "research_direction": "集成电路芯片纳米尺度探测技术与装备，光电子探测、光电集成器件及工业三维测量",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/1488.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:18:09+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李世其",
+    "college": "机械科学与工程学院",
+    "research_direction": "服务机器人、人形机器人系统设计与关键技术；机器人运动规划、灵巧操作、遥操作与人机协作、多模态感知交互",
+    "profile_url": "https://mse.hust.edu.cn/info/1151/1534.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:10+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李善德",
+    "college": "机械科学与工程学院",
+    "research_direction": "振动与噪声控制、声学超材料、水下低噪声设计、智能网联特种车辆装备开发",
+    "profile_url": "https://mse.hust.edu.cn/info/1147/1458.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:22:54+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李喜秋",
+    "college": "机械科学与工程学院",
+    "research_direction": "工程图学及计算机图学",
+    "profile_url": "https://mse.hust.edu.cn/info/1147/1466.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:01+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李培根",
+    "college": "机械科学与工程学院",
+    "research_direction": "机械制造及其自动化",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/1383.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:37+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李好",
+    "college": "机械科学与工程学院",
+    "research_direction": "几何驱动拓扑优化设计与软件、功能超材料多尺度设计制造、面向制造优化设计",
+    "profile_url": "https://mse.hust.edu.cn/info/1151/1541.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:41+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李宝仁",
+    "college": "机械科学与工程学院",
+    "research_direction": "液压与气动元件、气动及电液伺服控制、机电一体化、水下机器人",
+    "profile_url": "https://mse.hust.edu.cn/info/1150/1520.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:05+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李小清",
+    "college": "机械科学与工程学院",
+    "research_direction": "数控技术、机器人技术、微电子制造装备、高速高精运动控制与伺服驱动技术",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1343.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:26+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李敏",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能电磁传感与驱动、机器人交互与操作、人体可穿戴外骨骼",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/14315.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:56+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李文元",
+    "college": "机械科学与工程学院",
+    "research_direction": "激光精细制造工艺机理、状态感知与智能调控及高端装备",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/18497.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:02+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李文攀",
+    "college": "机械科学与工程学院",
+    "research_direction": "机器人视觉感知与三维视觉测量，极端环境视觉测量与重建",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/17299.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:59+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李文龙",
+    "college": "机械科学与工程学院",
+    "research_direction": "大型复杂构件三维视觉测量与机器人加工",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1340.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:22+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李新宇",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能制造系统、车间调度、制造大数据分析、智能优化与机器学习",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/1379.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:18+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李益群",
+    "college": "机械科学与工程学院",
+    "research_direction": "自主移动机器人感知规划控制、人工智能与高性能计算、电子制造装备",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1360.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:46+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李祥飞",
+    "college": "机械科学与工程学院",
+    "research_direction": "机器人灵巧协同装配与操作中的视觉伺服、技能迁移及协同顺应",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/13581.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:51+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李立",
+    "college": "机械科学与工程学院",
+    "research_direction": "有限元分析与设计、阻尼结构动力学和复合材料微观力学",
+    "profile_url": "https://mse.hust.edu.cn/info/1147/1469.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:39+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李虎",
+    "college": "机械科学与工程学院",
+    "research_direction": "高端装备智能控制与性能优化、精密运动系统、特种机器人",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/13950.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:01+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李锡文",
+    "college": "机械科学与工程学院",
+    "research_direction": "特种机电设备研制与嵌入式应用系统开发",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/1476.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:33+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "李鹏",
+    "college": "机械科学与工程学院",
+    "research_direction": "低维材料超灵敏微纳传感器、原子尺度极端制造、近零功耗感知微系统",
+    "profile_url": "https://mse.hust.edu.cn/info/1149/14274.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:22:52+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "杜经民",
+    "college": "机械科学与工程学院",
+    "research_direction": null,
+    "profile_url": "https://mse.hust.edu.cn/info/1150/1526.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:35+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "来五星",
+    "college": "机械科学与工程学院",
+    "research_direction": "金属增材制造、数字孪生智能制造、智能检测与诊断、增材制造过程模拟",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/1482.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:37+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "杨华",
+    "college": "机械科学与工程学院",
+    "research_direction": "高速机器视觉理论与技术，含流场PIV测量、显示AOI检测与机器人视觉感知",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1332.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:23:13+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "杨吉祥",
+    "college": "机械科学与工程学院",
+    "research_direction": "机器人和数控智能加工技术与装备",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1357.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:21+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "杨帆",
+    "college": "机械科学与工程学院",
+    "research_direction": "原子级制造，原子层沉积/刻蚀及面向集成电路、显示与光伏的装备",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1362.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:25+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "杨建中",
+    "college": "机械科学与工程学院",
+    "research_direction": "数字化设计与制造、云结构智能数控系统、数控系统智能化、CAD/CAM/CNC及机器人技术",
+    "profile_url": "https://mse.hust.edu.cn/info/1145/1421.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:23:09+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "杨文玉",
+    "college": "机械科学与工程学院",
+    "research_direction": "先进机器人技术；数字制造与智能装备",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1333.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:17+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "杨曙东",
+    "college": "机械科学与工程学院",
+    "research_direction": "特种液压与气动元件及系统，海水/淡水液压技术理论及工程应用",
+    "profile_url": "https://mse.hust.edu.cn/info/1150/1523.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:02+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "杨钢",
+    "college": "机械科学与工程学院",
+    "research_direction": "液压/气动元件设计、电液气伺服控制、机电一体化及水下机器人技术",
+    "profile_url": "https://mse.hust.edu.cn/info/1150/1518.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:09+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "梁杰俊一",
+    "college": "机械科学与工程学院",
+    "research_direction": "人机混合智能系统、脑机接口、神经系统与脑功能认知",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1352.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:42+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "武新军",
+    "college": "机械科学与工程学院",
+    "research_direction": "无损检测新技术、数字化仪器仪表及信号处理与成像检测",
+    "profile_url": "https://mse.hust.edu.cn/info/1149/1506.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:59+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "段暕",
+    "college": "机械科学与工程学院",
+    "research_direction": "设备预测性维护、刀具与轴承状态监测、深度学习、信号分析、数字孪生",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/16828.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:37+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "段永青",
+    "college": "机械科学与工程学院",
+    "research_direction": "柔性电子制造、微纳制造、新型显示工艺与装备、阵列化喷头",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1356.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:37+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "毛宽民",
+    "college": "机械科学与工程学院",
+    "research_direction": "机床动力学、加工动力学、车辆工程",
+    "profile_url": "https://mse.hust.edu.cn/info/1147/1459.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:06+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "毛新勇",
+    "college": "机械科学与工程学院",
+    "research_direction": "机床动力学、智能制造",
+    "profile_url": "https://mse.hust.edu.cn/info/1145/1412.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:09+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "江浩",
+    "college": "机械科学与工程学院",
+    "research_direction": "光刻成像与计算光刻、纳米光学测量仪器、IC制造在线缺陷检测",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/1496.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:14:48+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "汤自荣",
+    "college": "机械科学与工程学院",
+    "research_direction": "微纳制造、光电封装、微纳测量技术及新型微纳器件开发",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/1480.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:55+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "汪一苇（双聘）",
+    "college": "机械科学与工程学院",
+    "research_direction": "医疗手术机器人；人机复杂交互",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/16635.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:13:03+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "汪学方",
+    "college": "机械科学与工程学院",
+    "research_direction": "MEMS芯片、真空/气密封装技术、基于TSV的三维封装技术",
+    "profile_url": "https://mse.hust.edu.cn/info/1146/1444.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:59+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "沈泽微",
+    "college": "机械科学与工程学院",
+    "research_direction": "精密运动控制与驱动、电机驱动系统主动减隔振、电磁干扰抑制",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/19700.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:52+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "潘其其",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能机器人与装备结构设计、动力学建模及系统集成",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/19674.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:17+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "熊体凡",
+    "college": "机械科学与工程学院",
+    "research_direction": "产品全生命周期管理、众包众创知识云服务、协同开发资源调度、工业VR/AR",
+    "profile_url": "https://mse.hust.edu.cn/info/1144/1405.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:40+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "熊有伦",
+    "college": "机械科学与工程学院",
+    "research_direction": "数字制造、电子制造、机器人技术等",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1326.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:40+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "熊烽",
+    "college": "机械科学与工程学院",
+    "research_direction": "机电一体化",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/1475.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:42+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "熊良才",
+    "college": "机械科学与工程学院",
+    "research_direction": "微细加工与测试、机电系统开发、状态监测与故障诊断",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/1493.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:30+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "熊蔡华（双聘）",
+    "college": "机械科学与工程学院",
+    "research_direction": "脑机接口与人机系统、穿戴式机器人、康复机器人",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1324.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:37+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "王书亭",
+    "college": "机械科学与工程学院",
+    "research_direction": "现代机电系统设计与控制、工程结构分析与优化设计、现代测控技术",
+    "profile_url": "https://mse.hust.edu.cn/info/1144/1406.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:57+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "王俊亚",
+    "college": "机械科学与工程学院",
+    "research_direction": "扫描成像、激光测量与微光机电系统",
+    "profile_url": "https://mse.hust.edu.cn/info/1149/10959.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:13:00+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "王健",
+    "college": "机械科学与工程学院",
+    "research_direction": "先进制造与集成电路表/界面光学精密测量技术与仪器",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/1507.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:13:02+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "王卿",
+    "college": "机械科学与工程学院",
+    "research_direction": "先进电子封装与热管理、微流道冷却及铜基复合材料电沉积",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/18007.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:13:03+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "王启富",
+    "college": "机械科学与工程学院",
+    "research_direction": "数字化设计理论与方法及CAD/CAE/CAPP/PLM软件开发",
+    "profile_url": "https://mse.hust.edu.cn/info/1144/1404.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:23:54+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "王学林",
+    "college": "机械科学与工程学院",
+    "research_direction": "机械系统动力学、多场耦合有限元计算及其在机械与生物医学工程中的应用、特殊环境使役零件设计与加工",
+    "profile_url": "https://mse.hust.edu.cn/info/1147/1474.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:13:00+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "王峻峰",
+    "college": "机械科学与工程学院",
+    "research_direction": "生产服务系统工程；数字化智能化装配/维护；人机交互与协同工作",
+    "profile_url": "https://mse.hust.edu.cn/info/1151/1535.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:56+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "王平江",
+    "college": "机械科学与工程学院",
+    "research_direction": "数控技术与自动化控制、机器视觉精密测量、数字图像处理及曲面测量建模加工",
+    "profile_url": "https://mse.hust.edu.cn/info/1145/1423.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:58+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "王晓宇",
+    "college": "机械科学与工程学院",
+    "research_direction": "国产PLC与IEC 61131-3编程平台、现场总线及运动控制",
+    "profile_url": "https://mse.hust.edu.cn/info/1145/1433.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:59+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "王智宇",
+    "college": "机械科学与工程学院",
+    "research_direction": "硅光芯片与器件、光电薄膜技术、光学超构表面",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/16379.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:13:02+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "王波兴",
+    "college": "机械科学与工程学院",
+    "research_direction": "计算机辅助设计；多领域建模、分析与仿真",
+    "profile_url": "https://mse.hust.edu.cn/info/1144/1392.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:56+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "甘志银",
+    "college": "机械科学与工程学院",
+    "research_direction": "微纳材料与器件设计与仿真、半导体工艺装备设计与制造",
+    "profile_url": "https://mse.hust.edu.cn/info/1146/1443.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:41+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "白坤",
+    "college": "机械科学与工程学院",
+    "research_direction": "机器人驱动控制、球形电机及创新应用、医疗机器人",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1325.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:28+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "白龙",
+    "college": "机械科学与工程学院",
+    "research_direction": "超声无损检测、智能制造、智能机器人",
+    "profile_url": "https://mse.hust.edu.cn/info/1146/18833.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:28+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "管在林",
+    "college": "机械科学与工程学院",
+    "research_direction": "高级计划排程与生产运作优化、制造系统建模仿真与物流分析、数字化工厂",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/1380.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:40+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "罗小辉",
+    "college": "机械科学与工程学院",
+    "research_direction": "液压传动与控制、特种液压元件/系统、流体管道振动噪声控制",
+    "profile_url": "https://mse.hust.edu.cn/info/1150/1525.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:09+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "罗年猛",
+    "college": "机械科学与工程学院",
+    "research_direction": "计算机图形学、CAD技术、优化设计等数字化设计技术",
+    "profile_url": "https://mse.hust.edu.cn/info/1144/1397.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:15+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "罗欣",
+    "college": "机械科学与工程学院",
+    "research_direction": "复杂机电系统智能控制、智能移动机器人、足式机器人仿生设计与控制、人机交互",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1349.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:27+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "翟文正",
+    "college": "机械科学与工程学院",
+    "research_direction": "增材制造（3D打印）与表面超滑",
+    "profile_url": "https://mse.hust.edu.cn/info/1149/1513.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:18:05+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "耿韶宁",
+    "college": "机械科学与工程学院",
+    "research_direction": "具身智能焊接技术与装备、激光智能焊接、水导激光精密加工",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/13646.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:14:17+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "肖峻峰",
+    "college": "机械科学与工程学院",
+    "research_direction": "毛细流动及其在精密制造中的应用、场辅助超精密加工",
+    "profile_url": "https://mse.hust.edu.cn/info/1146/1450.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:13:04+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "肖蜜",
+    "college": "机械科学与工程学院",
+    "research_direction": "结构跨尺度拓扑优化、超材料设计、等几何拓扑优化及医工诊疗装备研制",
+    "profile_url": "https://mse.hust.edu.cn/info/1151/1536.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:13:06+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "肖鸣飞",
+    "college": "机械科学与工程学院",
+    "research_direction": "AI辅助有机半导体设计、全晶圆聚合物集成电路制造及有机半导体物理特性研究",
+    "profile_url": "https://mse.hust.edu.cn/info/1149/14551.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:04+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "胡中旭",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能人机交互与协作；数字孪生驱动智能运维",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/15084.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:14:42+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "胡友民",
+    "college": "机械科学与工程学院",
+    "research_direction": "先进制造技术与信息智能技术，含数字化制造、故障诊断与状态监测",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/1478.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:14:47+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "舒乐时",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能化激光焊接、智能优化方法",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/12468.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:51+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "荣佑民",
+    "college": "机械科学与工程学院",
+    "research_direction": "激光精密制造：制孔、切割、刻蚀、焊接机理与智能调控及高端装备",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/12195.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:51+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "董敏钦",
+    "college": "机械科学与工程学院",
+    "research_direction": null,
+    "profile_url": "https://mse.hust.edu.cn/info/1144/1403.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:35+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "蒋平",
+    "college": "机械科学与工程学院",
+    "research_direction": "激光及其复合能场焊接、智能化焊接、水导激光加工",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/1377.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:14:45+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "蒋琛",
+    "college": "机械科学与工程学院",
+    "research_direction": "复杂装备可靠性设计与决策控制、机器人可靠性决策控制",
+    "profile_url": "https://mse.hust.edu.cn/info/1147/13429.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:14:52+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "詹小斌",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能制造装备及检测技术、声/振动利用及控制、多场耦合动力学",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/1490.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:18:01+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "许光达",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能数控系统、信号处理与大数据智能、融合建模与伺服驱动控制",
+    "profile_url": "https://mse.hust.edu.cn/info/1145/12470.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:00+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "许剑锋",
+    "college": "机械科学与工程学院",
+    "research_direction": "超精密智能制造、能场辅助超精密加工与智能装备研发",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1338.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:44+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "谢斌",
+    "college": "机械科学与工程学院",
+    "research_direction": "集成芯片封装与热管理、柔性电子器件与系统集成",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/18753.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:48+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "谢经明",
+    "college": "机械科学与工程学院",
+    "research_direction": "机器视觉、智能控制与网络控制",
+    "profile_url": "https://mse.hust.edu.cn/info/1145/1415.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:13:05+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "谢远龙",
+    "college": "机械科学与工程学院",
+    "research_direction": "具身智能机器人感知、导航与操作；工业母机数字孪生正向设计；智能制造人才培养",
+    "profile_url": "https://mse.hust.edu.cn/info/1144/10008.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:57+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "谷洪刚",
+    "college": "机械科学与工程学院",
+    "research_direction": "微纳光学测量技术、仪器与应用，含先进椭偏测量、计算光学成像、集成电路检测",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/1489.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:14:21+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "贺小峰",
+    "college": "机械科学与工程学院",
+    "research_direction": "水压传动技术、舰船特种液压元件及系统、电液控制工程及自动化",
+    "profile_url": "https://mse.hust.edu.cn/info/1150/1530.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:14:20+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "贺松平",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能制造技术、高端电子制造装备、智能辅助诊疗",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/1370.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:14:31+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "赵兴炜",
+    "college": "机械科学与工程学院",
+    "research_direction": "非线性动力学、机器人智能控制、机器人加工技术",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1361.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:18:07+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "赵建军",
+    "college": "机械科学与工程学院",
+    "research_direction": "多领域物理系统建模与仿真、基于模型的系统工程",
+    "profile_url": "https://mse.hust.edu.cn/info/1144/1393.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:36+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "赵欢",
+    "college": "机械科学与工程学院",
+    "research_direction": "机器人加工与操作",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1342.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:33+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "赵精晶（双聘）",
+    "college": "机械科学与工程学院",
+    "research_direction": "医学诊治微纳系统 快速病理OCT影像技术 影像流式细胞分析分选 衍射光学（基础研究） 空间组学共聚焦显微技术 开设课程 科研项目 1. 3D brain Tum",
+    "profile_url": "http://mse.hust.edu.cn/info/1149/15507.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:24:01+00:00",
+    "extraction_mode": "heuristic (JSONDecodeError)"
+  },
+  {
+    "name": "轩建平",
+    "college": "机械科学与工程学院",
+    "research_direction": "数控系统与机床健康保障、机械装备PHM及信号分析与有限元计算",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/1494.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:13:07+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "邓亦攀",
+    "college": "机械科学与工程学院",
+    "research_direction": "水液压技术、深海液压技术、全无油微型高压压缩机",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/17640.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:37+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "邓建春",
+    "college": "机械科学与工程学院",
+    "research_direction": "机械加工工艺装备；质子及伽马射线放疗装备",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/1390.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:35+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "邓犇",
+    "college": "机械科学与工程学院",
+    "research_direction": "先进材料增材制造工艺技术与智能装备",
+    "profile_url": "https://mse.hust.edu.cn/info/1145/9404.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:37+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "邓超",
+    "college": "机械科学与工程学院",
+    "research_direction": "装备可靠性与维修技术、可靠性设计、质量管理及产品生命周期评价",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/1363.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:35+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "邱浩波",
+    "college": "机械科学与工程学院",
+    "research_direction": "复杂机械产品可靠性建模、故障预测与健康管理、性能优化设计",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/1378.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:18+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "郭家杰（双聘）",
+    "college": "机械科学与工程学院",
+    "research_direction": "柔性机电一体化、机器人技术、可穿戴技术、运动生物力学",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1344.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:40+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "郭维",
+    "college": "机械科学与工程学院",
+    "research_direction": "大功率激光焊接、激光/电弧增材制造、先进无损检测",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/12211.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:14:18+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "鄢来祥",
+    "college": "机械科学与工程学院",
+    "research_direction": "土木工程制图与计算机绘图",
+    "profile_url": "https://mse.hust.edu.cn/info/1147/1452.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:58+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "闫蓉",
+    "college": "机械科学与工程学院",
+    "research_direction": "多能场加工表面完整性、机器人加工动力学与控制",
+    "profile_url": "https://mse.hust.edu.cn/info/1145/1439.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:17:05+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "阮春红",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能与仿真设计、工程图学",
+    "profile_url": "https://mse.hust.edu.cn/info/1147/1461.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:21+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "陈书文（双聘）",
+    "college": "机械科学与工程学院",
+    "research_direction": "柔性可穿戴传感器件与诊疗微系统",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/16633.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:33+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "陈伟",
+    "college": "机械科学与工程学院",
+    "research_direction": "多场耦合跨尺度建模、人工智能算法、微纳结构喷印制造与原子级异质异构集成制造",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/16134.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:38+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "陈修国",
+    "college": "机械科学与工程学院",
+    "research_direction": "光学纳米测量技术与仪器、集成电路制造在线测量、先进仪器与材料表征",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/1495.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:30+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "陈冰",
+    "college": "机械科学与工程学院",
+    "research_direction": "电机与运动控制、智能机器人、工业边缘计算与开放自动化",
+    "profile_url": "https://mse.hust.edu.cn/info/1145/1425.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:30+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "陈吉红",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能化与网络化数控技术、机器人技术、CAD/CAM技术",
+    "profile_url": "https://mse.hust.edu.cn/info/1145/1434.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:30+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "陈学东",
+    "college": "机械科学与工程学院",
+    "research_direction": "机械动力学与控制、具身智能机器人技术",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1335.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:31+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "陈建魁",
+    "college": "机械科学与工程学院",
+    "research_direction": "柔性电子制造装备与技术、新型显示制造工艺技术与装备、智能制造与人工智能",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1341.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:31+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "陈文斌（双聘）",
+    "college": "机械科学与工程学院",
+    "research_direction": "人体运动行为与认知、穿戴式机器人、人机混合智能系统、机器人运动规划",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1334.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:30+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "陈明祥",
+    "college": "机械科学与工程学院",
+    "research_direction": "先进电子封装材料、光电器件封装与微纳制造，包括陶瓷转接板、低温键合和三维集成",
+    "profile_url": "https://mse.hust.edu.cn/info/1146/1446.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:32+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "陈永府",
+    "college": "机械科学与工程学院",
+    "research_direction": "CAD/CAPP、数字水印与信息安全、智能手机应用",
+    "profile_url": "https://mse.hust.edu.cn/info/1144/1394.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:30+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "陈立平",
+    "college": "机械科学与工程学院",
+    "research_direction": "基于模型的系统工程、多领域物理统一建模、系统动力学与云设计",
+    "profile_url": "https://mse.hust.edu.cn/info/1144/1409.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:28+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "陈继勇",
+    "college": "机械科学与工程学院",
+    "research_direction": "制造业信息化关键技术研究及科研成果转化",
+    "profile_url": "https://mse.hust.edu.cn/info/1144/1407.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:29+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "陈良洲",
+    "college": "机械科学与工程学院",
+    "research_direction": "先进传感与自动检测、精密仪器及机械、信息融合与精密测量",
+    "profile_url": "https://mse.hust.edu.cn/info/1149/1509.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:33+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "陈蓉",
+    "college": "机械科学与工程学院",
+    "research_direction": "原子级制造与原子层沉积原理、工艺装备及应用",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1327.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:32+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "陈钢",
+    "college": "机械科学与工程学院",
+    "research_direction": null,
+    "profile_url": "https://mse.hust.edu.cn/info/1144/1400.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:29+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "陈韡",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能光学显微成像、计算光学成像与神经光子学及生物医学诊疗设备",
+    "profile_url": "https://mse.hust.edu.cn/info/1149/13671.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:34+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "陶波",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能制造与机器人技术、机器人加工技术",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1328.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:54+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "韩斌",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能无人系统机构综合与运动控制",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1353.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:14:37+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "饶运清",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能优化技术与应用、智能化生产管控技术与应用、激光加工CAM技术与应用",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/1382.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:12:49+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "马修泉",
+    "college": "机械科学与工程学院",
+    "research_direction": "高功率激光器研制及其在材料加工、医疗与半导体等领域应用",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/1368.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:20+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "马波",
+    "college": "机械科学与工程学院",
+    "research_direction": "高端MEMS芯片与智能传感器、医疗超声芯片及智能微系统",
+    "profile_url": "https://mse.hust.edu.cn/info/1149/12501.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:16:10+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "高亮",
+    "college": "机械科学与工程学院",
+    "research_direction": "智能优化与机器学习在设计制造中的应用，智能设计与调度",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/1387.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:40+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "高峻峰",
+    "college": "机械科学与工程学院",
+    "research_direction": null,
+    "profile_url": "https://mse.hust.edu.cn/info/1144/1408.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:40+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "高艺平",
+    "college": "机械科学与工程学院",
+    "research_direction": "深度学习方法及其在缺陷识别、故障诊断中的应用",
+    "profile_url": "https://mse.hust.edu.cn/info/1151/14558.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:14:24+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "高远",
+    "college": "机械科学与工程学院",
+    "research_direction": "先进电子制造与器件异质集成的多尺度计算与人工智能设计",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/12992.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:22:51+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "高隆隆",
+    "college": "机械科学与工程学院",
+    "research_direction": "流体传动与控制、极端压力气动控制、超临界流体、航天与海洋机电装备",
+    "profile_url": "https://mse.hust.edu.cn/info/1150/1516.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:38+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "黄其柏",
+    "college": "机械科学与工程学院",
+    "research_direction": "机电系统动力学、振动噪声控制与新能源汽车智能化",
+    "profile_url": "https://mse.hust.edu.cn/info/1147/1457.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:14:25+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "黄正东",
+    "college": "机械科学与工程学院",
+    "research_direction": "计算机辅助设计与制造、工程分析与优化设计、制造工艺规划与仿真",
+    "profile_url": "https://mse.hust.edu.cn/info/1144/1396.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:14:27+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "黄永安",
+    "college": "机械科学与工程学院",
+    "research_direction": "柔性电子器件与系统、柔性电子制造与装备、微纳制造工艺与装备",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1329.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:14:34+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "黄涛",
+    "college": "机械科学与工程学院",
+    "research_direction": "复杂结构数字化/智能化制造、机器人加工技术及工业软件",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/1358.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:14:39+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "黄禹",
+    "college": "机械科学与工程学院",
+    "research_direction": "激光精细与大功率激光加工技术与装备、高性能流体静压支承技术",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/1367.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:14:41+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "龙胡",
+    "college": "机械科学与工程学院",
+    "research_direction": "微纳传感芯片、智能传感器、状态监测与智能运维、芯片高效热管理",
+    "profile_url": "https://mse.hust.edu.cn/info/1148/10009.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:15:49+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "龚时华",
+    "college": "机械科学与工程学院",
+    "research_direction": "数字化装备控制与数控技术，多轴联动数控及激光加工控制",
+    "profile_url": "https://mse.hust.edu.cn/info/1143/1373.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:40+00:00",
+    "extraction_mode": "llm"
+  },
+  {
+    "name": "龚泽宇",
+    "college": "机械科学与工程学院",
+    "research_direction": "机器人移动加工技术、机器人视觉伺服技术",
+    "profile_url": "https://mse.hust.edu.cn/info/1142/10574.htm",
+    "source": "机械学院教师名录",
+    "fetched_at": "2026-12-07T11:11:41+00:00",
+    "extraction_mode": "llm"
+  }
+]
