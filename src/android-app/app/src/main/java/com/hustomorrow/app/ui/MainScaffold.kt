@@ -446,8 +446,8 @@ private fun DiscoverScreen(
     val discovery by vm.discovery.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     var showFilters by rememberSaveable { mutableStateOf(false) }
-    var showSort by remember { mutableStateOf(false) }
-    val active = listOfNotNull(filter.college, filter.category, filter.deadline).size
+    val active = listOfNotNull(filter.type, filter.college, filter.category, filter.deadline).size +
+        if (filter.sort == "latest") 1 else 0
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize(),
@@ -455,38 +455,14 @@ private fun DiscoverScreen(
             contentPadding = ListPadding,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-        item { SearchField(filter.query, "搜索赛事名称或摘要") { vm.updateFilter(filter.copy(query = it)) } }
         item {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Row(
-                    Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    listOf(null to "全部", "competition" to "竞赛", "exam" to "考试").forEach { (value, label) ->
-                        Chip(label, filter.type == value) { vm.updateFilter(filter.copy(type = value)) }
-                    }
-                }
-                Spacer(Modifier.width(6.dp))
-                Chip(if (active == 0) "筛选" else "筛选 · $active", active > 0) { showFilters = true }
-            }
-        }
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) { SectionTitle(if (active == 0 && filter.type == null && filter.query.isBlank()) "全部赛事" else "筛选结果") }
-                Box {
-                    TextButton(onClick = { showSort = true }) {
-                        Text(if (filter.sort == "latest") "最新发布" else "截止时间")
-                        Icon(Icons.Rounded.ExpandMore, null, Modifier.size(16.dp))
-                    }
-                    DropdownMenu(showSort, onDismissRequest = { showSort = false }) {
-                        listOf("deadline" to "截止时间", "latest" to "最新发布").forEach { (value, label) ->
-                            DropdownMenuItem(text = { Text(label) }, onClick = {
-                                showSort = false
-                                vm.updateFilter(filter.copy(sort = value))
-                            })
-                        }
-                    }
-                }
-            }
+            SearchFilterBar(
+                query = filter.query,
+                placeholder = "搜索赛事名称或摘要",
+                onQueryChange = { vm.updateFilter(filter.copy(query = it)) },
+                filterActive = active > 0,
+                onFilterClick = { showFilters = true },
+            )
         }
         items(discovery.items, key = { it.id }) { event ->
             SubscribableEventRow(
@@ -509,9 +485,11 @@ private fun DiscoverScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FilterSheet(options: Options, filter: EventFilter, close: () -> Unit, apply: (EventFilter) -> Unit) {
+    var type by remember { mutableStateOf(filter.type) }
     var college by remember { mutableStateOf(filter.college) }
     var category by remember { mutableStateOf(filter.category) }
     var deadline by remember { mutableStateOf(filter.deadline) }
+    var sort by remember { mutableStateOf(filter.sort) }
     var pick by remember { mutableStateOf("") }
     ModalBottomSheet(onDismissRequest = close, containerColor = Cream) {
         Column(
@@ -519,6 +497,12 @@ private fun FilterSheet(options: Options, filter: EventFilter, close: () -> Unit
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SectionTitle("筛选赛事")
+            Caption("赛事类型")
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(null to "全部", "competition" to "竞赛", "exam" to "考试").forEach { (value, label) ->
+                    Chip(label, type == value) { type = value }
+                }
+            }
             RowCard("适用学院", college ?: "全部学院", { IconTile(Icons.Rounded.School) }, { pick = "college" }, 66.dp)
             RowCard("赛事类别", category ?: "全部类别", { IconTile(Icons.Rounded.Category) }, { pick = "category" }, 66.dp)
             Caption("截止状态")
@@ -527,10 +511,27 @@ private fun FilterSheet(options: Options, filter: EventFilter, close: () -> Unit
                     Chip(label, deadline == value) { deadline = value }
                 }
             }
+            Caption("排序方式")
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Chip("截止时间", sort == "deadline") { sort = "deadline" }
+                Chip("最新发布", sort == "latest") { sort = "latest" }
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ActionButton("重置", { college = null; category = null; deadline = null }, Modifier.weight(1f), primary = false)
+                ActionButton("重置", {
+                    type = null
+                    college = null
+                    category = null
+                    deadline = null
+                    sort = "deadline"
+                }, Modifier.weight(1f), primary = false)
                 ActionButton("应用筛选", {
-                    apply(filter.copy(college = college, category = category, deadline = deadline))
+                    apply(filter.copy(
+                        type = type,
+                        college = college,
+                        category = category,
+                        deadline = deadline,
+                        sort = sort,
+                    ))
                     close()
                 }, Modifier.weight(2f))
             }

@@ -1,4 +1,4 @@
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models import Club
@@ -12,10 +12,20 @@ def list_clubs(
     page: int,
     page_size: int,
     category: str | None = None,
+    q: str | None = None,
 ) -> Page[ClubOut]:
     conditions = [Club.status == "published"]
     if category:
         conditions.append(Club.category == category)
+    if q and (keyword := q.strip()):
+        pattern = f"%{keyword}%"
+        conditions.append(
+            or_(
+                Club.name.ilike(pattern),
+                Club.summary.ilike(pattern),
+                Club.description.ilike(pattern),
+            )
+        )
     total = db.scalar(select(func.count()).select_from(Club).where(*conditions)) or 0
     rows = db.scalars(
         select(Club)

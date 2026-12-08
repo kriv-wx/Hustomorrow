@@ -189,6 +189,7 @@ def test_business_api_flow(client) -> None:
     assert http.get("/api/v1/competitions/recommended", headers=student_headers).status_code == 200
     assert http.get("/api/v1/mentors").json()["total"] == 1
     assert http.get("/api/v1/clubs").json()["total"] == 1
+    assert http.get("/api/v1/clubs?q=测试").json()["total"] == 1
 
     feedback = http.post(
         f"/api/v1/competitions/{competition_id}/feedback",

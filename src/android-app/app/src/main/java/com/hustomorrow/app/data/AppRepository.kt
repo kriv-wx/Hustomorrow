@@ -92,8 +92,8 @@ class AppRepository(private val store: SessionStore, private val api: ApiService
     suspend fun mentors(page: Int, query: String, college: String?) =
         api.mentors(page = page, q = query.trim().ifEmpty { null }, college = college).required()
     suspend fun mentor(id: Long) = api.mentor(id).required()
-    suspend fun clubs(page: Int, category: String?) =
-        api.clubs(page = page, category = category).required()
+    suspend fun clubs(page: Int, query: String, category: String?) =
+        api.clubs(page = page, category = category, q = query.trim().ifEmpty { null }).required()
     suspend fun clubLogo(url: String?) = ClubLogoSource.load(url)
 
     private fun <T> Response<T>.required(): T =

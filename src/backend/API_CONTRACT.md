@@ -150,7 +150,7 @@
 
 | 方法 | 路径 | 权限 | 说明 |
 |---|---|---|---|
-| GET | `/clubs` | 公开 | 列表（**仅 `status=published`**） |
+| GET | `/clubs` | 公开 | 列表（**仅 `status=published`**），支持 `q` 与 `category` |
 
 - 参数：`category`、`page`、`page_size`；按 `sort_order` 升序。
 - 响应项 `ClubOut`：`{id, slug, name, category, college, summary, description, official_url, logo_url, sort_order}`。

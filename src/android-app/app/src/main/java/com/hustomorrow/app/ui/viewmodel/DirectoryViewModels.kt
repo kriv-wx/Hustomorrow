@@ -33,18 +33,39 @@ class MentorViewModel(private val repository: AppRepository) : ViewModel() {
 }
 
 class ClubViewModel(private val repository: AppRepository) : ViewModel() {
-    private val mutableCategory = MutableStateFlow<String?>(null)
-    val category = mutableCategory.asStateFlow()
-    private val listLoader = PageLoader(viewModelScope) { repository.clubs(it, category.value) }
+    private val mutableFilter = MutableStateFlow(ClubFilter())
+    val filter = mutableFilter.asStateFlow()
+    private val listLoader = PageLoader(viewModelScope) {
+        val current = filter.value
+        repository.clubs(it, current.query, current.category)
+    }
     val clubs = listLoader.state
 
     fun loadList() = listLoader.reload()
     fun more() = listLoader.more()
 
+    fun updateFilter(value: ClubFilter) {
+        val debounce = value.query != filter.value.query
+        mutableFilter.value = value
+        listLoader.reload(debounce)
+    }
+
+    fun filterCategory(category: String?) {
+        updateFilter(filter.value.copy(category = category))
+    }
+
+    fun search(query: String) {
+        updateFilter(filter.value.copy(query = query))
+    }
+
     fun filter(category: String?) {
-        mutableCategory.value = category
-        loadList()
+        filterCategory(category)
     }
 
     suspend fun loadLogo(url: String?) = repository.clubLogo(url)
 }
+
+data class ClubFilter(
+    val query: String = "",
+    val category: String? = null,
+)

@@ -57,17 +57,15 @@ fun MentorSearchScreen(
             contentPadding = DirectoryPadding,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-        item { SearchField(filter.query, "输入姓名或研究方向") { vm.search(query = it) } }
         item {
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Chip("全部学院", filter.college == null) { vm.search(college = null) }
-                account.user?.college?.takeIf { it != filter.college }?.let { college ->
-                    Chip("我的学院", false) { vm.search(college = college) }
-                }
-                Chip(filter.college ?: "选择学院", filter.college != null) { choose = true }
-            }
+            SearchFilterBar(
+                query = filter.query,
+                placeholder = "输入姓名或研究方向",
+                onQueryChange = { vm.search(query = it) },
+                filterActive = filter.college != null,
+                onFilterClick = { choose = true },
+            )
         }
-        item { SectionTitle("搜索结果") }
         items(list.items, key = { it.id }) { mentor ->
             RowCard(
                 mentor.name, listOfNotNull(mentor.college, mentor.research_direction?.takeIf { it.isNotBlank() }).joinToString("\n"),
@@ -121,10 +119,11 @@ fun ClubsScreen(
     toggleFollow: (Long) -> Unit,
     open: (Club) -> Unit,
 ) {
-    val selectedCategory by vm.category.collectAsStateWithLifecycle()
+    val filter by vm.filter.collectAsStateWithLifecycle()
     val list by vm.clubs.collectAsStateWithLifecycle()
     val categories = account.options.club_categories
     val listState = rememberLazyListState()
+    var choose by rememberSaveable { mutableStateOf(false) }
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize(),
@@ -132,35 +131,15 @@ fun ClubsScreen(
             contentPadding = DirectoryPadding,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-        item { Header("创新团队与社团", "按类别浏览已发布的团队与社团。") }
         item {
-            Panel(Modifier.reveal(), color = SoftGold) {
-                Box {
-                    Canvas(Modifier.align(Alignment.CenterEnd).size(144.dp, 142.dp)) {
-                        val center = Offset(size.width * 0.58f, size.height * 0.43f)
-                        repeat(4) { index ->
-                            drawCircle(Brown.copy(alpha = 0.18f), (34 + index * 10).dp.toPx(), center, style = Stroke(1.dp.toPx()))
-                        }
-                    }
-                    Box(Modifier.align(Alignment.CenterEnd).padding(end = 28.dp)) {
-                        IconTile(Icons.Rounded.Groups, Gold, 66.dp)
-                    }
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Badge("从兴趣出发", WelcomeCream)
-                        Title("认识校园里的\n同好与团队", 24)
-                    }
-                }
-            }
+            SearchFilterBar(
+                query = filter.query,
+                placeholder = "搜索团队名称或研究方向",
+                onQueryChange = { vm.search(it) },
+                filterActive = filter.category != null,
+                onFilterClick = { choose = true },
+            )
         }
-        item {
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Chip("全部", selectedCategory == null) { vm.filter(null) }
-                categories.forEach { category ->
-                    Chip(category, selectedCategory == category) { vm.filter(category) }
-                }
-            }
-        }
-        item { SectionTitle("浏览社团") }
         items(list.items, key = { it.id }) { club ->
             RowCard(
                 club.name, "${club.category} · ${club.college}", { ClubLogo(club, load = vm::loadLogo) }, { open(club) },
@@ -183,12 +162,18 @@ fun ClubsScreen(
                 },
             )
         }
-            pageFooter(list, if (selectedCategory == null) "暂无已发布的社团" else "该类别暂无已发布的社团", vm::more)
+            pageFooter(list, if (filter.category == null) "暂无已发布的团队或社团" else "该类别暂无已发布的团队或社团", vm::more)
         }
         ScrollToTopButton(
             listState,
             Modifier.align(Alignment.BottomEnd).padding(16.dp),
         )
+    }
+    if (choose) {
+        SelectionDialog("按类别筛选团队", categories, filter.category, "全部类别", { choose = false }) {
+            vm.filterCategory(it)
+            choose = false
+        }
     }
 }
 
