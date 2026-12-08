@@ -96,9 +96,11 @@ fun EventDetailScreen(
         if (event != null) {
             Row(Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ActionButton("打开官网原文", openSource, Modifier.weight(2f), enabled = event.source_url.isNotBlank())
-                ActionButton(
-                    if (subscribed) "已订阅" else "订阅赛事", toggleSubscription, Modifier.weight(1f),
-                    primary = false, enabled = !busy,
+                SubscriptionToggleButton(
+                    checked = subscribed,
+                    busy = busy,
+                    onToggle = toggleSubscription,
+                    modifier = Modifier.weight(1.15f),
                 )
             }
         }

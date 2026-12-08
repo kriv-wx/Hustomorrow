@@ -2,12 +2,19 @@ package com.hustomorrow.app.ui
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,6 +28,9 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import com.hustomorrow.app.R
 import com.hustomorrow.app.ui.viewmodel.ListState
 import com.hustomorrow.app.ui.theme.*
+import kotlinx.coroutines.launch
 
 val ScreenPadding = 24.dp
 val CardShape = RoundedCornerShape(20.dp)
@@ -228,6 +239,77 @@ fun ChoiceCard(
 }
 
 @Composable
+fun SubscriptionChoiceCard(
+    title: String,
+    subtitle: String?,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        onClick = { onCheckedChange(!checked) },
+        modifier = modifier.fillMaxWidth(),
+        shape = CardShape,
+        color = if (checked) PaleGold else Color.White,
+        border = BorderStroke(1.dp, if (checked) Gold else Edge),
+    ) {
+        Row(
+            Modifier.heightIn(min = 70.dp).padding(start = 15.dp, end = 7.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink, lineHeight = 21.sp)
+                if (!subtitle.isNullOrBlank()) {
+                    Text(subtitle, fontSize = 12.sp, lineHeight = 17.sp, color = Muted)
+                }
+            }
+            BookmarkToggle(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                iconSize = 22.dp,
+                description = if (checked) "取消订阅 $title" else "订阅 $title",
+            )
+        }
+    }
+}
+
+@Composable
+fun SubscriptionToggleButton(
+    checked: Boolean,
+    busy: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        color = if (checked) PaleGold else Color.White,
+        border = BorderStroke(1.dp, if (checked) Gold else Edge),
+    ) {
+        Row(
+            Modifier
+                .heightIn(min = 52.dp)
+                .clickable(enabled = !busy, onClick = onToggle)
+                .padding(start = 5.dp, end = 13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            BookmarkToggle(
+                checked = checked,
+                onCheckedChange = { if (!busy) onToggle() },
+                iconSize = 22.dp,
+                description = if (checked) "取消订阅赛事" else "订阅赛事",
+            )
+            Text(
+                if (checked) "已订阅" else "订阅",
+                color = if (checked) Brown else Ink,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+    }
+}
+
+@Composable
 fun RowCard(
     title: String,
     subtitle: String?,
@@ -276,6 +358,38 @@ fun InlineState(text: String, retry: (() -> Unit)? = null) {
 fun Loading() {
     Box(Modifier.fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center) {
         CircularProgressIndicator(Modifier.size(24.dp), color = Brown, strokeWidth = 2.dp)
+    }
+}
+
+@Composable
+fun ScrollToTopButton(
+    state: LazyListState,
+    modifier: Modifier = Modifier,
+) {
+    val scope = rememberCoroutineScope()
+    val visible by remember(state) {
+        derivedStateOf {
+            state.firstVisibleItemIndex >= 2 || state.firstVisibleItemScrollOffset > 360
+        }
+    }
+    AnimatedVisibility(
+        visible = visible,
+        modifier = modifier,
+        enter = fadeIn(tween(160)) + scaleIn(tween(180), initialScale = 0.78f),
+        exit = fadeOut(tween(130)) + scaleOut(tween(150), targetScale = 0.82f),
+    ) {
+        Surface(
+            onClick = { scope.launch { state.animateScrollToItem(0) } },
+            modifier = Modifier.size(48.dp),
+            shape = CircleShape,
+            color = Gold,
+            contentColor = Ink,
+            shadowElevation = 8.dp,
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.KeyboardArrowUp, "返回顶端", Modifier.size(25.dp))
+            }
+        }
     }
 }
 

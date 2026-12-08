@@ -16,6 +16,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -35,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -178,6 +180,7 @@ fun MainScreen(
     onTab: (Tab) -> Unit,
     onOpen: (Screen) -> Unit,
     onManageSubscriptions: () -> Unit,
+    onToggleSubscription: (Long) -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -200,7 +203,7 @@ fun MainScreen(
                         manageTeams = { onTab(Tab.Clubs) },
                         manageMentors = { onTab(Tab.Mentors) },
                     )
-                    Tab.Discover -> DiscoverScreen(competitions, account.options) { onOpen(Screen.Event(it)) }
+                    Tab.Discover -> DiscoverScreen(competitions, account, { onOpen(Screen.Event(it)) }, onToggleSubscription)
                     Tab.Mentors -> MentorSearchScreen(mentors, account) { onOpen(Screen.MentorInfo(it)) }
                     Tab.Clubs -> ClubsScreen(clubs, account.options.club_categories) { onOpen(Screen.ClubInfo(it)) }
                     Tab.Profile -> ProfileScreen(account, { onOpen(Screen.ProfileEdit) }, onManageSubscriptions, onLogout)
@@ -225,11 +228,16 @@ private fun HomeScreen(
     manageMentors: () -> Unit,
 ) {
     val list by vm.homeEvents.collectAsStateWithLifecycle()
+    val listState = rememberLazyListState()
     val featured = list.items.firstOrNull { it.deadline_status == "upcoming" && it.deadlineDate() != null }
     val showEmpty = list.items.isEmpty() && !list.loading && list.error == null
-    LazyColumn(
-        Modifier.fillMaxSize(), contentPadding = ListPadding, verticalArrangement = Arrangement.spacedBy(13.dp),
-    ) {
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            state = listState,
+            contentPadding = ListPadding,
+            verticalArrangement = Arrangement.spacedBy(13.dp),
+        ) {
         item {
             Header(
                 "我的关注",
@@ -288,6 +296,11 @@ private fun HomeScreen(
                 )
             }
         }
+        }
+        ScrollToTopButton(
+            state = listState,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+        )
     }
 }
 
@@ -353,15 +366,65 @@ private fun EventRow(event: Competition, subtitle: String, modifier: Modifier, o
 }
 
 @Composable
-private fun DiscoverScreen(vm: CompetitionViewModel, options: Options, open: (Long) -> Unit) {
+private fun SubscribableEventRow(
+    event: Competition,
+    subscribed: Boolean,
+    onToggleSubscription: () -> Unit,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    Panel(modifier = modifier, onClick = onClick) {
+        Row(
+            Modifier.heightIn(min = 96.dp).padding(start = 13.dp, end = 7.dp, top = 8.dp, bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconTile(
+                if (event.event_type == "exam") Icons.AutoMirrored.Rounded.Assignment else Icons.Rounded.CalendarMonth,
+                if (event.deadline_status == "unknown") Peach else PaleGold,
+            )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(event.title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 21.sp)
+                Text(
+                    "${event.category} · ${event.deadlineLabel()}",
+                    color = Muted,
+                    fontSize = 12.sp,
+                    lineHeight = 18.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            BookmarkToggle(
+                checked = subscribed,
+                onCheckedChange = { onToggleSubscription() },
+                iconSize = 22.dp,
+                description = if (subscribed) "取消订阅 ${event.title}" else "订阅 ${event.title}",
+            )
+            Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp), tint = Brown)
+        }
+    }
+}
+
+@Composable
+private fun DiscoverScreen(
+    vm: CompetitionViewModel,
+    account: AccountState,
+    open: (Long) -> Unit,
+    toggleSubscription: (Long) -> Unit,
+) {
     val filter by vm.filter.collectAsStateWithLifecycle()
     val discovery by vm.discovery.collectAsStateWithLifecycle()
+    val listState = rememberLazyListState()
     var showFilters by rememberSaveable { mutableStateOf(false) }
     var showSort by remember { mutableStateOf(false) }
     val active = listOfNotNull(filter.college, filter.category, filter.deadline).size
-    LazyColumn(
-        Modifier.fillMaxSize(), contentPadding = ListPadding, verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            state = listState,
+            contentPadding = ListPadding,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
         item { SearchField(filter.query, "搜索赛事名称或摘要") { vm.updateFilter(filter.copy(query = it)) } }
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -396,11 +459,21 @@ private fun DiscoverScreen(vm: CompetitionViewModel, options: Options, open: (Lo
             }
         }
         items(discovery.items, key = { it.id }) { event ->
-            EventRow(event, "${event.category} · ${event.deadlineLabel()}", Modifier.animateItem()) { open(event.id) }
+            SubscribableEventRow(
+                event = event,
+                subscribed = event.id in account.subscriptions,
+                onToggleSubscription = { toggleSubscription(event.id) },
+                modifier = Modifier.animateItem(),
+            ) { open(event.id) }
         }
-        pageFooter(discovery, "没有符合条件的赛事", vm::moreDiscovery)
+            pageFooter(discovery, "没有符合条件的赛事", vm::moreDiscovery)
+        }
+        ScrollToTopButton(
+            state = listState,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+        )
     }
-    if (showFilters) FilterSheet(options, filter, { showFilters = false }, vm::updateFilter)
+    if (showFilters) FilterSheet(account.options, filter, { showFilters = false }, vm::updateFilter)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

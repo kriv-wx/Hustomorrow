@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -99,11 +100,14 @@ fun SetupScreen(
             }
         }
         key(setup.step, selection.recommendedOnly) {
-            LazyColumn(
-                Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, top = 6.dp, bottom = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
+            val listState = rememberLazyListState()
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                LazyColumn(
+                    Modifier.fillMaxSize(),
+                    state = listState,
+                    contentPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, top = 6.dp, bottom = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
                 if (selectingCollege) {
                     val colleges = account.options.colleges.filter { it.contains(query.trim(), ignoreCase = true) }
                     items(colleges, key = { it }) { college ->
@@ -114,15 +118,21 @@ fun SetupScreen(
                     if (colleges.isEmpty()) item { InlineState("没有匹配的学院") }
                 } else {
                     items(events.items, key = { it.id }) { event ->
-                        ChoiceCard(
-                            event.title, "${event.category} · ${event.audience()}", event.id in selection.selectedEvents,
-                            Modifier.animateItem(),
-                        ) {
-                            vm.toggleSetupEvent(event.id)
-                        }
+                        SubscriptionChoiceCard(
+                            title = event.title,
+                            subtitle = "${event.category} · ${event.audience()}",
+                            checked = event.id in selection.selectedEvents,
+                            onCheckedChange = { vm.toggleSetupEvent(event.id) },
+                            modifier = Modifier.animateItem(),
+                        )
                     }
                     pageFooter(events, "当前没有可订阅的赛事", vm::moreSetupEvents)
                 }
+                }
+                ScrollToTopButton(
+                    listState,
+                    Modifier.align(Alignment.BottomEnd).padding(16.dp),
+                )
             }
         }
         Column(

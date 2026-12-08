@@ -135,6 +135,7 @@ internal fun AppRoot(
                         account.resetSetup()
                         navigation.show(Screen.Setup(if (accountState.user?.college == null) 1 else 2, editing = true))
                     },
+                    onToggleSubscription = account::toggleSubscription,
                     onLogout = { account.logout { navigation.show(Screen.Welcome) } },
                     modifier = modifier,
                 )

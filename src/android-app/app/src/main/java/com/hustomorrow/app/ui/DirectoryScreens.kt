@@ -8,6 +8,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,10 +43,15 @@ private val DirectoryPadding = PaddingValues(start = ScreenPadding, end = Screen
 fun MentorSearchScreen(vm: MentorViewModel, account: AccountState, open: (Long) -> Unit) {
     val filter by vm.filter.collectAsStateWithLifecycle()
     val list by vm.mentors.collectAsStateWithLifecycle()
+    val listState = rememberLazyListState()
     var choose by rememberSaveable { mutableStateOf(false) }
-    LazyColumn(
-        Modifier.fillMaxSize(), contentPadding = DirectoryPadding, verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            state = listState,
+            contentPadding = DirectoryPadding,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
         item { SearchField(filter.query, "输入姓名或研究方向") { vm.search(query = it) } }
         item {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -65,7 +71,12 @@ fun MentorSearchScreen(vm: MentorViewModel, account: AccountState, open: (Long) 
                 modifier = Modifier.animateItem(),
             )
         }
-        pageFooter(list, "没有符合条件的导师", vm::more)
+            pageFooter(list, "没有符合条件的导师", vm::more)
+        }
+        ScrollToTopButton(
+            listState,
+            Modifier.align(Alignment.BottomEnd).padding(16.dp),
+        )
     }
     if (choose) {
         SelectionDialog("按学院筛选导师", account.options.colleges, filter.college, "全部学院", { choose = false }) {
@@ -86,9 +97,14 @@ fun MentorAvatar(name: String, size: Dp) {
 fun ClubsScreen(vm: ClubViewModel, categories: List<String>, open: (Club) -> Unit) {
     val selectedCategory by vm.category.collectAsStateWithLifecycle()
     val list by vm.clubs.collectAsStateWithLifecycle()
-    LazyColumn(
-        Modifier.fillMaxSize(), contentPadding = DirectoryPadding, verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    val listState = rememberLazyListState()
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            state = listState,
+            contentPadding = DirectoryPadding,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
         item { Header("创新团队与社团", "按类别浏览已发布的团队与社团。") }
         item {
             Panel(Modifier.reveal(), color = SoftGold) {
@@ -124,7 +140,12 @@ fun ClubsScreen(vm: ClubViewModel, categories: List<String>, open: (Club) -> Uni
                 modifier = Modifier.animateItem(),
             )
         }
-        pageFooter(list, if (selectedCategory == null) "暂无已发布的社团" else "该类别暂无已发布的社团", vm::more)
+            pageFooter(list, if (selectedCategory == null) "暂无已发布的社团" else "该类别暂无已发布的社团", vm::more)
+        }
+        ScrollToTopButton(
+            listState,
+            Modifier.align(Alignment.BottomEnd).padding(16.dp),
+        )
     }
 }
 
