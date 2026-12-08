@@ -4,18 +4,18 @@ services:
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-hustomorrow}
-      POSTGRES_USER: ${POSTGRES_USER:-hustomorrow}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hustomorrow_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-ingestion}
+      POSTGRES_USER: ${POSTGRES_USER:-ingestion}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-ingestion-only}
       TZ: Asia/Shanghai
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-55432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test:
         - CMD-SHELL
-        - pg_isready -U ${POSTGRES_USER:-hustomorrow} -d ${POSTGRES_DB:-hustomorrow}
+        - pg_isready -U ${POSTGRES_USER:-ingestion} -d ${POSTGRES_DB:-ingestion}
       interval: 5s
       timeout: 3s
       retries: 10

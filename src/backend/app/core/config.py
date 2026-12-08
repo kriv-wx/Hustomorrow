@@ -19,8 +19,8 @@ class Settings(BaseSettings):
     api_v1_prefix: str = "/api/v1"
 
     database_url: str = (
-        "postgresql+psycopg://hustomorrow:hustomorrow_dev"
-        "@localhost:5432/hustomorrow"
+        "postgresql+psycopg://ingestion:local-ingestion-only"
+        "@127.0.0.1:55432/ingestion"
     )
     redis_url: str = "redis://localhost:6379/0"
 
@@ -29,8 +29,16 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 30
     refresh_token_expire_days: int = 7
 
-    supabase_url: str = ""
-    supabase_publishable_key: str = ""
+    admin_emails: str = ""
+    dev_login_secret: str = ""
+
+    @property
+    def admin_email_set(self) -> set[str]:
+        return {
+            item.strip().lower()
+            for item in self.admin_emails.split(",")
+            if item.strip()
+        }
 
 
 @lru_cache

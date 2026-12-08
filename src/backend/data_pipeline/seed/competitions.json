@@ -1,0 +1,185 @@
+[
+  {
+    "event_type": "competition",
+    "title": "第十五届“挑战杯”建设银行中国大学生创业计划竞赛",
+    "deadline": null,
+    "deadline_precision": null,
+    "deadline_evidence": null,
+    "target_colleges": [],
+    "category": "创业类",
+    "tags": [
+      "创新创业",
+      "挑战杯",
+      "创业计划"
+    ],
+    "summary": "“挑战杯”中国大学生创业计划竞赛设 8 个赛道及专项赛，面向全日制在校专科、本科、硕士和博士研究生，分校级初赛、省级复赛和全国决赛。",
+    "source_title": "挑战杯丨关于举办第十五届“挑战杯”建设银行中国大学生创业计划竞赛的通知",
+    "source_url": "https://www.tiaozhanbei.net/article/15842/",
+    "attachment_url": null,
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
+  },
+  {
+    "event_type": "competition",
+    "title": "ACM-ICPC 国际大学生程序设计竞赛",
+    "deadline": null,
+    "deadline_precision": null,
+    "deadline_evidence": null,
+    "target_colleges": [
+      "计算机科学与技术学院"
+    ],
+    "category": "学科竞赛",
+    "tags": [
+      "算法与编程",
+      "ICPC",
+      "程序设计"
+    ],
+    "summary": "ACM-ICPC 是面向全球大学生的程序设计竞赛，考察算法、数据结构和团队协作，分为区域赛和全球总决赛。",
+    "source_title": "ACM-ICPC 官网（种子样例）",
+    "source_url": "https://icpc.global/",
+    "attachment_url": null,
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
+  },
+  {
+    "event_type": "competition",
+    "title": "蓝桥杯全国软件和信息技术专业人才大赛",
+    "deadline": null,
+    "deadline_precision": null,
+    "deadline_evidence": null,
+    "target_colleges": [
+      "计算机科学与技术学院"
+    ],
+    "category": "学科竞赛",
+    "tags": [
+      "算法与编程",
+      "蓝桥杯",
+      "软件"
+    ],
+    "summary": "蓝桥杯面向高校在校生举办，覆盖软件开发、电子设计等赛项，是高校认可度较高的全国性学科竞赛。",
+    "source_title": "蓝桥杯官网（种子样例）",
+    "source_url": "https://dasai.lanqiao.cn/",
+    "attachment_url": null,
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
+  },
+  {
+    "event_type": "competition",
+    "title": "全国大学生数学建模竞赛",
+    "deadline": null,
+    "deadline_precision": null,
+    "deadline_evidence": null,
+    "target_colleges": [],
+    "category": "学科竞赛",
+    "tags": [
+      "数学建模",
+      "数学"
+    ],
+    "summary": "全国大学生数学建模竞赛每年举办，参赛队在三天内完成数学建模并提交论文，考察建模、编程与写作能力。",
+    "source_title": "全国大学生数学建模竞赛官网（种子样例）",
+    "source_url": "https://www.mcm.edu.cn/",
+    "attachment_url": null,
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
+  },
+  {
+    "event_type": "competition",
+    "title": "全国大学生电子设计竞赛",
+    "deadline": null,
+    "deadline_precision": null,
+    "deadline_evidence": null,
+    "target_colleges": [],
+    "category": "电子类",
+    "tags": [
+      "电子设计",
+      "嵌入式与硬件"
+    ],
+    "summary": "全国大学生电子设计竞赛面向电子信息类学生，以“半封闭、相对集中”方式在指定时间完成作品设计与制作。",
+    "source_title": "全国大学生电子设计竞赛官网（种子样例）",
+    "source_url": "https://nuedc-training.com.cn/",
+    "attachment_url": null,
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
+  },
+  {
+    "event_type": "competition",
+    "title": "中国大学生计算机设计大赛",
+    "deadline": null,
+    "deadline_precision": null,
+    "deadline_evidence": null,
+    "target_colleges": [],
+    "category": "设计类",
+    "tags": [
+      "设计",
+      "计算机设计",
+      "数字媒体"
+    ],
+    "summary": "中国大学生计算机设计大赛覆盖软件应用与开发、数字媒体设计、人工智能等方向，是覆盖面较广的全国性赛事。",
+    "source_title": "中国大学生计算机设计大赛官网（种子样例）",
+    "source_url": "https://jsjds.blcu.edu.cn/",
+    "attachment_url": null,
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
+  },
+  {
+    "event_type": "competition",
+    "title": "全国大学生软件创新大赛（软件杯）",
+    "deadline": null,
+    "deadline_precision": null,
+    "deadline_evidence": null,
+    "target_colleges": [
+      "计算机科学与技术学院"
+    ],
+    "category": "学科竞赛",
+    "tags": [
+      "软件",
+      "创新创业",
+      "算法与编程"
+    ],
+    "summary": "软件杯以企业真实需求为赛题，面向高校本科生和研究生，考察软件开发、产品设计与团队协作能力。",
+    "source_title": "软件杯官网（种子样例）",
+    "source_url": "https://www.cnsoftbei.com/",
+    "attachment_url": null,
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
+  },
+  {
+    "event_type": "exam",
+    "title": "全国大学英语四、六级考试（湖北考区）",
+    "deadline": null,
+    "deadline_precision": null,
+    "deadline_evidence": null,
+    "target_colleges": [],
+    "category": "考试",
+    "tags": [
+      "考试/证书",
+      "英语"
+    ],
+    "summary": "全国大学英语四六级考试由教育部考试中心组织，湖北考区报名与考试安排以湖北省教育考试院通知为准。",
+    "source_title": "湖北省教育考试院 CET 栏目（种子样例）",
+    "source_url": "https://www.hbea.edu.cn/html/cet/index.html",
+    "attachment_url": null,
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
+  },
+  {
+    "event_type": "exam",
+    "title": "计算机技术与软件专业技术资格（软考）",
+    "deadline": null,
+    "deadline_precision": null,
+    "deadline_evidence": null,
+    "target_colleges": [],
+    "category": "考试",
+    "tags": [
+      "考试/证书",
+      "软件",
+      "职称"
+    ],
+    "summary": "计算机技术与软件专业技术资格（软考）是国家级职业资格考试，湖北考区报名入口以官网为准。",
+    "source_title": "软考湖北考区报名入口（种子样例）",
+    "source_url": "https://bm.ruankao.org.cn/sign/welcome",
+    "attachment_url": null,
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
+  }
+]

@@ -24,6 +24,20 @@ docker compose -f src/backend/docker-compose.yml ps
 .\.venv\Scripts\alembic.exe -c src/backend/alembic.ini upgrade head
 ```
 
+默认数据库连接与 B 的采集流水线一致：
+
+```text
+postgresql://ingestion:local-ingestion-only@127.0.0.1:55432/ingestion
+```
+
+如果本机之前用旧的 `hustomorrow` 配置启动过，需要先重建 volume：
+
+```powershell
+docker compose -f src/backend/docker-compose.yml down -v
+```
+
+旧的 `compose.ingestion.yaml` 与新 `docker-compose.yml` 都会占用 55432，不能同时启动；旧文件只保留作预览参考。
+
 启动 FastAPI：
 
 ```powershell
@@ -36,6 +50,84 @@ Set-Location src/backend
 - Swagger：<http://localhost:8000/docs>
 - 存活检查：<http://localhost:8000/api/v1/health>
 - 依赖检查：<http://localhost:8000/api/v1/health/ready>
+
+## 业务接口
+
+迁移会创建赛事、用户、导师、社团、纠错和管理员日志表。完整接口可在 Swagger `/docs` 查看，主要接口：
+
+> **App / Web 管理端对接请以 [API 设计文档](API_CONTRACT.md) 为准**——按使用方组织，含请求/响应样例、权限、错误码与业务逻辑规则、游客登入与订阅指引。
+
+| 方法 | 路径 | 权限 |
+|---|---|---|
+| POST | `/api/v1/auth/guest` | 公开（游客登入） |
+| POST | `/api/v1/auth/refresh` / `logout` | 公开 / 登录 |
+| POST | `/api/v1/auth/dev-login` | 仅开发环境 |
+| GET/PATCH | `/api/v1/users/me` | 登录 |
+| GET/PUT | `/api/v1/users/me/subscriptions` | 登录（赛事订阅） |
+| GET | `/api/v1/options` | 公开 |
+| GET | `/api/v1/competitions` | 公开（`subscribed=true` 需登录） |
+| GET | `/api/v1/competitions/recommended` | 登录 |
+| GET | `/api/v1/competitions/{id}` | 公开 |
+| POST | `/api/v1/competitions/{id}/feedback` | 登录 |
+| GET | `/api/v1/mentors`、`/mentors/{id}` | 公开 |
+| GET | `/api/v1/clubs` | 公开（仅 published） |
+| GET/PATCH | `/api/v1/admin/feedback...` | 管理员 |
+| GET/PATCH | `/api/v1/admin/competitions...` | 管理员 |
+| POST | `/api/v1/admin/competitions/{id}/publish` / `unpublish` | 管理员 |
+| GET/POST/PATCH | `/api/v1/admin/clubs...` | 管理员 |
+
+首次导入种子（378 导师 + 3 社团 + 9 赛事，赛事为 `published` 便于直接联调）：
+
+```powershell
+cd src/backend
+..\..\.venv\Scripts\python.exe -m app.scripts.import_seed
+```
+
+> 赛事种子在 `data_pipeline/seed/competitions.json`，url_hash 与采集流水线一致（sha256(source_url)），已存在则跳过。
+
+**游客登入**（APK 用户无注册直接体验完整功能）：
+
+```powershell
+# 不传 device_id 时后端生成并返回；App 应保存并在下次登入时传入以复用同一账号
+curl -X POST http://127.0.0.1:8000/api/v1/auth/guest `
+  -H "Content-Type: application/json" `
+  -d '{"device_id":"<App 生成的设备 UUID>"}'
+```
+
+返回的 `access_token` 作为 `Authorization: Bearer <token>` 使用；响应里的 `device_id` 与 `is_new_user` 供 App 判断是否引导「选学院 → 勾选订阅赛事」（`PATCH /users/me` 设学院，`PUT /users/me/subscriptions` 设订阅）。
+
+**dev-login**（仅开发环境，团队联调/管理端测试用）——在 `src/backend/.env` 设置：
+
+```text
+ADMIN_EMAILS=admin@hust.edu.cn
+DEV_LOGIN_SECRET=local-dev-secret
+```
+
+然后：
+
+```powershell
+curl -X POST http://127.0.0.1:8000/api/v1/auth/dev-login `
+  -H "Content-Type: application/json" `
+  -d '{"email":"demo.student@hust.edu.cn","secret":"local-dev-secret"}'
+```
+
+管理员邮箱会按 `ADMIN_EMAILS` 自动提升；也可以直接生成管理员 token：
+
+```powershell
+..\..\.venv\Scripts\python.exe -m app.scripts.mint_admin_token admin@hust.edu.cn
+```
+
+## 与采集流水线联调
+
+Alembic 会创建 `competitions` 和 `competition_crawl_state`。B 的 `.env.ingestion` 保持原 DSN 不变，即可直接写入：
+
+```powershell
+.\.venv\Scripts\python.exe src/backend/data_pipeline/ingestion.py import `
+  src/backend/data_pipeline/data/txt/latest/challenge_entrepreneurship.txt `
+  src/backend/data_pipeline/data/extractions/challenge_entrepreneurship.json
+```
+
+`competitions` 的字段、`url_hash` 唯一约束和 deadline 校验必须与 `src/backend/ingestion.preview.sql` 一致；`competition_crawl_state` 与 `worker_state.sql` 一致。
 
 Android 模拟器访问宿主机时使用 `http://10.0.2.2:8000/api/v1/`。真机需要在同一
 局域网中使用后端电脑的 IPv4 地址。

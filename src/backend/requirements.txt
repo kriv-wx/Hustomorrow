@@ -3,6 +3,7 @@ argon2-cffi>=25,<26
 fastapi>=0.116,<1
 httpx>=0.28,<1
 psycopg[binary]>=3.2,<4
+python-dotenv>=1,<2
 pydantic-settings>=2.10,<3
 PyJWT>=2.10,<3
 pytest>=8,<10
