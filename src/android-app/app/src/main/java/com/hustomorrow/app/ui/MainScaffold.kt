@@ -1,7 +1,5 @@
 package com.hustomorrow.app.ui
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -48,7 +46,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -82,6 +79,7 @@ fun MainScaffold(vm: AppViewModel) {
     var tab by remember { mutableIntStateOf(0) }
     var detailId by remember { mutableStateOf<Long?>(null) }
     var mentorDetail by remember { mutableStateOf<Mentor?>(null) }
+    var clubDetail by remember { mutableStateOf<com.hustomorrow.app.data.Club?>(null) }
 
     when {
         detailId != null -> {
@@ -97,6 +95,14 @@ fun MainScaffold(vm: AppViewModel) {
             MentorDetailScreen(
                 mentor = mentorDetail!!,
                 onBack = { mentorDetail = null },
+            )
+            return
+        }
+
+        clubDetail != null -> {
+            ClubDetailScreen(
+                club = clubDetail!!,
+                onBack = { clubDetail = null },
             )
             return
         }
@@ -164,7 +170,11 @@ fun MainScaffold(vm: AppViewModel) {
                 onOpenMentor = { mentorDetail = it },
             )
 
-            3 -> ClubsTab(vm, padding)
+            3 -> ClubsTab(
+                vm = vm,
+                padding = padding,
+                onOpenClub = { clubDetail = it },
+            )
             else -> ProfileTab(vm, padding)
         }
     }
@@ -427,8 +437,11 @@ private fun MentorTab(
 }
 
 @Composable
-private fun ClubsTab(vm: AppViewModel, padding: PaddingValues) {
-    val context = LocalContext.current
+private fun ClubsTab(
+    vm: AppViewModel,
+    padding: PaddingValues,
+    onOpenClub: (com.hustomorrow.app.data.Club) -> Unit,
+) {
     LaunchedEffect(Unit) {
         if (vm.clubs.isEmpty()) vm.loadClubs()
     }
@@ -462,11 +475,7 @@ private fun ClubsTab(vm: AppViewModel, padding: PaddingValues) {
             items(vm.clubs, key = { it.id }) { club ->
                 ClubCard(
                     club = club,
-                    onClick = {
-                        if (club.official_url.isNotBlank()) {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(club.official_url)))
-                        }
-                    },
+                    onClick = { onOpenClub(club) },
                 )
             }
         }

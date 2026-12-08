@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.Image
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.ArrowForward
@@ -43,11 +44,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.hustomorrow.app.R
 import com.hustomorrow.app.data.Club
 import com.hustomorrow.app.data.Competition
 import com.hustomorrow.app.data.Mentor
@@ -73,20 +77,14 @@ fun BrandMark(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(
+        Image(
+            painter = painterResource(R.drawable.brand_mark),
+            contentDescription = "Hustomorrow",
             modifier = Modifier
                 .size(size)
-                .clip(CircleShape)
-                .background(Accent),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Park,
-                contentDescription = null,
-                tint = Paper,
-                modifier = Modifier.size(size * 0.66f),
-            )
-        }
+                .clip(RoundedCornerShape(size * 0.27f)),
+            contentScale = ContentScale.Crop,
+        )
         if (showWordmark) {
             Text(
                 text = "Hustomorrow",
