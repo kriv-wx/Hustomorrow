@@ -35,6 +35,12 @@ interface ApiService {
     @PUT("users/me/subscriptions")
     suspend fun putSubscriptions(@Body body: SubscriptionsPayload): Response<SubscriptionsPayload>
 
+    @GET("users/me/follows")
+    suspend fun getFollows(): Response<FollowState>
+
+    @PUT("users/me/follows")
+    suspend fun putFollows(@Body body: FollowPayload): Response<FollowState>
+
     // 选项
     @GET("options")
     suspend fun options(): Response<Options>

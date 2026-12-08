@@ -69,6 +69,8 @@
 | PATCH | `/users/me` | 登录 | 更新昵称/学号/学院（仅传要改的字段） |
 | GET | `/users/me/subscriptions` | 登录 | 已订阅赛事 id 列表 |
 | PUT | `/users/me/subscriptions` | 登录 | **整体替换**订阅的赛事（引导页提交） |
+| GET | `/users/me/follows` | 登录 | 已关注的团队与导师，返回 ID 和完整资料 |
+| PUT | `/users/me/follows` | 登录 | **整体替换**关注的团队与导师 |
 
 - `UserOut`：`{id, email, nickname, student_id, college, role, status, created_at, updated_at, last_login_at}`。
 - PATCH 校验规则（后端强制）：
@@ -77,6 +79,7 @@
   - 学号/邮箱唯一冲突 → `CONFLICT`(409)。
 - `GET /users/me/subscriptions` 响应：`{"competition_ids": [1, 5, 8]}`。
 - `PUT /users/me/subscriptions` 请求：`{"competition_ids": [1, 5, 8]}`（整体替换；传不存在的 id → `NOT_FOUND`(404)）。
+- `PUT /users/me/follows` 请求：`{"club_ids": [1], "mentor_ids": [10]}`，响应同时包含 `clubs`、`mentors` 完整资料，供首页聚合展示。
 - 业务逻辑：`college` + `competition_subscriptions` 即「订阅画像」——首页「我的赛事」用 `GET /competitions?subscribed=true`，推荐用学院匹配（§3、§8）。
 
 ---

@@ -1,0 +1,68 @@
+package com.hustomorrow.app.ui
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.hustomorrow.app.ui.theme.Brown
+import com.hustomorrow.app.ui.theme.Cream
+import com.hustomorrow.app.ui.theme.Ink
+import com.hustomorrow.app.ui.theme.Muted
+
+@Composable
+fun SplashScreen() {
+    var entered by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { entered = true }
+    val alpha by animateFloatAsState(
+        targetValue = if (entered) 1f else 0f,
+        animationSpec = tween(520),
+        label = "Splash alpha",
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (entered) 1f else 0.82f,
+        animationSpec = tween(700),
+        label = "Splash scale",
+    )
+
+    Box(
+        Modifier.fillMaxSize().background(Cream).graphicsLayer { this.alpha = alpha },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            Modifier.padding(horizontal = 34.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            Box(Modifier.scale(scale)) { Ginkgo(136.dp) }
+            Text(
+                "发现校园里的\n下一个机会",
+                color = Ink,
+                fontSize = 34.sp,
+                lineHeight = 43.sp,
+                fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center,
+            )
+            Text("赛事 · 导师 · 团队", color = Brown, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text("连接信息，也连接行动", color = Muted, fontSize = 12.sp)
+        }
+    }
+}

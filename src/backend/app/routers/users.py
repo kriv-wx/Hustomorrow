@@ -7,6 +7,8 @@ from app.constants import COLLEGES
 from app.deps import error, get_current_user
 from app.models import User
 from app.schemas.auth import SubscriptionsPayload, UserOut, UserUpdate
+from app.schemas.follow import FollowOut, FollowPayload
+from app.services.follow import get_follow_state, replace_follows
 from app.services.subscription import get_subscribed_ids, replace_subscriptions
 
 
@@ -58,4 +60,23 @@ def put_subscriptions(
 ) -> SubscriptionsPayload:
     return SubscriptionsPayload(
         competition_ids=replace_subscriptions(db, user, body.competition_ids)
+    )
+
+
+@router.get("/me/follows", response_model=FollowOut)
+def get_follows(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> FollowOut:
+    return FollowOut.model_validate(get_follow_state(db, user))
+
+
+@router.put("/me/follows", response_model=FollowOut)
+def put_follows(
+    body: FollowPayload,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> FollowOut:
+    return FollowOut.model_validate(
+        replace_follows(db, user, body.club_ids, body.mentor_ids)
     )

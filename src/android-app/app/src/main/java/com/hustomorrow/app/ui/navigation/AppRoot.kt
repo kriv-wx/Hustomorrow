@@ -17,6 +17,8 @@ import com.hustomorrow.app.ui.*
 import com.hustomorrow.app.ui.theme.Cream
 import com.hustomorrow.app.ui.theme.WelcomeCream
 import com.hustomorrow.app.ui.viewmodel.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun AppRoot(
@@ -35,9 +37,23 @@ internal fun AppRoot(
     val focus = LocalFocusManager.current
     val busy = accountState.busy || feedbackBusy
     val screen = state.screen
+    var splashVisible by remember { mutableStateOf(true) }
+    val uiScope = rememberCoroutineScope()
 
-    fun enter() = account.enter { onboarded ->
+    fun enter(onFinished: () -> Unit = {}) = account.enter { onboarded ->
         if (onboarded) navigation.main(Tab.Home) else navigation.show(Screen.Setup(1))
+        onFinished()
+    }
+
+    fun enterFromWelcome() {
+        if (accountState.busy) return
+        splashVisible = true
+        uiScope.launch {
+            delay(700)
+            enter { splashVisible = false }
+            delay(3000)
+            splashVisible = false
+        }
     }
 
     fun unavailable(page: Screen, message: String) {
@@ -61,7 +77,14 @@ internal fun AppRoot(
     }
 
     LaunchedEffect(Unit) {
-        if (navigation.state.value.screen == Screen.Welcome && account.hasSession) enter()
+        delay(1150)
+        if (account.hasSession) {
+            enter { splashVisible = false }
+            delay(3000)
+            splashVisible = false
+        } else {
+            splashVisible = false
+        }
     }
     LaunchedEffect(screen, state.tab) {
         focus.clearFocus()
@@ -80,6 +103,11 @@ internal fun AppRoot(
         }
     }
     BackHandler(screen !in setOf(Screen.Welcome, Screen.Main) || busy) { back() }
+
+    if (splashVisible) {
+        SplashScreen()
+        return
+    }
 
     Scaffold(
         containerColor = if (screen == Screen.Welcome) WelcomeCream else Cream,
@@ -112,7 +140,7 @@ internal fun AppRoot(
                 )
                 else -> Box(modifier.navigationBarsPadding()) {
                     when (page) {
-                        Screen.Welcome -> WelcomeScreen(busy, ::enter)
+                        Screen.Welcome -> WelcomeScreen(busy, ::enterFromWelcome)
                         is Screen.Setup -> SetupScreen(
                             account, accountState, page, ::back,
                             next = {
@@ -138,9 +166,19 @@ internal fun AppRoot(
                             val current = detail.takeIf { it.id == page.id }
                             MentorDetailScreen(current?.value, current?.error, ::back, {
                                 mentors.loadDetail(page.id, force = true) { unavailable(page, "导师资料已下架") }
-                            }, container::notify)
+                            }, container::notify, page.id in accountState.followedMentorIds, busy) {
+                                account.toggleMentorFollow(page.id)
+                            }
                         }
-                        is Screen.ClubInfo -> ClubDetailScreen(page.club, ::back, container::notify, clubs::loadLogo)
+                        is Screen.ClubInfo -> ClubDetailScreen(
+                            page.club,
+                            ::back,
+                            container::notify,
+                            clubs::loadLogo,
+                            page.club.id in accountState.followedClubIds,
+                            busy,
+                            { account.toggleClubFollow(page.club.id) },
+                        )
                         is Screen.Feedback -> FeedbackScreen(page.event, accountState.options.feedback_reasons, busy, ::back) { reason, detail ->
                             competitions.submitFeedback(
                                 page.event.id, reason, detail,

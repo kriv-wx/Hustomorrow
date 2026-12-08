@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 enum class Tab(val label: String) {
-    Home("首页"), Discover("发现"), Mentors("导师"), Clubs("社团"), Profile("我的"),
+    Discover("赛事"), Mentors("导师"), Home("首页"), Clubs("团队"), Profile("我的"),
 }
 
 sealed interface Screen {

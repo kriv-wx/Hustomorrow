@@ -65,6 +65,13 @@ class AppRepository(private val store: SessionStore, private val api: ApiService
     suspend fun saveSubscriptions(ids: Set<Long>) =
         authenticated { api.putSubscriptions(SubscriptionsPayload(ids.sorted())) }.competition_ids.toSet()
 
+    suspend fun follows() = authenticated { api.getFollows() }
+
+    suspend fun saveFollows(clubIds: Set<Long>, mentorIds: Set<Long>) =
+        authenticated {
+            api.putFollows(FollowPayload(clubIds.sorted(), mentorIds.sorted()))
+        }
+
     suspend fun subscribedEvents(page: Int) = authenticated {
         api.competitions(page = page, subscribed = true)
     }

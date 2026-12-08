@@ -1,8 +1,17 @@
 package com.hustomorrow.app.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,6 +28,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -37,22 +48,123 @@ import com.hustomorrow.app.ui.theme.*
 
 @Composable
 fun AppNavigation(tab: Tab, onSelect: (Tab) -> Unit) {
-    val icons = listOf(Icons.Rounded.Home, Icons.Rounded.Explore, Icons.Rounded.School, Icons.Rounded.Groups, Icons.Rounded.Person)
+    val icons = listOf(
+        Icons.Rounded.EmojiEvents,
+        Icons.Rounded.School,
+        Icons.Rounded.Home,
+        Icons.Rounded.Groups,
+        Icons.Rounded.Person,
+    )
     Column {
         HorizontalDivider(color = Edge)
-        NavigationBar(containerColor = Color.White, tonalElevation = 0.dp, modifier = Modifier.heightIn(min = 68.dp)) {
-            Tab.entries.forEachIndexed { index, target ->
-                NavigationBarItem(
-                    selected = tab == target, onClick = { onSelect(target) },
-                    icon = { Icon(icons[index], null, Modifier.size(22.dp)) },
-                    label = { Text(target.label, fontSize = 11.sp, lineHeight = 14.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        indicatorColor = PaleGold, selectedIconColor = Brown, selectedTextColor = Ink,
-                        unselectedIconColor = Muted, unselectedTextColor = Muted,
-                    ),
-                )
+        Surface(color = Color.White, shadowElevation = 10.dp) {
+            Row(
+                Modifier.fillMaxWidth().navigationBarsPadding().height(78.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Tab.entries.forEachIndexed { index, target ->
+                    if (target == Tab.Home) {
+                        CenterHomeItem(
+                            selected = tab == target,
+                            onClick = { onSelect(target) },
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
+                    } else {
+                        StandardTabItem(
+                            target = target,
+                            icon = icons[index],
+                            selected = tab == target,
+                            onClick = { onSelect(target) },
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun StandardTabItem(
+    target: Tab,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.clickable(onClick = onClick).padding(vertical = 7.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier.size(32.dp).background(if (selected) PaleGold else Color.Transparent, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                icon,
+                contentDescription = target.label,
+                modifier = Modifier.size(21.dp),
+                tint = if (selected) Brown else Muted,
+            )
+        }
+        Text(
+            target.label,
+            Modifier.padding(top = 2.dp),
+            color = if (selected) Ink else Muted,
+            fontSize = 11.sp,
+            lineHeight = 14.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+        )
+    }
+}
+
+@Composable
+private fun CenterHomeItem(
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val transition = rememberInfiniteTransition(label = "Home pulse")
+    val breathing by transition.animateFloat(
+        initialValue = 0.98f,
+        targetValue = 1.045f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1250, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "Home breathing",
+    )
+    val selectedScale by animateFloatAsState(
+        if (selected) 1.08f else 1f,
+        animationSpec = tween(260),
+        label = "Home selected scale",
+    )
+
+    Column(
+        modifier = modifier.clickable(onClick = onClick).padding(vertical = 2.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier
+                .size(52.dp)
+                .scale(selectedScale * if (selected) breathing else 1f)
+                .shadow(if (selected) 10.dp else 4.dp, CircleShape, clip = false)
+                .background(if (selected) Gold else SoftGold, CircleShape)
+                .border(if (selected) 2.dp else 1.dp, if (selected) Brown.copy(alpha = 0.18f) else Edge, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Rounded.Home, "首页", Modifier.size(26.dp), tint = Ink)
+        }
+        Text(
+            "首页",
+            Modifier.padding(top = 1.dp),
+            color = Ink,
+            fontSize = 11.sp,
+            lineHeight = 14.sp,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
 
@@ -78,7 +190,16 @@ fun MainScreen(
         ) { page ->
             Box(Modifier.fillMaxSize().activePage(page == tab)) {
                 when (page) {
-                    Tab.Home -> HomeScreen(competitions, account, { onTab(Tab.Discover) }) { onOpen(Screen.Event(it)) }
+                    Tab.Home -> HomeScreen(
+                        vm = competitions,
+                        account = account,
+                        discover = { onTab(Tab.Discover) },
+                        openEvent = { onOpen(Screen.Event(it)) },
+                        openClub = { onOpen(Screen.ClubInfo(it)) },
+                        openMentor = { onOpen(Screen.MentorInfo(it.id)) },
+                        manageTeams = { onTab(Tab.Clubs) },
+                        manageMentors = { onTab(Tab.Mentors) },
+                    )
                     Tab.Discover -> DiscoverScreen(competitions, account.options) { onOpen(Screen.Event(it)) }
                     Tab.Mentors -> MentorSearchScreen(mentors, account) { onOpen(Screen.MentorInfo(it)) }
                     Tab.Clubs -> ClubsScreen(clubs, account.options.club_categories) { onOpen(Screen.ClubInfo(it)) }
@@ -93,73 +214,104 @@ fun MainScreen(
 private val ListPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, top = 24.dp, bottom = 18.dp)
 
 @Composable
-private fun HomeScreen(vm: CompetitionViewModel, account: AccountState, discover: () -> Unit, open: (Long) -> Unit) {
+private fun HomeScreen(
+    vm: CompetitionViewModel,
+    account: AccountState,
+    discover: () -> Unit,
+    openEvent: (Long) -> Unit,
+    openClub: (com.hustomorrow.app.data.Club) -> Unit,
+    openMentor: (com.hustomorrow.app.data.Mentor) -> Unit,
+    manageTeams: () -> Unit,
+    manageMentors: () -> Unit,
+) {
     val list by vm.homeEvents.collectAsStateWithLifecycle()
-    val recommended by vm.recommendations.collectAsStateWithLifecycle()
     val featured = list.items.firstOrNull { it.deadline_status == "upcoming" && it.deadlineDate() != null }
     val showEmpty = list.items.isEmpty() && !list.loading && list.error == null
     LazyColumn(
         Modifier.fillMaxSize(), contentPadding = ListPadding, verticalArrangement = Arrangement.spacedBy(13.dp),
     ) {
-        if (!showEmpty) item {
-            Row(
-                Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Ginkgo(34.dp)
-                Text("Hustomorrow", Modifier.weight(1f), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                account.user?.college?.let { Badge(shortCollege(it)) }
-            }
-        }
         item {
             Header(
-                "我的赛事",
-                if (showEmpty) "订阅的赛事会在这里显示。" else "已订阅 ${account.subscriptions.size} 项 · 按截止时间排序",
+                "我的关注",
+                "${account.subscriptions.size} 个赛事 · ${account.followedClubs.size} 个团队 · ${account.followedMentors.size} 位导师",
             )
         }
+        item { SectionTitle("订阅的赛事") }
         if (showEmpty) item {
             Panel(Modifier.reveal()) {
-                Column(
-                    Modifier.fillMaxWidth().heightIn(min = 355.dp).padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
-                ) {
-                    IconTile(Icons.Rounded.BookmarkBorder, size = 78.dp)
-                    SectionTitle("还没有订阅赛事")
-                    Text("浏览校园赛事，订阅你感兴趣的活动。", color = Muted, fontSize = 14.sp, textAlign = TextAlign.Center)
-                    ActionButton("去发现赛事", discover, arrow = true)
-                }
+                HomeEmpty("还没有订阅赛事", "浏览校园赛事，订阅感兴趣的机会。", "去赛事页", discover)
             }
         }
         if (featured != null) item {
-            FeaturedEvent(featured) { open(featured.id) }
+            FeaturedEvent(featured) { openEvent(featured.id) }
         }
         items(list.items.filter { it.id != featured?.id }, key = { "subscribed-${it.id}" }) {
-            EventRow(it, "已订阅 · ${it.deadlineLabel()}", Modifier.animateItem()) { open(it.id) }
+            EventRow(it, "已订阅 · ${it.deadlineLabel()}", Modifier.animateItem()) { openEvent(it.id) }
         }
         pageFooter(list, "", vm::moreHome)
-        if (!showEmpty) {
-            item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) { SectionTitle("学院推荐") }
-                    TextButton(onClick = discover) {
-                        Text("看全部")
-                        Icon(Icons.Rounded.ChevronRight, null, Modifier.size(16.dp))
-                    }
-                }
+        item {
+            SectionHeaderAction("关注的团队", "查看全部", manageTeams)
+        }
+        if (account.followedClubs.isEmpty()) item {
+            Panel(Modifier.reveal()) {
+                HomeEmpty("还没有关注团队", "到团队页查看创新团队和研究方向。", "浏览团队", manageTeams)
             }
-            when {
-                recommended.loading -> item { Loading() }
-                recommended.error != null -> item { InlineState(recommended.error.orEmpty(), vm::loadRecommendations) }
-                else -> {
-                    val recommendations = recommended.items.filter { it.id !in account.subscriptions }
-                    items(recommendations, key = { "recommended-${it.id}" }) {
-                        EventRow(it, "${it.category} · ${it.audience()}", Modifier.animateItem()) { open(it.id) }
-                    }
-                    if (recommendations.isEmpty()) item { InlineState("暂无其他推荐赛事") }
-                }
+        } else {
+            items(account.followedClubs.take(3), key = { "followed-club-${it.id}" }) { club ->
+                RowCard(
+                    club.name,
+                    "${club.category} · ${club.college}",
+                    { IconTile(Icons.Rounded.Groups) },
+                    { openClub(club) },
+                    modifier = Modifier.animateItem(),
+                )
             }
         }
+        item {
+            SectionHeaderAction("关注的导师", "查看全部", manageMentors)
+        }
+        if (account.followedMentors.isEmpty()) item {
+            Panel(Modifier.reveal()) {
+                HomeEmpty("还没有关注导师", "按姓名、研究方向或学院找到适合的老师。", "去找导师", manageMentors)
+            }
+        } else {
+            items(account.followedMentors.take(3), key = { "followed-mentor-${it.id}" }) { mentor ->
+                RowCard(
+                    mentor.name,
+                    listOfNotNull(
+                        mentor.college,
+                        mentor.research_direction?.takeIf { it.isNotBlank() },
+                    ).joinToString("\n"),
+                    { MentorAvatar(mentor.name, 50.dp) },
+                    { openMentor(mentor) },
+                    modifier = Modifier.animateItem(),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionHeaderAction(title: String, action: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { SectionTitle(title) }
+        TextButton(onClick = onClick) {
+            Text(action)
+            Icon(Icons.Rounded.ChevronRight, null, Modifier.size(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun HomeEmpty(title: String, subtitle: String, action: String, onClick: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().padding(18.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        SectionTitle(title)
+        Text(subtitle, color = Muted, fontSize = 14.sp, textAlign = TextAlign.Center)
+        ActionButton(action, onClick, arrow = true)
     }
 }
 
@@ -210,7 +362,6 @@ private fun DiscoverScreen(vm: CompetitionViewModel, options: Options, open: (Lo
     LazyColumn(
         Modifier.fillMaxSize(), contentPadding = ListPadding, verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Header("发现赛事", "按学院、类型和截止状态查找活动。") }
         item { SearchField(filter.query, "搜索赛事名称或摘要") { vm.updateFilter(filter.copy(query = it)) } }
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

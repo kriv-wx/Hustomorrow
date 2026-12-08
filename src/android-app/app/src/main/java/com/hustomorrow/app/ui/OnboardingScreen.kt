@@ -32,11 +32,6 @@ fun WelcomeScreen(busy: Boolean, enter: () -> Unit) {
             Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .heightIn(min = maxHeight).padding(horizontal = ScreenPadding, vertical = 20.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Ginkgo(40.dp)
-                Text("Hustomorrow", fontSize = 20.sp, color = Ink, fontWeight = FontWeight.Bold)
-            }
-            Spacer(Modifier.height(22.dp))
             Panel(Modifier.reveal(), color = Gold) {
                 BoxWithConstraints(Modifier.fillMaxWidth().height(if (short) 235.dp else 300.dp)) {
                     Canvas(Modifier.matchParentSize()) {
@@ -52,14 +47,14 @@ fun WelcomeScreen(busy: Boolean, enter: () -> Unit) {
                     Box(Modifier.align(Alignment.Center).offset(y = (-8).dp)) {
                         Ginkgo(logoSize)
                     }
-                    Text("赛事 · 导师 · 社团", Modifier.align(Alignment.BottomStart).padding(18.dp),
+                    Text("赛事 · 导师 · 团队", Modifier.align(Alignment.BottomStart).padding(18.dp),
                         fontSize = 13.sp, color = Brown, fontWeight = FontWeight.SemiBold)
                 }
             }
             Spacer(Modifier.height(if (short) 20.dp else 29.dp))
             Column(Modifier.reveal(delayMillis = 60), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Title("发现校园里的\n下一个机会", if (short) 36 else 42)
-                Caption("订阅感兴趣的赛事，查找导师，\n探索华科校园社团。")
+                Caption("订阅感兴趣的赛事，查找导师，\n探索华科校园创新团队。")
             }
             Spacer(Modifier.weight(1f))
             Spacer(Modifier.height(20.dp))

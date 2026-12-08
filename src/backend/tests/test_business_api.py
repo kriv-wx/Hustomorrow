@@ -375,6 +375,46 @@ def test_guest_login(client) -> None:
     assert http.get("/api/v1/admin/feedback", headers=headers).status_code == 403
 
 
+def test_team_and_mentor_follows(client) -> None:
+    http, _ = client
+
+    student = http.post(
+        "/api/v1/auth/dev-login",
+        json={"email": "student@example.com", "secret": "test-secret"},
+    )
+    assert student.status_code == 200, student.text
+    headers = {"Authorization": f"Bearer {student.json()['access_token']}"}
+
+    club = http.get("/api/v1/clubs").json()["items"][0]
+    mentor = http.get("/api/v1/mentors").json()["items"][0]
+
+    updated = http.put(
+        "/api/v1/users/me/follows",
+        headers=headers,
+        json={"club_ids": [club["id"]], "mentor_ids": [mentor["id"]]},
+    )
+    assert updated.status_code == 200, updated.text
+    body = updated.json()
+    assert body["club_ids"] == [club["id"]]
+    assert body["mentor_ids"] == [mentor["id"]]
+    assert body["clubs"][0]["name"] == club["name"]
+    assert body["mentors"][0]["name"] == mentor["name"]
+
+    loaded = http.get("/api/v1/users/me/follows", headers=headers)
+    assert loaded.status_code == 200
+    assert loaded.json()["club_ids"] == [club["id"]]
+    assert loaded.json()["mentor_ids"] == [mentor["id"]]
+
+    cleared = http.put(
+        "/api/v1/users/me/follows",
+        headers=headers,
+        json={"club_ids": [], "mentor_ids": []},
+    )
+    assert cleared.status_code == 200
+    assert cleared.json()["clubs"] == []
+    assert cleared.json()["mentors"] == []
+
+
 def test_competition_subscriptions(client) -> None:
     http, competition_id = client
 

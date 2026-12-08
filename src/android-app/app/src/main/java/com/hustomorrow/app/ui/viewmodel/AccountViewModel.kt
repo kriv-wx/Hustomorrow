@@ -3,7 +3,10 @@ package com.hustomorrow.app.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hustomorrow.app.data.AppRepository
+import com.hustomorrow.app.data.Club
 import com.hustomorrow.app.data.EventFilter
+import com.hustomorrow.app.data.FollowState
+import com.hustomorrow.app.data.Mentor
 import com.hustomorrow.app.data.Options
 import com.hustomorrow.app.data.User
 import kotlinx.coroutines.CancellationException
@@ -16,6 +19,10 @@ data class AccountState(
     val user: User? = null,
     val options: Options = Options(),
     val subscriptions: Set<Long> = emptySet(),
+    val followedClubs: List<Club> = emptyList(),
+    val followedMentors: List<Mentor> = emptyList(),
+    val followedClubIds: Set<Long> = emptySet(),
+    val followedMentorIds: Set<Long> = emptySet(),
     val busy: Boolean = false,
 )
 
@@ -45,7 +52,10 @@ class AccountViewModel(
         val user = if (repository.hasSession) repository.me() else repository.startSession()
         val options = repository.options()
         val subscriptions = repository.subscriptions()
-        mutableAccount.update { it.copy(user = user, options = options, subscriptions = subscriptions) }
+        val follows = repository.follows()
+        mutableAccount.update {
+            it.copy(user = user, options = options, subscriptions = subscriptions).withFollows(follows)
+        }
         if (!repository.isOnboarded) resetSetup()
         onReady(repository.isOnboarded)
     }
@@ -91,6 +101,30 @@ class AccountViewModel(
         notify(if (id in subscriptions) "已订阅" else "已取消订阅")
     }
 
+    fun toggleClubFollow(id: Long) = action {
+        val current = account.value
+        val clubIds = if (id in current.followedClubIds) {
+            current.followedClubIds - id
+        } else {
+            current.followedClubIds + id
+        }
+        val follows = repository.saveFollows(clubIds, current.followedMentorIds)
+        mutableAccount.update { it.withFollows(follows) }
+        notify(if (id in follows.club_ids) "已关注团队" else "已取消关注团队")
+    }
+
+    fun toggleMentorFollow(id: Long) = action {
+        val current = account.value
+        val mentorIds = if (id in current.followedMentorIds) {
+            current.followedMentorIds - id
+        } else {
+            current.followedMentorIds + id
+        }
+        val follows = repository.saveFollows(current.followedClubIds, mentorIds)
+        mutableAccount.update { it.withFollows(follows) }
+        notify(if (id in follows.mentor_ids) "已关注导师" else "已取消关注导师")
+    }
+
     fun saveProfile(nickname: String, studentId: String, college: String?, onDone: () -> Unit) = action {
         val user = repository.updateProfile(nickname.trim().ifBlank { null }, studentId.trim().ifBlank { null }, college)
         mutableAccount.update { it.copy(user = user) }
@@ -121,3 +155,10 @@ class AccountViewModel(
         }
     }
 }
+
+private fun AccountState.withFollows(value: FollowState) = copy(
+    followedClubIds = value.club_ids.toSet(),
+    followedMentorIds = value.mentor_ids.toSet(),
+    followedClubs = value.clubs,
+    followedMentors = value.mentors,
+)

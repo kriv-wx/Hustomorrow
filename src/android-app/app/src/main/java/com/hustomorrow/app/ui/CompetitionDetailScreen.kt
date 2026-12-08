@@ -106,7 +106,16 @@ fun EventDetailScreen(
 }
 
 @Composable
-fun MentorDetailScreen(mentor: Mentor?, error: String?, back: () -> Unit, refresh: () -> Unit, notify: (String) -> Unit) {
+fun MentorDetailScreen(
+    mentor: Mentor?,
+    error: String?,
+    back: () -> Unit,
+    refresh: () -> Unit,
+    notify: (String) -> Unit,
+    followed: Boolean,
+    busy: Boolean,
+    toggleFollow: () -> Unit,
+) {
     val context = LocalContext.current
     val openProfile = { openLink(context, mentor?.profile_url, notify) }
     Column(Modifier.fillMaxSize()) {
@@ -133,19 +142,40 @@ fun MentorDetailScreen(mentor: Mentor?, error: String?, back: () -> Unit, refres
                 }
             }
         }
-        if (!mentor?.profile_url.isNullOrBlank()) {
-            ActionButton("打开官方主页", openProfile,
-                Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp), arrow = true)
+        if (mentor != null) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                ActionButton(
+                    if (followed) "已关注导师" else "关注导师",
+                    toggleFollow,
+                    Modifier.weight(1f),
+                    primary = followed,
+                    enabled = !busy,
+                )
+                if (mentor.profile_url.isNotBlank()) {
+                    ActionButton("打开官方主页", openProfile, Modifier.weight(1f), primary = false, enabled = !busy)
+                }
+            }
         }
     }
 }
 
 @Composable
-fun ClubDetailScreen(club: Club, back: () -> Unit, notify: (String) -> Unit, loadLogo: suspend (String?) -> Bitmap?) {
+fun ClubDetailScreen(
+    club: Club,
+    back: () -> Unit,
+    notify: (String) -> Unit,
+    loadLogo: suspend (String?) -> Bitmap?,
+    followed: Boolean,
+    busy: Boolean,
+    toggleFollow: () -> Unit,
+) {
     val context = LocalContext.current
     val openClubSite = { openLink(context, club.official_url, notify) }
     Column(Modifier.fillMaxSize()) {
-        DetailBar("社团详情", back)
+        DetailBar("团队详情", back)
         DetailContent(Modifier.weight(1f)) {
             Panel(color = HeroGold) {
                 Column(
@@ -162,17 +192,28 @@ fun ClubDetailScreen(club: Club, back: () -> Unit, notify: (String) -> Unit, loa
                 }
             }
             club.description?.takeIf { it.isNotBlank() }?.let {
-                SectionTitle("社团介绍")
+                SectionTitle("团队介绍")
                 Caption(it)
             }
             if (club.official_url.isNotBlank()) {
-                SectionTitle("社团链接")
-                RowCard("社团官方页面", "查看活动安排与社团动态", { IconTile(Icons.Rounded.Link) }, openClubSite, 76.dp)
+                SectionTitle("团队资料")
+                RowCard("公开资料页面", "查看团队介绍与最新动态", { IconTile(Icons.Rounded.Link) }, openClubSite, 76.dp)
             }
         }
-        if (club.official_url.isNotBlank()) {
-            ActionButton("打开社团官方页面", openClubSite,
-                Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp), arrow = true)
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            ActionButton(
+                if (followed) "已关注团队" else "关注团队",
+                toggleFollow,
+                Modifier.weight(1f),
+                primary = followed,
+                enabled = !busy,
+            )
+            if (club.official_url.isNotBlank()) {
+                ActionButton("查看资料原文", openClubSite, Modifier.weight(1f), primary = false, enabled = !busy)
+            }
         }
     }
 }

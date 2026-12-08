@@ -84,6 +84,18 @@ data class Club(
 // ---- 订阅 / 选项 ----
 data class SubscriptionsPayload(val competition_ids: List<Long> = emptyList())
 
+data class FollowPayload(
+    val club_ids: List<Long> = emptyList(),
+    val mentor_ids: List<Long> = emptyList(),
+)
+
+data class FollowState(
+    val club_ids: List<Long> = emptyList(),
+    val mentor_ids: List<Long> = emptyList(),
+    val clubs: List<Club> = emptyList(),
+    val mentors: List<Mentor> = emptyList(),
+)
+
 data class FeedbackReason(val code: String = "", val label: String = "")
 
 data class Options(

@@ -46,7 +46,6 @@ fun MentorSearchScreen(vm: MentorViewModel, account: AccountState, open: (Long) 
     LazyColumn(
         Modifier.fillMaxSize(), contentPadding = DirectoryPadding, verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Header("找导师", "按姓名、研究方向或学院查找。") }
         item { SearchField(filter.query, "输入姓名或研究方向") { vm.search(query = it) } }
         item {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -90,7 +89,7 @@ fun ClubsScreen(vm: ClubViewModel, categories: List<String>, open: (Club) -> Uni
     LazyColumn(
         Modifier.fillMaxSize(), contentPadding = DirectoryPadding, verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Header("校园社团", "按类别浏览已发布的社团。") }
+        item { Header("创新团队与社团", "按类别浏览已发布的团队与社团。") }
         item {
             Panel(Modifier.reveal(), color = SoftGold) {
                 Box {
