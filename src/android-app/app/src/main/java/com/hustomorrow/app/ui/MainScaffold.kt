@@ -61,7 +61,7 @@ fun AppNavigation(tab: Tab, onSelect: (Tab) -> Unit) {
         HorizontalDivider(color = Edge)
         Surface(color = Color.White, shadowElevation = 10.dp) {
             Row(
-                Modifier.fillMaxWidth().navigationBarsPadding().height(78.dp),
+                Modifier.fillMaxWidth().navigationBarsPadding().height(64.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Tab.entries.forEachIndexed { index, target ->
@@ -95,18 +95,18 @@ private fun StandardTabItem(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.clickable(onClick = onClick).padding(vertical = 7.dp),
+        modifier = modifier.clickable(onClick = onClick).padding(vertical = 3.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            Modifier.size(32.dp).background(if (selected) PaleGold else Color.Transparent, CircleShape),
+            Modifier.size(28.dp).background(if (selected) PaleGold else Color.Transparent, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 icon,
                 contentDescription = target.label,
-                modifier = Modifier.size(21.dp),
+                modifier = Modifier.size(19.dp),
                 tint = if (selected) Brown else Muted,
             )
         }
@@ -114,8 +114,8 @@ private fun StandardTabItem(
             target.label,
             Modifier.padding(top = 2.dp),
             color = if (selected) Ink else Muted,
-            fontSize = 11.sp,
-            lineHeight = 14.sp,
+            fontSize = 10.sp,
+            lineHeight = 12.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
         )
     }
@@ -144,27 +144,27 @@ private fun CenterHomeItem(
     )
 
     Column(
-        modifier = modifier.clickable(onClick = onClick).padding(vertical = 2.dp),
+        modifier = modifier.clickable(onClick = onClick).padding(vertical = 1.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
             Modifier
-                .size(52.dp)
+                .size(46.dp)
                 .scale(selectedScale * if (selected) breathing else 1f)
-                .shadow(if (selected) 10.dp else 4.dp, CircleShape, clip = false)
+                .shadow(if (selected) 8.dp else 3.dp, CircleShape, clip = false)
                 .background(if (selected) Gold else SoftGold, CircleShape)
                 .border(if (selected) 2.dp else 1.dp, if (selected) Brown.copy(alpha = 0.18f) else Edge, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Rounded.Home, "首页", Modifier.size(26.dp), tint = Ink)
+            Icon(Icons.Rounded.Home, "首页", Modifier.size(23.dp), tint = Ink)
         }
         Text(
             "首页",
             Modifier.padding(top = 1.dp),
             color = Ink,
-            fontSize = 11.sp,
-            lineHeight = 14.sp,
+            fontSize = 10.sp,
+            lineHeight = 12.sp,
             fontWeight = FontWeight.Bold,
         )
     }
@@ -181,6 +181,8 @@ fun MainScreen(
     onOpen: (Screen) -> Unit,
     onManageSubscriptions: () -> Unit,
     onToggleSubscription: (Long) -> Unit,
+    onToggleMentorFollow: (Long) -> Unit,
+    onToggleClubFollow: (Long) -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -202,10 +204,12 @@ fun MainScreen(
                         openMentor = { onOpen(Screen.MentorInfo(it.id)) },
                         manageTeams = { onTab(Tab.Clubs) },
                         manageMentors = { onTab(Tab.Mentors) },
+                        toggleClubFollow = onToggleClubFollow,
+                        toggleMentorFollow = onToggleMentorFollow,
                     )
                     Tab.Discover -> DiscoverScreen(competitions, account, { onOpen(Screen.Event(it)) }, onToggleSubscription)
-                    Tab.Mentors -> MentorSearchScreen(mentors, account) { onOpen(Screen.MentorInfo(it)) }
-                    Tab.Clubs -> ClubsScreen(clubs, account.options.club_categories) { onOpen(Screen.ClubInfo(it)) }
+                    Tab.Mentors -> MentorSearchScreen(mentors, account, onToggleMentorFollow) { onOpen(Screen.MentorInfo(it)) }
+                    Tab.Clubs -> ClubsScreen(clubs, account, onToggleClubFollow) { onOpen(Screen.ClubInfo(it)) }
                     Tab.Profile -> ProfileScreen(account, { onOpen(Screen.ProfileEdit) }, onManageSubscriptions, onLogout)
                 }
             }
@@ -226,6 +230,8 @@ private fun HomeScreen(
     openMentor: (com.hustomorrow.app.data.Mentor) -> Unit,
     manageTeams: () -> Unit,
     manageMentors: () -> Unit,
+    toggleClubFollow: (Long) -> Unit,
+    toggleMentorFollow: (Long) -> Unit,
 ) {
     val list by vm.homeEvents.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
@@ -254,7 +260,7 @@ private fun HomeScreen(
             FeaturedEvent(featured) { openEvent(featured.id) }
         }
         items(list.items.filter { it.id != featured?.id }, key = { "subscribed-${it.id}" }) {
-            EventRow(it, "已订阅 · ${it.deadlineLabel()}", Modifier.animateItem()) { openEvent(it.id) }
+            EventRow(it, it.deadlineLabel(), Modifier.animateItem()) { openEvent(it.id) }
         }
         pageFooter(list, "", vm::moreHome)
         item {
@@ -272,6 +278,18 @@ private fun HomeScreen(
                     { IconTile(Icons.Rounded.Groups) },
                     { openClub(club) },
                     modifier = Modifier.animateItem(),
+                    trailing = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            BookmarkToggle(
+                                checked = true,
+                                onCheckedChange = { toggleClubFollow(club.id) },
+                                iconSize = 21.dp,
+                                description = "取消关注 ${club.name}",
+                                enabled = !account.busy,
+                            )
+                            Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp), tint = Brown)
+                        }
+                    },
                 )
             }
         }
@@ -293,6 +311,18 @@ private fun HomeScreen(
                     { MentorAvatar(mentor.name, 50.dp) },
                     { openMentor(mentor) },
                     modifier = Modifier.animateItem(),
+                    trailing = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            BookmarkToggle(
+                                checked = true,
+                                onCheckedChange = { toggleMentorFollow(mentor.id) },
+                                iconSize = 21.dp,
+                                description = "取消关注 ${mentor.name}",
+                                enabled = !account.busy,
+                            )
+                            Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp), tint = Brown)
+                        }
+                    },
                 )
             }
         }

@@ -40,7 +40,12 @@ import com.hustomorrow.app.ui.viewmodel.MentorViewModel
 private val DirectoryPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, top = 24.dp, bottom = 18.dp)
 
 @Composable
-fun MentorSearchScreen(vm: MentorViewModel, account: AccountState, open: (Long) -> Unit) {
+fun MentorSearchScreen(
+    vm: MentorViewModel,
+    account: AccountState,
+    toggleFollow: (Long) -> Unit,
+    open: (Long) -> Unit,
+) {
     val filter by vm.filter.collectAsStateWithLifecycle()
     val list by vm.mentors.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
@@ -69,6 +74,22 @@ fun MentorSearchScreen(vm: MentorViewModel, account: AccountState, open: (Long) 
                 leading = { MentorAvatar(mentor.name, 50.dp) },
                 onClick = { open(mentor.id) }, minHeight = 106.dp,
                 modifier = Modifier.animateItem(),
+                trailing = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        BookmarkToggle(
+                            checked = mentor.id in account.followedMentorIds,
+                            onCheckedChange = { toggleFollow(mentor.id) },
+                            iconSize = 21.dp,
+                            description = if (mentor.id in account.followedMentorIds) {
+                                "取消关注 ${mentor.name}"
+                            } else {
+                                "关注 ${mentor.name}"
+                            },
+                            enabled = !account.busy,
+                        )
+                        Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp), tint = Brown)
+                    }
+                },
             )
         }
             pageFooter(list, "没有符合条件的导师", vm::more)
@@ -94,9 +115,15 @@ fun MentorAvatar(name: String, size: Dp) {
 }
 
 @Composable
-fun ClubsScreen(vm: ClubViewModel, categories: List<String>, open: (Club) -> Unit) {
+fun ClubsScreen(
+    vm: ClubViewModel,
+    account: AccountState,
+    toggleFollow: (Long) -> Unit,
+    open: (Club) -> Unit,
+) {
     val selectedCategory by vm.category.collectAsStateWithLifecycle()
     val list by vm.clubs.collectAsStateWithLifecycle()
+    val categories = account.options.club_categories
     val listState = rememberLazyListState()
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -138,6 +165,22 @@ fun ClubsScreen(vm: ClubViewModel, categories: List<String>, open: (Club) -> Uni
             RowCard(
                 club.name, "${club.category} · ${club.college}", { ClubLogo(club, load = vm::loadLogo) }, { open(club) },
                 modifier = Modifier.animateItem(),
+                trailing = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        BookmarkToggle(
+                            checked = club.id in account.followedClubIds,
+                            onCheckedChange = { toggleFollow(club.id) },
+                            iconSize = 21.dp,
+                            description = if (club.id in account.followedClubIds) {
+                                "取消关注 ${club.name}"
+                            } else {
+                                "关注 ${club.name}"
+                            },
+                            enabled = !account.busy,
+                        )
+                        Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp), tint = Brown)
+                    }
+                },
             )
         }
             pageFooter(list, if (selectedCategory == null) "暂无已发布的社团" else "该类别暂无已发布的社团", vm::more)

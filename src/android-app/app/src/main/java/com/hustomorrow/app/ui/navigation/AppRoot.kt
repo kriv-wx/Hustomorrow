@@ -136,6 +136,8 @@ internal fun AppRoot(
                         navigation.show(Screen.Setup(if (accountState.user?.college == null) 1 else 2, editing = true))
                     },
                     onToggleSubscription = account::toggleSubscription,
+                    onToggleMentorFollow = account::toggleMentorFollow,
+                    onToggleClubFollow = account::toggleClubFollow,
                     onLogout = { account.logout { navigation.show(Screen.Welcome) } },
                     modifier = modifier,
                 )

@@ -98,7 +98,6 @@ class AccountViewModel(
         val next = if (id in current) current - id else current + id
         val subscriptions = repository.saveSubscriptions(next)
         mutableAccount.update { it.copy(subscriptions = subscriptions) }
-        notify(if (id in subscriptions) "已订阅" else "已取消订阅")
     }
 
     fun toggleClubFollow(id: Long) = action {
@@ -110,7 +109,6 @@ class AccountViewModel(
         }
         val follows = repository.saveFollows(clubIds, current.followedMentorIds)
         mutableAccount.update { it.withFollows(follows) }
-        notify(if (id in follows.club_ids) "已关注团队" else "已取消关注团队")
     }
 
     fun toggleMentorFollow(id: Long) = action {
@@ -122,7 +120,6 @@ class AccountViewModel(
         }
         val follows = repository.saveFollows(current.followedClubIds, mentorIds)
         mutableAccount.update { it.withFollows(follows) }
-        notify(if (id in follows.mentor_ids) "已关注导师" else "已取消关注导师")
     }
 
     fun saveProfile(nickname: String, studentId: String, college: String?, onDone: () -> Unit) = action {

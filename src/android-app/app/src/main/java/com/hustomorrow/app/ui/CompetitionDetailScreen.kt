@@ -52,9 +52,20 @@ fun EventDetailScreen(
             if (event != null) {
                 Panel(color = HeroGold) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             Badge(if (event.event_type == "exam") "考试" else "竞赛", WelcomeCream)
                             if (event.category.isNotBlank()) Badge(event.category, WelcomeCream)
+                            Spacer(Modifier.weight(1f))
+                            BookmarkToggle(
+                                checked = subscribed,
+                                onCheckedChange = { toggleSubscription() },
+                                iconSize = 23.dp,
+                                description = if (subscribed) "取消订阅赛事" else "订阅赛事",
+                                enabled = !busy,
+                            )
                         }
                         Title(event.title, 26)
                         HorizontalDivider(color = Brown.copy(alpha = 0.30f))
@@ -95,13 +106,7 @@ fun EventDetailScreen(
         }
         if (event != null) {
             Row(Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ActionButton("打开官网原文", openSource, Modifier.weight(2f), enabled = event.source_url.isNotBlank())
-                SubscriptionToggleButton(
-                    checked = subscribed,
-                    busy = busy,
-                    onToggle = toggleSubscription,
-                    modifier = Modifier.weight(1.15f),
-                )
+                ActionButton("打开官网原文", openSource, Modifier.weight(1f), enabled = event.source_url.isNotBlank())
             }
         }
     }
@@ -125,15 +130,25 @@ fun MentorDetailScreen(
         DetailContent(Modifier.weight(1f), error, refresh, mentor != null) {
             if (mentor != null) {
                 Panel(color = SoftGold) {
-                    Column(
-                        Modifier.fillMaxWidth().heightIn(min = 225.dp).padding(18.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
-                    ) {
-                        MentorAvatar(mentor.name, 70.dp)
-                        Title(mentor.name, 28)
-                        Caption(mentor.college)
-                        Badge("学院官方资料", WelcomeCream)
+                    Box(Modifier.fillMaxWidth()) {
+                        Column(
+                            Modifier.fillMaxWidth().heightIn(min = 225.dp).padding(18.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+                        ) {
+                            MentorAvatar(mentor.name, 70.dp)
+                            Title(mentor.name, 28)
+                            Caption(mentor.college)
+                            Badge("学院官方资料", WelcomeCream)
+                        }
+                        BookmarkToggle(
+                            checked = followed,
+                            onCheckedChange = { toggleFollow() },
+                            modifier = Modifier.align(Alignment.TopEnd),
+                            iconSize = 23.dp,
+                            description = if (followed) "取消关注导师" else "关注导师",
+                            enabled = !busy,
+                        )
                     }
                 }
                 SectionTitle("研究方向")
@@ -144,22 +159,14 @@ fun MentorDetailScreen(
                 }
             }
         }
-        if (mentor != null) {
-            Row(
+        if (!mentor?.profile_url.isNullOrBlank()) {
+            ActionButton(
+                "打开官方主页",
+                openProfile,
                 Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                ActionButton(
-                    if (followed) "已关注导师" else "关注导师",
-                    toggleFollow,
-                    Modifier.weight(1f),
-                    primary = followed,
-                    enabled = !busy,
-                )
-                if (mentor.profile_url.isNotBlank()) {
-                    ActionButton("打开官方主页", openProfile, Modifier.weight(1f), primary = false, enabled = !busy)
-                }
-            }
+                enabled = !busy,
+                arrow = true,
+            )
         }
     }
 }
@@ -186,7 +193,16 @@ fun ClubDetailScreen(
                 ) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Badge(club.category, WelcomeCream)
-                        ClubLogo(club, 55.dp, loadLogo)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            BookmarkToggle(
+                                checked = followed,
+                                onCheckedChange = { toggleFollow() },
+                                iconSize = 23.dp,
+                                description = if (followed) "取消关注团队" else "关注团队",
+                                enabled = !busy,
+                            )
+                            ClubLogo(club, 55.dp, loadLogo)
+                        }
                     }
                     Title(club.name, 28)
                     Caption(club.college)
@@ -202,20 +218,14 @@ fun ClubDetailScreen(
                 RowCard("公开资料页面", "查看团队介绍与最新动态", { IconTile(Icons.Rounded.Link) }, openClubSite, 76.dp)
             }
         }
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
+        if (club.official_url.isNotBlank()) {
             ActionButton(
-                if (followed) "已关注团队" else "关注团队",
-                toggleFollow,
-                Modifier.weight(1f),
-                primary = followed,
+                "查看资料原文",
+                openClubSite,
+                Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp),
                 enabled = !busy,
+                arrow = true,
             )
-            if (club.official_url.isNotBlank()) {
-                ActionButton("查看资料原文", openClubSite, Modifier.weight(1f), primary = false, enabled = !busy)
-            }
         }
     }
 }

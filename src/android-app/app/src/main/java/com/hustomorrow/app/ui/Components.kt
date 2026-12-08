@@ -274,42 +274,6 @@ fun SubscriptionChoiceCard(
 }
 
 @Composable
-fun SubscriptionToggleButton(
-    checked: Boolean,
-    busy: Boolean,
-    onToggle: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
-        color = if (checked) PaleGold else Color.White,
-        border = BorderStroke(1.dp, if (checked) Gold else Edge),
-    ) {
-        Row(
-            Modifier
-                .heightIn(min = 52.dp)
-                .clickable(enabled = !busy, onClick = onToggle)
-                .padding(start = 5.dp, end = 13.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BookmarkToggle(
-                checked = checked,
-                onCheckedChange = { if (!busy) onToggle() },
-                iconSize = 22.dp,
-                description = if (checked) "取消订阅赛事" else "订阅赛事",
-            )
-            Text(
-                if (checked) "已订阅" else "订阅",
-                color = if (checked) Brown else Ink,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-            )
-        }
-    }
-}
-
-@Composable
 fun RowCard(
     title: String,
     subtitle: String?,
@@ -317,6 +281,7 @@ fun RowCard(
     onClick: () -> Unit,
     minHeight: Dp = 95.dp,
     modifier: Modifier = Modifier,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     Panel(modifier, onClick = onClick) {
         Row(
@@ -332,7 +297,7 @@ fun RowCard(
                         maxLines = 4, overflow = TextOverflow.Ellipsis)
                 }
             }
-            Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp), tint = Brown)
+            if (trailing != null) trailing() else Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp), tint = Brown)
         }
     }
 }

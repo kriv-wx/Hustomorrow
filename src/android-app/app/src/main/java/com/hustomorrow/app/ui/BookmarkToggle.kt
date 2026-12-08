@@ -42,6 +42,7 @@ fun BookmarkToggle(
     modifier: Modifier = Modifier,
     iconSize: Dp = 24.dp,
     description: String = "订阅",
+    enabled: Boolean = true,
 ) {
     val fill by animateColorAsState(
         targetValue = when {
@@ -85,6 +86,7 @@ fun BookmarkToggle(
             .toggleable(
                 value = checked,
                 role = Role.Checkbox,
+                enabled = enabled,
                 onValueChange = onCheckedChange,
             ),
         contentAlignment = Alignment.Center,
