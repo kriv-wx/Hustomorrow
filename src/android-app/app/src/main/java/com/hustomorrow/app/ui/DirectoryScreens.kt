@@ -72,21 +72,19 @@ fun MentorSearchScreen(
                 leading = { MentorAvatar(mentor.name, 50.dp) },
                 onClick = { open(mentor.id) }, minHeight = 106.dp,
                 modifier = Modifier.animateItem(),
-                trailing = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        BookmarkToggle(
-                            checked = mentor.id in account.followedMentorIds,
-                            onCheckedChange = { toggleFollow(mentor.id) },
-                            iconSize = 21.dp,
-                            description = if (mentor.id in account.followedMentorIds) {
-                                "取消关注 ${mentor.name}"
-                            } else {
-                                "关注 ${mentor.name}"
-                            },
-                            enabled = !account.busy,
-                        )
-                        Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp), tint = Brown)
-                    }
+                bookmark = {
+                    BookmarkToggle(
+                        checked = mentor.id in account.followedMentorIds,
+                        onCheckedChange = { toggleFollow(mentor.id) },
+                        iconSize = 20.dp,
+                        touchSize = 38.dp,
+                        description = if (mentor.id in account.followedMentorIds) {
+                            "取消关注 ${mentor.name}"
+                        } else {
+                            "关注 ${mentor.name}"
+                        },
+                        enabled = !account.busy,
+                    )
                 },
             )
         }
@@ -144,21 +142,19 @@ fun ClubsScreen(
             RowCard(
                 club.name, "${club.category} · ${club.college}", { ClubLogo(club, load = vm::loadLogo) }, { open(club) },
                 modifier = Modifier.animateItem(),
-                trailing = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        BookmarkToggle(
-                            checked = club.id in account.followedClubIds,
-                            onCheckedChange = { toggleFollow(club.id) },
-                            iconSize = 21.dp,
-                            description = if (club.id in account.followedClubIds) {
-                                "取消关注 ${club.name}"
-                            } else {
-                                "关注 ${club.name}"
-                            },
-                            enabled = !account.busy,
-                        )
-                        Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp), tint = Brown)
-                    }
+                bookmark = {
+                    BookmarkToggle(
+                        checked = club.id in account.followedClubIds,
+                        onCheckedChange = { toggleFollow(club.id) },
+                        iconSize = 20.dp,
+                        touchSize = 38.dp,
+                        description = if (club.id in account.followedClubIds) {
+                            "取消关注 ${club.name}"
+                        } else {
+                            "关注 ${club.name}"
+                        },
+                        enabled = !account.busy,
+                    )
                 },
             )
         }

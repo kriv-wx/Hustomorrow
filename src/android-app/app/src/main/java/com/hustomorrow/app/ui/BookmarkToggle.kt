@@ -16,7 +16,9 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -41,6 +43,7 @@ fun BookmarkToggle(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     iconSize: Dp = 24.dp,
+    touchSize: Dp = 48.dp,
     description: String = "订阅",
     enabled: Boolean = true,
 ) {
@@ -55,9 +58,12 @@ fun BookmarkToggle(
     val bookmarkScaleY = remember { Animatable(1f) }
     val ring = remember { Animatable(0f) }
     val burst = remember { Animatable(0f) }
+    var previousChecked by remember { mutableStateOf(checked) }
 
     LaunchedEffect(checked) {
-        if (checked) {
+        val changed = checked != previousChecked
+        previousChecked = checked
+        if (checked && changed) {
             coroutineScope {
                 launch {
                     bookmarkScaleY.animateTo(0.6f, tween(150, easing = FastOutSlowInEasing))
@@ -81,7 +87,7 @@ fun BookmarkToggle(
 
     Box(
         modifier = modifier
-            .size(48.dp)
+            .size(touchSize)
             .semantics { contentDescription = description }
             .toggleable(
                 value = checked,

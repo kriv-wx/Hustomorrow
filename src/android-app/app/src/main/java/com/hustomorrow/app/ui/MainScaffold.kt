@@ -278,17 +278,15 @@ private fun HomeScreen(
                     { IconTile(Icons.Rounded.Groups) },
                     { openClub(club) },
                     modifier = Modifier.animateItem(),
-                    trailing = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            BookmarkToggle(
-                                checked = true,
-                                onCheckedChange = { toggleClubFollow(club.id) },
-                                iconSize = 21.dp,
-                                description = "取消关注 ${club.name}",
-                                enabled = !account.busy,
-                            )
-                            Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp), tint = Brown)
-                        }
+                    bookmark = {
+                        BookmarkToggle(
+                            checked = true,
+                            onCheckedChange = { toggleClubFollow(club.id) },
+                            iconSize = 20.dp,
+                            touchSize = 38.dp,
+                            description = "取消关注 ${club.name}",
+                            enabled = !account.busy,
+                        )
                     },
                 )
             }
@@ -311,17 +309,15 @@ private fun HomeScreen(
                     { MentorAvatar(mentor.name, 50.dp) },
                     { openMentor(mentor) },
                     modifier = Modifier.animateItem(),
-                    trailing = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            BookmarkToggle(
-                                checked = true,
-                                onCheckedChange = { toggleMentorFollow(mentor.id) },
-                                iconSize = 21.dp,
-                                description = "取消关注 ${mentor.name}",
-                                enabled = !account.busy,
-                            )
-                            Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp), tint = Brown)
-                        }
+                    bookmark = {
+                        BookmarkToggle(
+                            checked = true,
+                            onCheckedChange = { toggleMentorFollow(mentor.id) },
+                            iconSize = 20.dp,
+                            touchSize = 38.dp,
+                            description = "取消关注 ${mentor.name}",
+                            enabled = !account.busy,
+                        )
                     },
                 )
             }
@@ -403,36 +399,28 @@ private fun SubscribableEventRow(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    Panel(modifier = modifier, onClick = onClick) {
-        Row(
-            Modifier.heightIn(min = 96.dp).padding(start = 13.dp, end = 7.dp, top = 8.dp, bottom = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+    RowCard(
+        title = event.title,
+        subtitle = "${event.category} · ${event.deadlineLabel()}",
+        leading = {
             IconTile(
                 if (event.event_type == "exam") Icons.AutoMirrored.Rounded.Assignment else Icons.Rounded.CalendarMonth,
                 if (event.deadline_status == "unknown") Peach else PaleGold,
             )
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(event.title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 21.sp)
-                Text(
-                    "${event.category} · ${event.deadlineLabel()}",
-                    color = Muted,
-                    fontSize = 12.sp,
-                    lineHeight = 18.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+        },
+        onClick = onClick,
+        minHeight = 96.dp,
+        modifier = modifier,
+        bookmark = {
             BookmarkToggle(
                 checked = subscribed,
                 onCheckedChange = { onToggleSubscription() },
-                iconSize = 22.dp,
+                iconSize = 20.dp,
+                touchSize = 38.dp,
                 description = if (subscribed) "取消订阅 ${event.title}" else "订阅 ${event.title}",
             )
-            Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp), tint = Brown)
-        }
-    }
+        },
+    )
 }
 
 @Composable

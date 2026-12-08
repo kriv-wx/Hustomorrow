@@ -62,7 +62,8 @@ fun EventDetailScreen(
                             BookmarkToggle(
                                 checked = subscribed,
                                 onCheckedChange = { toggleSubscription() },
-                                iconSize = 23.dp,
+                                iconSize = 20.dp,
+                                touchSize = 38.dp,
                                 description = if (subscribed) "取消订阅赛事" else "订阅赛事",
                                 enabled = !busy,
                             )
@@ -145,7 +146,8 @@ fun MentorDetailScreen(
                             checked = followed,
                             onCheckedChange = { toggleFollow() },
                             modifier = Modifier.align(Alignment.TopEnd),
-                            iconSize = 23.dp,
+                            iconSize = 20.dp,
+                            touchSize = 38.dp,
                             description = if (followed) "取消关注导师" else "关注导师",
                             enabled = !busy,
                         )
@@ -197,7 +199,8 @@ fun ClubDetailScreen(
                             BookmarkToggle(
                                 checked = followed,
                                 onCheckedChange = { toggleFollow() },
-                                iconSize = 23.dp,
+                                iconSize = 20.dp,
+                                touchSize = 38.dp,
                                 description = if (followed) "取消关注团队" else "关注团队",
                                 enabled = !busy,
                             )

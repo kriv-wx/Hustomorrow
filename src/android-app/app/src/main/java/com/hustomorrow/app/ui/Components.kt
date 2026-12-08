@@ -281,23 +281,41 @@ fun RowCard(
     onClick: () -> Unit,
     minHeight: Dp = 95.dp,
     modifier: Modifier = Modifier,
-    trailing: (@Composable () -> Unit)? = null,
+    bookmark: (@Composable () -> Unit)? = null,
 ) {
     Panel(modifier, onClick = onClick) {
-        Row(
-            Modifier.heightIn(min = minHeight).padding(13.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            leading()
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 21.sp)
-                if (!subtitle.isNullOrBlank()) {
-                    Text(subtitle, color = Muted, fontSize = 12.sp, lineHeight = 18.sp,
-                        maxLines = 4, overflow = TextOverflow.Ellipsis)
+        Box(Modifier.fillMaxWidth()) {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = minHeight)
+                    .padding(start = 13.dp, end = if (bookmark == null) 7.dp else 45.dp, top = 13.dp, bottom = 13.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                leading()
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 21.sp)
+                    if (!subtitle.isNullOrBlank()) {
+                        Text(subtitle, color = Muted, fontSize = 12.sp, lineHeight = 18.sp,
+                            maxLines = 4, overflow = TextOverflow.Ellipsis)
+                    }
                 }
             }
-            if (trailing != null) trailing() else Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp), tint = Brown)
+            if (bookmark != null) {
+                Box(Modifier.align(Alignment.TopEnd)) { bookmark() }
+                Icon(
+                    Icons.Rounded.ChevronRight,
+                    null,
+                    Modifier.align(Alignment.BottomEnd).padding(end = 9.dp, bottom = 9.dp).size(18.dp),
+                    tint = Brown,
+                )
+            } else {
+                Icon(
+                    Icons.Rounded.ChevronRight,
+                    null,
+                    Modifier.align(Alignment.CenterEnd).padding(end = 9.dp).size(18.dp),
+                    tint = Brown,
+                )
+            }
         }
     }
 }
