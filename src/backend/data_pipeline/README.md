@@ -113,15 +113,15 @@ cd src/backend
 
 调用大模型时限速 40 次/分钟（DeepSeek 默认上限 50），遇到 429 会退避重试；`--no-llm` 可用规则提取兜底。个人主页标注「暂无内容」的教师不会有研究方向。
 
-## 社团模块（管理端维护）
+## 创新团队与社团模块
 
-社团不通过爬虫采集，数据由 Web 管理端写入 PostgreSQL，App 只读。字段定义见 `config/clubs.schema.json`，目前包含：
+社团不通过私域聊天或公众号自动采集。当前 `seed/clubs.json` 收录了 12 个与赛事关联度较高的启明学院创新团队，简介和资料页链接整理自 1037Life 的公开团队页面。正式数据仍由 Web 管理端写入 PostgreSQL，App 只读。字段定义见 `config/clubs.schema.json`，目前包含：
 
 - **基本信息（必填）**：名称、类别、所属学院/指导单位、一句话简介、官网链接
 - **展示信息（选填）**：详细介绍、Logo
 - **系统字段（不由管理员填写）**：slug、状态、排序、更新时间、操作人
 
-`seed/clubs.json` 是 3 条示例草稿，`config/clubs.template.csv` 是批量导入模板；正式数据通过管理端录入或导入后替换。App 端只调用 `GET /api/v1/clubs`，只返回 `status=published` 的记录。
+`config/clubs.template.csv` 是批量导入模板。App 端只调用 `GET /api/v1/clubs`，只返回 `status=published` 的记录。
 
 不采集、不保存、不展示邮箱、手机号、成员名单等个人信息，联系方式统一使用 `official_url`。
 

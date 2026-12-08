@@ -73,7 +73,7 @@ private val tabs = listOf(
     MainTab("首页", Icons.Rounded.Home),
     MainTab("发现", Icons.Rounded.Search),
     MainTab("导师", Icons.Rounded.School),
-    MainTab("社团", Icons.Rounded.Groups),
+    MainTab("团队", Icons.Rounded.Groups),
     MainTab("我的", Icons.Rounded.Person),
 )
 
@@ -442,13 +442,13 @@ private fun ClubsTab(vm: AppViewModel, padding: PaddingValues) {
         item { BrandHeader(college = vm.currentUser?.college ?: vm.selectedCollege) }
         item {
             Text(
-                "校园社团",
+                "创新团队与社团",
                 modifier = Modifier.padding(top = 18.dp),
                 style = MaterialTheme.typography.headlineLarge,
                 color = Ink,
             )
             Text(
-                "找到兴趣相近的人，打开社团官网了解更多。",
+                "聚合启明学院等公开团队资料，点击查看团队介绍。",
                 modifier = Modifier.padding(top = 6.dp, bottom = 8.dp),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Muted,
@@ -457,7 +457,7 @@ private fun ClubsTab(vm: AppViewModel, padding: PaddingValues) {
         if (vm.loading) {
             item { LoadingView(label = "正在加载社团") }
         } else if (vm.clubs.isEmpty()) {
-            item { EmptyView("暂时没有公开社团。") }
+            item { EmptyView("暂时没有公开团队或社团。") }
         } else {
             items(vm.clubs, key = { it.id }) { club ->
                 ClubCard(
