@@ -15,4 +15,10 @@ node_modules/
 .gradle/
 local.properties
 /dist/
+.idea/
+**/build/
+*.apk
+*.aab
+captures/
+.cxx/
 校园赛事订阅与导师信息聚合平台-团队协作稿.md

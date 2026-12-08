@@ -6,6 +6,8 @@ Hustomorrow 面向高校学生，汇总赛事通知、报名截止时间和导�
 
 当前仓库可运行官网公告采集脚本。建议使用 Python 3.14。以下命令从仓库根目录在 Windows PowerShell 执行。
 
+**队友接入**（Android / Web 开发）：见 [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md) —— clone 后本地起后端（含 378 导师 + 3 社团 + 9 赛事种子）、打开 App、连接共享后端（本地 / 热点 / 隧道）。
+
 ```powershell
 py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r src/backend/requirements-scraping.txt
