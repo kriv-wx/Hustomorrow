@@ -13,7 +13,17 @@ class AppRepository(private val store: SessionStore) {
             AuthHolder.accessToken = token
             AuthHolder.refreshToken = store.refreshToken()
             AuthHolder.deviceId = store.deviceId()
-            true
+            val validation = try {
+                ApiClient.api.me()
+            } catch (_: Exception) {
+                null
+            }
+            if (validation?.isSuccessful == true) {
+                true
+            } else {
+                store.saveTokens(null, null)
+                guestLogin()
+            }
         } else {
             guestLogin()
         }
@@ -67,11 +77,12 @@ class AppRepository(private val store: SessionStore) {
         subscribed: Boolean = false,
         category: String? = null,
         college: String? = null,
+        eventType: String? = null,
     ): List<Competition> {
         val page = authed {
             ApiClient.api.competitions(
                 page = 1, pageSize = 50, category = category, college = college,
-                q = query, sort = "deadline", subscribed = subscribed,
+                eventType = eventType, q = query, sort = "deadline", subscribed = subscribed,
             )
         }
         return page?.items ?: emptyList()
@@ -85,9 +96,9 @@ class AppRepository(private val store: SessionStore) {
     suspend fun submitFeedback(id: Long, reason: String, detail: String?): FeedbackOut? =
         authed { ApiClient.api.feedback(id, FeedbackCreate(reason, detail)) }
 
-    suspend fun loadMentors(query: String? = null): List<Mentor> {
+    suspend fun loadMentors(query: String? = null, college: String? = null): List<Mentor> {
         val page = authed {
-            ApiClient.api.mentors(page = 1, pageSize = 50, q = query)
+            ApiClient.api.mentors(page = 1, pageSize = 50, college = college, q = query)
         }
         return page?.items ?: emptyList()
     }

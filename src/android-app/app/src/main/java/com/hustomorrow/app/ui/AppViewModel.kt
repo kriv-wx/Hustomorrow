@@ -12,10 +12,12 @@ import com.hustomorrow.app.data.Competition
 import com.hustomorrow.app.data.Mentor
 import com.hustomorrow.app.data.Options
 import com.hustomorrow.app.data.SessionStore
+import com.hustomorrow.app.data.User
 import kotlinx.coroutines.launch
 
 sealed interface BootState {
     data object Loading : BootState
+    data object Welcome : BootState
     data object Onboarding : BootState
     data object Main : BootState
     data object Error : BootState
@@ -28,6 +30,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var boot by mutableStateOf<BootState>(BootState.Loading)
         private set
     var options by mutableStateOf<Options?>(null)
+        private set
+    var currentUser by mutableStateOf<User?>(null)
         private set
     var error by mutableStateOf<String?>(null)
         private set
@@ -48,14 +52,42 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var selectedIds by mutableStateOf<Set<Long>>(emptySet())
         private set
 
+    /** 有本地会话则恢复；首次使用停留在欢迎页，不自动创建账号。 */
     fun bootstrap() {
         viewModelScope.launch {
             error = null
+            if (store.accessToken().isNullOrBlank()) {
+                boot = BootState.Welcome
+                return@launch
+            }
+            loading = true
             if (!repo.ensureSession()) {
+                loading = false
                 boot = BootState.Error
                 return@launch
             }
-            loadOptions()
+            options = repo.loadOptions()
+            currentUser = repo.loadMe()
+            selectedCollege = currentUser?.college ?: store.college()
+            loading = false
+            boot = if (store.isOnboarded()) BootState.Main else BootState.Onboarding
+        }
+    }
+
+    /** 欢迎页按钮：设备 UUID 游客登入，然后进入首次设置。 */
+    fun startGuest() {
+        viewModelScope.launch {
+            loading = true
+            error = null
+            if (!repo.ensureSession()) {
+                loading = false
+                boot = BootState.Error
+                return@launch
+            }
+            options = repo.loadOptions()
+            currentUser = repo.loadMe()
+            selectedCollege = currentUser?.college ?: store.college()
+            loading = false
             boot = if (store.isOnboarded()) BootState.Main else BootState.Onboarding
         }
     }
@@ -81,8 +113,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             error = null
             val college = selectedCollege ?: store.college()
             if (college != null) {
-                repo.updateMe(college)
-                store.setCollege(college)
+                val updated = repo.updateMe(college)
+                if (updated != null) {
+                    currentUser = updated
+                    store.setCollege(college)
+                }
             }
             repo.saveSubscriptions(selectedIds.toList())
             store.setOnboarded(true)
@@ -91,7 +126,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** 我的赛事 / 全部赛事 / 推荐 */
     fun loadSubscribed() {
         viewModelScope.launch {
             loading = true
@@ -101,11 +135,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun loadAll(query: String? = null) {
+    fun loadAll(
+        query: String? = null,
+        eventType: String? = null,
+    ) {
         viewModelScope.launch {
             loading = true
             error = null
-            allCompetitions = repo.loadCompetitions(query = query)
+            allCompetitions = repo.loadCompetitions(query = query, eventType = eventType)
             loading = false
         }
     }
@@ -117,18 +154,23 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun loadMentors(query: String? = null) {
+    fun loadMentors(
+        query: String? = null,
+        college: String? = null,
+    ) {
         viewModelScope.launch {
             loading = true
             error = null
-            mentors = repo.loadMentors(query = query)
+            mentors = repo.loadMentors(query = query, college = college)
             loading = false
         }
     }
 
     fun loadClubs() {
         viewModelScope.launch {
+            loading = true
             clubs = repo.loadClubs()
+            loading = false
         }
     }
 
@@ -140,23 +182,27 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    suspend fun getCompetition(id: Long): com.hustomorrow.app.data.Competition? = repo.loadCompetition(id)
+    suspend fun getCompetition(id: Long): Competition? = repo.loadCompetition(id)
 
-    /** 重置会话（重进 App 时自动游客登入，同一设备同一账号）。 */
+    /** 回到欢迎页；设备 UUID 仍保留，所以再次进入还是同一个游客账号。 */
     fun resetSession() {
-        viewModelScope.launch {
-            store.saveTokens(null, null)
-            repo.ensureSession()
-            boot = if (store.isOnboarded()) BootState.Main else BootState.Onboarding
-        }
+        store.saveTokens(null, null)
+        store.setOnboarded(false)
+        boot = BootState.Welcome
     }
 
     /** 从「我的」重新进入引导页（预填当前学院与订阅）。 */
     fun reopenOnboarding() {
         viewModelScope.launch {
+            loading = true
             val subs = repo.loadSubscriptions()
             selectedIds = subs.toSet()
-            selectedCollege = store.college()
+            selectedCollege = currentUser?.college ?: store.college()
+            if (options == null) options = repo.loadOptions()
+            if (allCompetitions.isEmpty()) {
+                allCompetitions = repo.loadCompetitions()
+            }
+            loading = false
             boot = BootState.Onboarding
         }
     }
