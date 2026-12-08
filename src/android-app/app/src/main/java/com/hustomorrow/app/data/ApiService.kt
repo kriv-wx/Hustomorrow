@@ -1,6 +1,6 @@
 package com.hustomorrow.app.data
 
-import retrofit2.Call
+import com.google.gson.JsonObject
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -19,10 +19,6 @@ interface ApiService {
     @POST("auth/refresh")
     suspend fun refresh(@Body body: RefreshRequest): Response<TokenResponse>
 
-    /** 同步刷新（供 OkHttp Authenticator 使用，避免 suspend 在回调里调用）。 */
-    @POST("auth/refresh")
-    fun refreshSync(@Body body: RefreshRequest): Call<TokenResponse>
-
     @POST("auth/logout")
     suspend fun logout(): Response<Unit>
 
@@ -31,7 +27,7 @@ interface ApiService {
     suspend fun me(): Response<User>
 
     @PATCH("users/me")
-    suspend fun updateMe(@Body body: UserUpdate): Response<User>
+    suspend fun updateMe(@Body body: JsonObject): Response<User>
 
     @GET("users/me/subscriptions")
     suspend fun getSubscriptions(): Response<SubscriptionsPayload>
@@ -75,7 +71,13 @@ interface ApiService {
         @Query("q") q: String? = null,
     ): Response<Page<Mentor>>
 
+    @GET("mentors/{id}")
+    suspend fun mentor(@Path("id") id: Long): Response<Mentor>
+
     // 社团
     @GET("clubs")
-    suspend fun clubs(): Response<Page<Club>>
+    suspend fun clubs(
+        @Query("page") page: Int,
+        @Query("category") category: String?,
+    ): Response<Page<Club>>
 }

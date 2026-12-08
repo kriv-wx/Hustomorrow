@@ -175,11 +175,12 @@
 | 方法 | 路径 | 权限 | 说明 |
 |---|---|---|---|
 | GET | `/admin/feedback` | 管理员 | 待办列表，可按状态过滤，按创建时间升序 |
-| PATCH | `/admin/feedback/{id}` | 管理员 | 更新状态/处理结果 |
+| PATCH | `/admin/feedback/{id}` | 管理员 | 更新状态、处理结果或修正关联赛事 |
 
 - GET 参数：`status`（`open`/`in_review`/`resolved`/`closed`）、`page`、`page_size`。
 - 响应 `AdminFeedbackOut` = `FeedbackOut` + `competition`（内嵌赛事详情，管理员对照原文复核）+ `reporter`（`{id, nickname}`）。
-- PATCH 请求：`{"status": "...", "resolution": "≤1000 字"}`（至少传一个）。
+- PATCH 至少提交 `status`、`resolution`、`competition_patch` 之一。可传反馈的 `expected_updated_at`，版本过期时返回 `FEEDBACK_CHANGED`（409）。
+- `competition_patch` 接受赛事 PATCH 的字段，须包含赛事详情接口返回的 `updated_at`，请求字段名为 `expected_updated_at`。赛事由反馈的 `competition_id` 确定。赛事与反馈在同一个事务中保存，赛事版本过期返回 `COMPETITION_CHANGED`（409）。
 - **状态机**（后端强制，非法转移 `INVALID_STATUS_TRANSITION`(409)）：
 
 ```
@@ -209,6 +210,7 @@ closed（终态，不可再变）
   - `deadline` 为空时 precision/evidence 也必须为空。
 - 必填字段（event_type/title/target_colleges/category/tags/summary/visibility_status）不可置空，否则 `INVALID_FIELD`(422)。
 - 每次修改/发布/下架均写入 `admin_logs` 审计日志。
+- 赛事详情返回 `manual_fields`。采集将样例升级为正式记录时会保留人工字段。人工清空截止时间后，同一来源公告正文更新且新截止证据通过校验时，采集会写入时间、精度和依据并移除 `deadline` 的人工标记。未变化的正文或之前被否定的依据会保留「待确认」。
 
 ### 7.3 社团管理
 
@@ -217,15 +219,17 @@ closed（终态，不可再变）
 | GET | `/admin/clubs` | 全部社团（含 draft） |
 | POST | `/admin/clubs` | 新建（默认 `status=draft`） |
 | PATCH | `/admin/clubs/{id}` | 修改 |
+| DELETE | `/admin/clubs/{id}` | 永久删除，成功返回 `204` |
 
 - 校验：`category` ∈ `CLUB_CATEGORIES`（学术科技/文艺/体育/公益/创新创业/其他）；`status` ∈ `{draft, published, hidden}`；`official_url` 必须 `https://` 开头（`INVALID_URL`）。
 - 新建 slug 冲突 → `SLUG_EXISTS`(409)。PATCH 空字段 → `EMPTY_UPDATE`(400)。
+- 删除后管理端和学生端都无法查询到该条目，后台保留删除审计记录。重新导入默认社团种子时会跳过已删除的示例。
 
 ---
 
 ## 8. 业务逻辑规则汇总（后端实现，前端按此表现）
 
-1. **自动发布**：官网采集 → LLM 提取 → 校验通过 → 以 `published` 入库（学生立即可见）；`fixture` 种子以 `unpublished` 入库，需管理端发布。
+1. **自动发布**：官网公告经过采集、提取和校验后以 `published` 入库。开发导入时，只有明确标为 `published` 的公告进入学生端，只有官网入口的样例保持 `unpublished`。
 2. **去重**：`url_hash` 唯一约束；同 URL 同正文重复采集直接跳过；model 提取结果不覆盖管理员已修改的正式记录。
 3. **截止时间未知**：`deadline=null` → App 显示「截止时间待确认」，不生成倒计时/提醒。
 4. **可见性**：只有 `published` 出现在公开接口；下架后学生端刷新即 404/消失。

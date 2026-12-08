@@ -23,11 +23,6 @@ data class TokenResponse(
 
 data class GuestRequest(val device_id: String? = null)
 data class RefreshRequest(val refresh_token: String)
-data class UserUpdate(
-    val college: String? = null,
-    val nickname: String? = null,
-    val student_id: String? = null,
-)
 
 // ---- 通用 ----
 data class Page<T>(
@@ -83,6 +78,7 @@ data class Club(
     val summary: String = "",
     val description: String? = null,
     val official_url: String = "",
+    val logo_url: String? = null,
 )
 
 // ---- 订阅 / 选项 ----

@@ -18,7 +18,10 @@ CREATE TABLE IF NOT EXISTS competitions (
     visibility_status TEXT NOT NULL DEFAULT 'published'
         CHECK (visibility_status IN ('published', 'unpublished')),
     extraction_mode TEXT NOT NULL CHECK (extraction_mode IN ('model', 'fixture')),
+    manual_fields TEXT[] NOT NULL DEFAULT '{}',
+    deadline_review JSONB,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     CHECK ((deadline IS NULL) = (deadline_evidence IS NULL)),
     CHECK ((deadline IS NULL) = (deadline_precision IS NULL))
 );

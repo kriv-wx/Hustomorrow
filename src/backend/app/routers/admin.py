@@ -2,8 +2,8 @@ import json
 from datetime import timezone
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Query
-from sqlalchemy import func, select
+from fastapi import APIRouter, Depends, Query, Response
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -65,18 +65,22 @@ def admin_update_feedback(
     admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> AdminFeedbackOut:
-    if not body.model_fields_set:
+    changes_feedback = body.status is not None or body.resolution is not None
+    if not changes_feedback and body.competition_patch is None:
         raise error(400, "EMPTY_UPDATE", "没有可更新的字段")
-    feedback = db.get(CompetitionFeedback, feedback_id)
+    feedback = db.get(CompetitionFeedback, feedback_id, with_for_update=True)
     if feedback is None:
         raise error(404, "NOT_FOUND", "反馈不存在")
-    update_feedback(
-        db,
-        feedback,
-        status=body.status,
-        resolution=body.resolution,
-        admin=admin,
-    )
+    if body.expected_updated_at is not None and body.expected_updated_at != feedback.updated_at:
+        raise error(409, "FEEDBACK_CHANGED", "反馈已更新，请重新打开详情")
+    if body.competition_patch is not None:
+        if body.competition_patch.expected_updated_at is None:
+            raise error(422, "MISSING_COMPETITION_VERSION", "请先读取赛事最新信息")
+        _apply_competition_patch(db, feedback.competition_id, body.competition_patch, admin, feedback_id=feedback.id)
+    if changes_feedback:
+        update_feedback(db, feedback, status=body.status, resolution=body.resolution, admin=admin)
+    else:
+        db.commit()
     return admin_feedback_out(db, feedback)
 
 
@@ -130,9 +134,25 @@ def admin_update_competition(
     admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> AdminCompetitionOut:
-    competition = get_any(db, competition_id)
+    competition = _apply_competition_patch(db, competition_id, body, admin)
+    db.commit()
+    db.refresh(competition)
+    return admin_competition(competition)
+
+
+def _apply_competition_patch(
+    db: Session,
+    competition_id: int,
+    body: AdminCompetitionUpdate,
+    admin: User,
+    *,
+    feedback_id: int | None = None,
+) -> Competition:
+    competition = db.get(Competition, competition_id, with_for_update=True)
     if competition is None:
         raise error(404, "NOT_FOUND", "赛事不存在")
+    if body.expected_updated_at is not None and body.expected_updated_at != competition.updated_at:
+        raise error(409, "COMPETITION_CHANGED", "赛事已有更新，请重新核对后再保存")
     fields = set(body.model_fields_set)
     updates: dict[str, object] = {}
 
@@ -185,8 +205,22 @@ def admin_update_competition(
         raise error(400, "EMPTY_UPDATE", "没有可更新的字段")
 
     before = {key: getattr(competition, key) for key in updates}
+    if "deadline" in updates:
+        if updates["deadline"] is not None:
+            competition.deadline_review = None
+        elif competition.deadline_review is None:
+            competition.deadline_review = {
+                "content_hash": competition.content_hash,
+                "rejected_evidence": competition.deadline_evidence,
+            }
     for key, value in updates.items():
         setattr(competition, key, value)
+    manual_fields = set(updates) - {"deadline_precision", "deadline_evidence"}
+    competition.manual_fields = sorted(set(competition.manual_fields) | manual_fields)
+    competition.updated_at = func.clock_timestamp()
+    audit = {"before": before, "after": updates}
+    if feedback_id is not None:
+        audit["feedback_id"] = feedback_id
     log_admin_action(
         db,
         admin,
@@ -194,14 +228,12 @@ def admin_update_competition(
         "competition",
         competition.id,
         detail=json.dumps(
-            {"before": before, "after": updates},
+            audit,
             ensure_ascii=False,
             default=str,
         ),
     )
-    db.commit()
-    db.refresh(competition)
-    return admin_competition(competition)
+    return competition
 
 
 @router.post("/competitions/{competition_id}/publish", response_model=AdminCompetitionOut)
@@ -210,14 +242,7 @@ def publish_competition(
     admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> AdminCompetitionOut:
-    competition = get_any(db, competition_id)
-    if competition is None:
-        raise error(404, "NOT_FOUND", "赛事不存在")
-    competition.visibility_status = "published"
-    log_admin_action(db, admin, "competition.publish", "competition", competition.id)
-    db.commit()
-    db.refresh(competition)
-    return admin_competition(competition)
+    return _change_competition_visibility(db, competition_id, "published", admin)
 
 
 @router.post("/competitions/{competition_id}/unpublish", response_model=AdminCompetitionOut)
@@ -226,11 +251,18 @@ def unpublish_competition(
     admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> AdminCompetitionOut:
-    competition = get_any(db, competition_id)
+    return _change_competition_visibility(db, competition_id, "unpublished", admin)
+
+
+def _change_competition_visibility(db: Session, competition_id: int, status: str, admin: User) -> AdminCompetitionOut:
+    competition = db.get(Competition, competition_id, with_for_update=True)
     if competition is None:
         raise error(404, "NOT_FOUND", "赛事不存在")
-    competition.visibility_status = "unpublished"
-    log_admin_action(db, admin, "competition.unpublish", "competition", competition.id)
+    competition.visibility_status = status
+    competition.manual_fields = sorted(set(competition.manual_fields) | {"visibility_status"})
+    competition.updated_at = func.clock_timestamp()
+    action = "competition.publish" if status == "published" else "competition.unpublish"
+    log_admin_action(db, admin, action, "competition", competition.id)
     db.commit()
     db.refresh(competition)
     return admin_competition(competition)
@@ -291,7 +323,7 @@ def admin_update_club(
     admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> AdminClubOut:
-    club = db.get(Club, club_id)
+    club = db.get(Club, club_id, with_for_update=True)
     if club is None:
         raise error(404, "NOT_FOUND", "社团不存在")
     if not body.model_fields_set:
@@ -331,3 +363,28 @@ def admin_update_club(
     db.commit()
     db.refresh(club)
     return AdminClubOut.model_validate(club)
+
+
+@router.delete("/clubs/{club_id}", status_code=204, response_class=Response)
+def admin_delete_club(
+    club_id: int,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> Response:
+    club = db.execute(
+        delete(Club)
+        .where(Club.id == club_id)
+        .returning(Club.id, Club.slug, Club.name, Club.status)
+    ).one_or_none()
+    if club is None:
+        raise error(404, "NOT_FOUND", "社团不存在")
+    log_admin_action(
+        db,
+        admin,
+        "club.delete",
+        "club",
+        club.id,
+        detail=json.dumps({"slug": club.slug, "name": club.name, "status": club.status}, ensure_ascii=False),
+    )
+    db.commit()
+    return Response(status_code=204)

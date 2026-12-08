@@ -1,4 +1,5 @@
 import os
+from datetime import datetime
 from hashlib import sha256
 from pathlib import Path
 import subprocess
@@ -8,12 +9,17 @@ from urllib.parse import urlsplit
 import psycopg
 from psycopg import sql
 import pytest
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import Session
 
 
 BACKEND = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND))
 
-from data_pipeline.ingestion import Artifact, Extraction, Notice, write_competition  # noqa: E402
+from data_pipeline.ingestion import Artifact, Extraction, Notice, check_evidence, write_competition  # noqa: E402
+from app.models import Competition  # noqa: E402
+from app.services.competition import get_published, list_competitions  # noqa: E402
+from app.services.seed import import_competitions  # noqa: E402
 
 
 RAW_DSN = os.getenv(
@@ -60,7 +66,7 @@ def migrated_db() -> str:
         pytest.fail(f"alembic upgrade failed:\n{result.stdout}\n{result.stderr}")
 
     with psycopg.connect(TEST_DSN) as conn:
-        conn.execute("TRUNCATE competitions, competition_crawl_state RESTART IDENTITY CASCADE")
+        conn.execute("TRUNCATE competitions, competition_crawl_state, admin_logs RESTART IDENTITY CASCADE")
         conn.commit()
     return TEST_DSN
 
@@ -128,6 +134,63 @@ def test_competitions_schema_contract(migrated_db: str) -> None:
         assert any("source_id" in definition for definition in primary_keys)
 
 
+def test_seed_import_backfills_verified_notice_on_existing_id(migrated_db: str) -> None:
+    url = "https://www.hbea.edu.cn/html/cet/index.html"
+    engine = create_engine(migrated_db.replace("postgresql://", "postgresql+psycopg://", 1))
+    with engine.connect() as connection, connection.begin() as transaction, Session(
+        connection, join_transaction_mode="create_savepoint"
+    ) as db:
+        event = Competition(
+            event_type="exam", title="四六级旧种子", target_colleges=[], tags=[], category="考试",
+            summary="赛事入口", source_url=url, source_title="旧种子",
+            content_hash=sha256(("seed:" + url).encode()).hexdigest(),
+            url_hash=sha256(url.encode()).hexdigest(), extraction_mode="fixture",
+        )
+        db.add(event)
+        db.flush()
+        original_id = event.id
+        db.commit()
+
+        _, updated_count, _ = import_competitions(db)
+        assert updated_count == 1
+        assert import_competitions(db) == (0, 0, 9)
+
+        updated = db.get(Competition, original_id)
+        assert updated is not None
+        assert updated.deadline is not None
+        assert updated.deadline == datetime.fromisoformat("2026-09-23T17:00:00+08:00")
+        assert updated.source_url == "https://www.hbea.edu.cn/html/2026-09/16111.html"
+        assert updated.deadline_precision == "datetime"
+        transaction.rollback()
+
+
+def test_seed_import_retires_placeholder_without_hiding_official_notice(migrated_db: str) -> None:
+    url = "https://icpc.global/"
+    engine = create_engine(migrated_db.replace("postgresql://", "postgresql+psycopg://", 1))
+    with engine.connect() as connection, connection.begin() as transaction, Session(
+        connection, join_transaction_mode="create_savepoint"
+    ) as db:
+        sample = Competition(
+            event_type="competition", title="ICPC 旧样例", target_colleges=[], tags=[], category="学科竞赛",
+            summary="只有赛事官网入口", source_url=url, source_title="ICPC 官网（种子样例）",
+            content_hash=sha256(("seed:" + url).encode()).hexdigest(),
+            url_hash=sha256(url.encode()).hexdigest(), extraction_mode="fixture", visibility_status="published",
+        )
+        db.add(sample)
+        db.flush()
+        sample_id = sample.id
+        db.commit()
+
+        import_competitions(db)
+        assert get_published(db, sample_id) is None
+        assert db.get(Competition, sample_id).visibility_status == "unpublished"
+        pending = list_competitions(db, page=1, page_size=20, status="unknown")
+        assert [item.id for item in pending.items] == [
+            db.scalar(select(Competition.id).where(Competition.source_url == "https://www.tiaozhanbei.net/article/15842/"))
+        ]
+        transaction.rollback()
+
+
 def test_pipeline_write_is_idempotent(migrated_db: str) -> None:
     body = "兼容性测试公告正文。" * 20
     notice = Notice(
@@ -192,3 +255,81 @@ def test_pipeline_write_is_idempotent(migrated_db: str) -> None:
         assert conn.execute(
             "SELECT count(*) FROM competition_crawl_state"
         ).fetchone()[0] == 1
+
+
+def test_pipeline_preserves_manual_deadline_and_summary(migrated_db: str) -> None:
+    notice = Notice(
+        title="公告", source_url="https://example.com/pipeline-manual-fields", attachment_url=None,
+        content_hash=sha256(b"manual-fields").hexdigest(),
+    )
+    fixture = Extraction(event_type="competition", title="旧标题", target_colleges=[], category="其他", tags=[], summary="旧摘要")
+    modeled = Extraction(
+        event_type="competition", title="采集标题", target_colleges=[], category="其他", tags=[], summary="采集摘要",
+        deadline="2027-12-20T23:59:00+08:00", deadline_precision="date", deadline_evidence="报名截止日期为12月20日",
+    )
+    with psycopg.connect(migrated_db) as conn, conn.cursor() as cursor:
+        try:
+            write_competition(cursor, Artifact(notice=notice, extraction=fixture, extraction_mode="fixture"))
+            cursor.execute("""
+                UPDATE competitions SET summary = '人工摘要', manual_fields = ARRAY['deadline', 'summary']
+                WHERE source_url = %s
+                RETURNING id
+            """, (notice.source_url,))
+            original_id, = cursor.fetchone()
+            write_competition(cursor, Artifact(notice=notice, extraction=modeled, extraction_mode="model"))
+            cursor.execute("""
+                SELECT id, title, summary, deadline, deadline_precision, deadline_evidence, extraction_mode
+                FROM competitions WHERE source_url = %s
+            """, (notice.source_url,))
+            assert cursor.fetchone() == (original_id, "采集标题", "人工摘要", None, None, None, "model")
+        finally:
+            conn.rollback()
+
+
+def test_pending_deadline_resumes_after_updated_announcement(migrated_db: str) -> None:
+    url = "https://example.com/competition-deadline-review"
+    old_evidence = "报名截止时间为2027年12月20日。"
+    baseline = "赛事公告。" + old_evidence
+
+    def collect(cursor, body, day, evidence):
+        notice = Notice(title="赛事公告", source_url=url, content_hash=sha256(body.encode()).hexdigest())
+        extraction = Extraction(
+            event_type="competition", title="赛事标题", summary="采集摘要", category="其他", target_colleges=[], tags=[],
+            deadline=f"2027-12-{day}T23:59:00+08:00" if day else None,
+            deadline_precision="date" if day else None, deadline_evidence=evidence,
+        )
+        check_evidence(extraction, body)
+        return write_competition(cursor, Artifact(notice=notice, extraction=extraction, extraction_mode="model"))
+
+    with psycopg.connect(migrated_db) as conn, conn.cursor() as cursor:
+        try:
+            collect(cursor, baseline, "20", old_evidence)
+            cursor.execute("""
+                UPDATE competitions
+                SET deadline_review = jsonb_build_object('content_hash', content_hash, 'rejected_evidence', deadline_evidence),
+                    deadline = NULL, deadline_precision = NULL, deadline_evidence = NULL,
+                    summary = '人工摘要', manual_fields = ARRAY['deadline', 'summary']
+                WHERE source_url = %s
+            """, (url,))
+
+            assert "跳过" in collect(cursor, baseline, "20", old_evidence)
+            assert "跳过" in collect(cursor, baseline + "新增主办方联系方式。", "20", old_evidence)
+            assert "跳过" in collect(cursor, "后续报名日期另行通知。", None, None)
+            new_evidence = "报名截止时间调整为2027年12月24日。"
+            assert "恢复采集截止时间" in collect(cursor, new_evidence, "24", new_evidence)
+            cursor.execute("""
+                SELECT deadline, deadline_precision, deadline_evidence, manual_fields, deadline_review, summary
+                FROM competitions WHERE source_url = %s
+            """, (url,))
+            assert cursor.fetchone() == (
+                datetime.fromisoformat("2027-12-24T23:59:00+08:00"), "date", new_evidence, ["summary"], None, "人工摘要",
+            )
+
+            later = "报名截止时间延长至2027年12月27日。"
+            assert "更新采集截止时间" in collect(cursor, later, "27", later)
+            cursor.execute("UPDATE competitions SET manual_fields = ARRAY['deadline', 'summary'] WHERE source_url = %s", (url,))
+            assert "跳过" in collect(cursor, new_evidence, "24", new_evidence)
+            cursor.execute("SELECT deadline FROM competitions WHERE source_url = %s", (url,))
+            assert cursor.fetchone()[0] == datetime.fromisoformat("2027-12-27T23:59:00+08:00")
+        finally:
+            conn.rollback()

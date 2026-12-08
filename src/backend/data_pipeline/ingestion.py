@@ -288,20 +288,21 @@ def write_competition(cursor, artifact: Artifact) -> str:
             visibility_status
         ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         ON CONFLICT (url_hash) DO UPDATE SET
-            event_type = EXCLUDED.event_type,
-            title = EXCLUDED.title,
-            deadline = EXCLUDED.deadline,
-            deadline_precision = EXCLUDED.deadline_precision,
-            deadline_evidence = EXCLUDED.deadline_evidence,
-            target_colleges = EXCLUDED.target_colleges,
-            category = EXCLUDED.category,
-            tags = EXCLUDED.tags,
-            summary = EXCLUDED.summary,
+            event_type = CASE WHEN 'event_type' = ANY(competitions.manual_fields) THEN competitions.event_type ELSE EXCLUDED.event_type END,
+            title = CASE WHEN 'title' = ANY(competitions.manual_fields) THEN competitions.title ELSE EXCLUDED.title END,
+            deadline = CASE WHEN 'deadline' = ANY(competitions.manual_fields) THEN competitions.deadline ELSE EXCLUDED.deadline END,
+            deadline_precision = CASE WHEN 'deadline' = ANY(competitions.manual_fields) THEN competitions.deadline_precision ELSE EXCLUDED.deadline_precision END,
+            deadline_evidence = CASE WHEN 'deadline' = ANY(competitions.manual_fields) THEN competitions.deadline_evidence ELSE EXCLUDED.deadline_evidence END,
+            target_colleges = CASE WHEN 'target_colleges' = ANY(competitions.manual_fields) THEN competitions.target_colleges ELSE EXCLUDED.target_colleges END,
+            category = CASE WHEN 'category' = ANY(competitions.manual_fields) THEN competitions.category ELSE EXCLUDED.category END,
+            tags = CASE WHEN 'tags' = ANY(competitions.manual_fields) THEN competitions.tags ELSE EXCLUDED.tags END,
+            summary = CASE WHEN 'summary' = ANY(competitions.manual_fields) THEN competitions.summary ELSE EXCLUDED.summary END,
             source_title = EXCLUDED.source_title,
-            attachment_url = EXCLUDED.attachment_url,
+            attachment_url = CASE WHEN 'attachment_url' = ANY(competitions.manual_fields) THEN competitions.attachment_url ELSE EXCLUDED.attachment_url END,
             content_hash = EXCLUDED.content_hash,
             extraction_mode = EXCLUDED.extraction_mode,
-            visibility_status = EXCLUDED.visibility_status
+            visibility_status = CASE WHEN 'visibility_status' = ANY(competitions.manual_fields) THEN competitions.visibility_status ELSE EXCLUDED.visibility_status END,
+            updated_at = clock_timestamp()
         WHERE competitions.extraction_mode = 'fixture' AND EXCLUDED.extraction_mode = 'model'
         RETURNING id
         """,
@@ -315,6 +316,10 @@ def write_competition(cursor, artifact: Artifact) -> str:
         ),
     )
     inserted = cursor.fetchone()
+    if artifact.extraction_mode == "model":
+        update = _refresh_deadline(cursor, url_hash, artifact)
+        if update:
+            return update
     if inserted:
         return f"已入库：competition_id={inserted[0]}"
     cursor.execute("SELECT content_hash FROM competitions WHERE url_hash = %s", (url_hash,))
@@ -322,6 +327,44 @@ def write_competition(cursor, artifact: Artifact) -> str:
     if existing and existing[0] == notice.content_hash:
         return "跳过：来源 URL 和正文都已入库"
     return "跳过：已有该来源 URL，正文已更新，请复核已有记录"
+
+
+def _refresh_deadline(cursor, url_hash: str, artifact: Artifact) -> str | None:
+    notice, extraction = artifact.notice, artifact.extraction
+    if extraction.deadline is None or extraction.deadline_evidence is None:
+        return None
+    cursor.execute("""
+        SELECT id, content_hash, deadline, deadline_precision, deadline_evidence, manual_fields, deadline_review
+        FROM competitions WHERE url_hash = %s AND extraction_mode = 'model' FOR UPDATE
+    """, (url_hash,))
+    event = cursor.fetchone()
+    if event is None:
+        return None
+    event_id, previous_hash, deadline, precision, evidence, manual_fields, review = event
+    new_deadline = datetime.fromisoformat(extraction.deadline)
+    new_evidence = extraction.deadline_evidence
+    recovering = "deadline" in manual_fields
+    if recovering:
+        if deadline is not None or review is None or review["content_hash"] == notice.content_hash:
+            return None
+        rejected = re.sub(r"[\W_]+", "", review["rejected_evidence"] or "").casefold()
+        candidate = re.sub(r"[\W_]+", "", new_evidence).casefold()
+        if not candidate or (rejected and (rejected in candidate or candidate in rejected)):
+            return None
+    elif previous_hash == notice.content_hash or (deadline, precision, evidence) == (
+        new_deadline, extraction.deadline_precision, new_evidence,
+    ):
+        return None
+
+    cursor.execute("""
+        UPDATE competitions
+        SET deadline = %s, deadline_precision = %s, deadline_evidence = %s,
+            manual_fields = array_remove(manual_fields, 'deadline'), deadline_review = NULL,
+            content_hash = %s, updated_at = clock_timestamp()
+        WHERE id = %s
+    """, (new_deadline, extraction.deadline_precision, new_evidence, notice.content_hash, event_id))
+    message = "恢复采集截止时间" if recovering else "更新采集截止时间"
+    return f"{message}：competition_id={event_id}"
 
 
 def main() -> int:

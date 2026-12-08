@@ -1,118 +1,150 @@
 package com.hustomorrow.app.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hustomorrow.app.ui.navigation.Screen
+import com.hustomorrow.app.ui.theme.*
+import com.hustomorrow.app.ui.viewmodel.AccountState
+import com.hustomorrow.app.ui.viewmodel.AccountViewModel
 
-/** 引导页：①选学院 → ②勾选订阅赛事 → 提交。 */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OnboardingScreen(vm: AppViewModel) {
-    var step by remember { mutableIntStateOf(1) }
-    val colleges = vm.options?.colleges ?: emptyList()
-    val competitions = vm.allCompetitions
-
-    LaunchedEffect(Unit) {
-        vm.loadOptions()
-        vm.loadAll()
-    }
-
-    Scaffold(
-        topBar = { TopAppBar(title = { Text("欢迎使用 Hustomorrow") }) },
-    ) { padding ->
-        when (step) {
-            1 -> Column(
-                Modifier.fillMaxSize().padding(padding).padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text("第 1 步：选择你的学院", style = MaterialTheme.typography.titleLarge)
-                LazyColumn(
-                    Modifier.fillMaxWidth().padding(vertical = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(colleges) { college ->
-                        FilterChip(
-                            selected = vm.selectedCollege == college,
-                            onClick = { vm.selectCollege(college) },
-                            label = { Text(college) },
-                        )
-                    }
-                }
-                Button(
-                    onClick = { step = 2 },
-                    enabled = vm.selectedCollege != null,
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("下一步") }
+fun WelcomeScreen(busy: Boolean, enter: () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val short = maxHeight < 760.dp
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight).padding(horizontal = ScreenPadding, vertical = 20.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Ginkgo(40.dp)
+                Text("Hustomorrow", fontSize = 20.sp, color = Ink, fontWeight = FontWeight.Bold)
             }
-
-            2 -> LazyColumn(
-                Modifier.fillMaxSize().padding(padding).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                item {
-                    Text("第 2 步：勾选你关注的赛事", style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(22.dp))
+            Panel(Modifier.reveal(), color = Gold) {
+                BoxWithConstraints(Modifier.fillMaxWidth().height(if (short) 235.dp else 300.dp)) {
+                    Canvas(Modifier.matchParentSize()) {
+                        val r = (size.minDimension / 2f)
+                        val origin = Offset(size.width / 2, size.height * 0.47f)
+                        listOf(0.70f, 0.81f, 0.92f).forEach {
+                            drawCircle(Color(0xFFCD9A32), radius = r * it, center = origin, style = Stroke(1.5.dp.toPx()))
+                        }
+                        drawCircle(Color(0xFFFFF0BD), 5.dp.toPx(), Offset(size.width * 0.80f, size.height * 0.22f))
+                        drawCircle(Color(0xFFFFF0BD), 4.dp.toPx(), Offset(size.width * 0.20f, size.height * 0.66f))
+                    }
+                    val logoSize = minOf(maxWidth * 0.64f, maxHeight * 0.73f)
+                    Box(Modifier.align(Alignment.Center).offset(y = (-8).dp)) {
+                        Ginkgo(logoSize)
+                    }
+                    Text("赛事 · 导师 · 社团", Modifier.align(Alignment.BottomStart).padding(18.dp),
+                        fontSize = 13.sp, color = Brown, fontWeight = FontWeight.SemiBold)
                 }
-                items(competitions) { c ->
-                    Card(
-                        onClick = { vm.toggleCompetition(c.id) },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Row(
-                            Modifier.fillMaxWidth().padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(c.title, style = MaterialTheme.typography.titleSmall)
-                                Text(
-                                    deadlineLabel(c.deadline, c.deadline_status),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.secondary,
-                                )
-                            }
-                            Text(
-                                if (c.id in vm.selectedIds) "已订阅 ✓" else "＋ 订阅",
-                                color = MaterialTheme.colorScheme.primary,
-                            )
+            }
+            Spacer(Modifier.height(if (short) 20.dp else 29.dp))
+            Column(Modifier.reveal(delayMillis = 60), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Title("发现校园里的\n下一个机会", if (short) 36 else 42)
+                Caption("订阅感兴趣的赛事，查找导师，\n探索华科校园社团。")
+            }
+            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(20.dp))
+            ActionButton(if (busy) "正在进入…" else "以游客身份进入", enter, Modifier.fillMaxWidth(), enabled = !busy, arrow = true)
+            Spacer(Modifier.height(11.dp))
+            Text("无需注册，订阅保存在当前设备账号下", Modifier.fillMaxWidth(), color = Muted,
+                fontSize = 12.sp, lineHeight = 17.sp, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+fun SetupScreen(
+    vm: AccountViewModel,
+    account: AccountState,
+    setup: Screen.Setup,
+    back: () -> Unit,
+    next: () -> Unit,
+    finish: () -> Unit,
+) {
+    val selection by vm.setup.collectAsStateWithLifecycle()
+    val events by vm.setupEvents.collectAsStateWithLifecycle()
+    var query by rememberSaveable { mutableStateOf("") }
+    val selectingCollege = setup.step == 1
+    Column(Modifier.fillMaxSize()) {
+        DetailBar(if (setup.editing) "管理赛事订阅" else "首次设置", back)
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = ScreenPadding).padding(top = 12.dp, bottom = 9.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (!setup.editing) Badge("第 ${setup.step} 步 / 共 2 步")
+            if (selectingCollege) {
+                Header("选择你的学院", "我们会优先推荐与你学院相关的赛事。")
+                Spacer(Modifier.height(3.dp))
+                SearchField(query, "搜索学院") { query = it }
+            } else {
+                Header("订阅感兴趣的赛事", "订阅后可以在首页「我的赛事」查看。")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Chip("学院推荐", selection.recommendedOnly) { vm.selectSetupScope(true) }
+                    Chip("全部赛事", !selection.recommendedOnly) { vm.selectSetupScope(false) }
+                }
+            }
+        }
+        key(setup.step, selection.recommendedOnly) {
+            LazyColumn(
+                Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, top = 6.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (selectingCollege) {
+                    val colleges = account.options.colleges.filter { it.contains(query.trim(), ignoreCase = true) }
+                    items(colleges, key = { it }) { college ->
+                        ChoiceCard(college, null, selection.college == college, Modifier.animateItem()) {
+                            vm.selectCollege(college)
                         }
                     }
-                }
-                item {
-                    Row(
-                        Modifier.fillMaxWidth().padding(vertical = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Button(onClick = { step = 1 }, modifier = Modifier.weight(1f)) { Text("上一步") }
-                        Button(
-                            onClick = { vm.submitOnboarding() },
-                            enabled = vm.selectedIds.isNotEmpty(),
-                            modifier = Modifier.weight(1f),
-                        ) { Text("完成") }
+                    if (colleges.isEmpty()) item { InlineState("没有匹配的学院") }
+                } else {
+                    items(events.items, key = { it.id }) { event ->
+                        ChoiceCard(
+                            event.title, "${event.category} · ${event.audience()}", event.id in selection.selectedEvents,
+                            Modifier.animateItem(),
+                        ) {
+                            vm.toggleSetupEvent(event.id)
+                        }
                     }
+                    pageFooter(events, "当前没有可订阅的赛事", vm::moreSetupEvents)
                 }
             }
+        }
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp),
+        ) {
+            if (!selectingCollege) Caption("已选 ${selection.selectedEvents.size} 项，可随时在「我的」修改")
+            ActionButton(
+                text = when {
+                    account.busy -> "正在保存…"
+                    selectingCollege -> "下一步"
+                    setup.editing -> "保存订阅"
+                    else -> "完成设置"
+                },
+                onClick = if (selectingCollege) next else finish,
+                modifier = Modifier.fillMaxWidth(), enabled = selection.college != null && !account.busy, arrow = true,
+            )
         }
     }
 }

@@ -1,96 +1,111 @@
 package com.hustomorrow.app.data
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.google.gson.JsonObject
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import org.json.JSONObject
 import retrofit2.Response
 
-class AppRepository(private val store: SessionStore) {
+class ApiFailure(val status: Int, message: String) : Exception(message)
 
-    /** 启动时确保有会话：无 access_token 则用设备 UUID 游客登入。 */
-    suspend fun ensureSession(): Boolean = withContext(Dispatchers.IO) {
-        val token = store.accessToken()
-        if (!token.isNullOrBlank()) {
-            AuthHolder.accessToken = token
-            AuthHolder.refreshToken = store.refreshToken()
-            AuthHolder.deviceId = store.deviceId()
-            true
-        } else {
-            guestLogin()
-        }
+class AppRepository(private val store: SessionStore, private val api: ApiService) {
+    private val sessionLock = Mutex()
+
+    val hasSession get() = store.tokens() != null
+    val isOnboarded get() = store.isOnboarded()
+
+    suspend fun startSession(): User = sessionLock.withLock { guestLogin().user }
+
+    fun finishOnboarding() = store.finishOnboarding()
+
+    suspend fun logout() = sessionLock.withLock {
+        val result = api.logout()
+        if (!result.isSuccessful && result.code() != 401) throw result.failure()
+        store.clearSession()
     }
 
-    private suspend fun guestLogin(): Boolean {
-        val deviceId = store.deviceId()
-        AuthHolder.deviceId = deviceId
-        return try {
-            val resp = ApiClient.api.guestLogin(GuestRequest(deviceId))
-            val body = resp.body()
-            if (resp.isSuccessful && body != null && body.access_token.isNotBlank()) {
-                store.saveTokens(body.access_token, body.refresh_token)
-                body.device_id?.let { store.setDeviceId(it) }
-                true
-            } else {
-                false
+    private suspend fun guestLogin(): TokenResponse =
+        api.guestLogin(GuestRequest(store.deviceId())).required().also(store::saveSession)
+
+    private suspend fun <T> authenticated(call: suspend () -> Response<T>): T {
+        val previous = store.tokens() ?: throw ApiFailure(401, "请先以游客身份进入")
+        val result = call()
+        if (result.code() != 401) return result.required()
+        result.errorBody()?.close()
+
+        sessionLock.withLock {
+            val current = store.tokens() ?: throw ApiFailure(401, "请先以游客身份进入")
+            if (current == previous) {
+                val refresh = api.refresh(RefreshRequest(current.refresh))
+                if (refresh.code() == 401) {
+                    refresh.errorBody()?.close()
+                    guestLogin()
+                } else {
+                    store.saveSession(refresh.required())
+                }
             }
-        } catch (e: Exception) {
-            false
         }
+        return call().required()
     }
 
-    /** 执行需要登录的请求；401 时 Authenticator 已尝试 refresh，仍失败则重新游客登入后重试一次。 */
-    suspend fun <T> authed(call: suspend () -> Response<T>): T? = withContext(Dispatchers.IO) {
-        var resp = call()
-        if (resp.code() == 401) {
-            if (AuthHolder.accessToken == null) {
-                if (!guestLogin()) return@withContext null
-            }
-            resp = call()
-        }
-        if (resp.isSuccessful) resp.body() else null
+    suspend fun options() = api.options().required()
+    suspend fun me() = authenticated { api.me() }
+    suspend fun updateCollege(college: String) = authenticated {
+        api.updateMe(JsonObject().apply { addProperty("college", college) })
     }
 
-    suspend fun loadOptions(): Options? = authed { ApiClient.api.options() }
+    suspend fun updateProfile(nickname: String?, studentId: String?, college: String?) = authenticated {
+        api.updateMe(JsonObject().apply {
+            addProperty("nickname", nickname)
+            addProperty("student_id", studentId)
+            addProperty("college", college)
+        })
+    }
+    suspend fun subscriptions() = authenticated { api.getSubscriptions() }.competition_ids.toSet()
+    suspend fun saveSubscriptions(ids: Set<Long>) =
+        authenticated { api.putSubscriptions(SubscriptionsPayload(ids.sorted())) }.competition_ids.toSet()
 
-    suspend fun loadMe(): User? = authed { ApiClient.api.me() }
-
-    suspend fun updateMe(college: String?, nickname: String? = null): User? =
-        authed { ApiClient.api.updateMe(UserUpdate(college = college, nickname = nickname)) }
-
-    suspend fun loadSubscriptions(): List<Long> =
-        authed { ApiClient.api.getSubscriptions() }?.competition_ids ?: emptyList()
-
-    suspend fun saveSubscriptions(ids: List<Long>): List<Long> =
-        authed { ApiClient.api.putSubscriptions(SubscriptionsPayload(ids)) }?.competition_ids ?: emptyList()
-
-    suspend fun loadCompetitions(
-        query: String? = null,
-        subscribed: Boolean = false,
-        category: String? = null,
-        college: String? = null,
-    ): List<Competition> {
-        val page = authed {
-            ApiClient.api.competitions(
-                page = 1, pageSize = 50, category = category, college = college,
-                q = query, sort = "deadline", subscribed = subscribed,
-            )
-        }
-        return page?.items ?: emptyList()
+    suspend fun subscribedEvents(page: Int) = authenticated {
+        api.competitions(page = page, subscribed = true)
     }
 
-    suspend fun loadCompetition(id: Long): Competition? = authed { ApiClient.api.competition(id) }
+    suspend fun events(page: Int = 1, filter: EventFilter = EventFilter(), pageSize: Int = 20) =
+        api.competitions(
+            page = page, pageSize = pageSize, eventType = filter.type, category = filter.category,
+            college = filter.college, q = filter.query.trim().ifEmpty { null },
+            deadlineStatus = filter.deadline, sort = filter.sort,
+        ).required()
 
-    suspend fun loadRecommended(): List<Competition> =
-        authed { ApiClient.api.recommended(20) } ?: emptyList()
-
-    suspend fun submitFeedback(id: Long, reason: String, detail: String?): FeedbackOut? =
-        authed { ApiClient.api.feedback(id, FeedbackCreate(reason, detail)) }
-
-    suspend fun loadMentors(query: String? = null): List<Mentor> {
-        val page = authed {
-            ApiClient.api.mentors(page = 1, pageSize = 50, q = query)
-        }
-        return page?.items ?: emptyList()
+    suspend fun event(id: Long) = api.competition(id).required()
+    suspend fun recommended() = authenticated { api.recommended(8) }
+    suspend fun feedback(id: Long, reason: String, detail: String) = authenticated {
+        api.feedback(id, FeedbackCreate(reason, detail.trim().ifEmpty { null }))
     }
 
-    suspend fun loadClubs(): List<Club> = authed { ApiClient.api.clubs() }?.items ?: emptyList()
+    suspend fun mentors(page: Int, query: String, college: String?) =
+        api.mentors(page = page, q = query.trim().ifEmpty { null }, college = college).required()
+    suspend fun mentor(id: Long) = api.mentor(id).required()
+    suspend fun clubs(page: Int, category: String?) =
+        api.clubs(page = page, category = category).required()
+    suspend fun clubLogo(url: String?) = ClubLogoSource.load(url)
+
+    private fun <T> Response<T>.required(): T =
+        if (isSuccessful) body() ?: throw ApiFailure(code(), "服务器返回了空响应") else throw failure()
+
+    private fun Response<*>.failure(): ApiFailure {
+        val raw = errorBody()?.use { it.string() }
+        val message = runCatching {
+            JSONObject(raw.orEmpty()).optJSONObject("detail")?.optString("message")
+        }.getOrNull()?.takeIf { it.isNotBlank() }
+        return ApiFailure(code(), message ?: "请求失败（${code()}）")
+    }
 }
+
+data class EventFilter(
+    val query: String = "",
+    val type: String? = null,
+    val category: String? = null,
+    val college: String? = null,
+    val deadline: String? = null,
+    val sort: String = "deadline",
+)

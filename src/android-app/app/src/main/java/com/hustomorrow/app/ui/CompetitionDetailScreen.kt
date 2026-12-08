@@ -1,146 +1,243 @@
 package com.hustomorrow.app.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
-import android.net.Uri
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import android.graphics.Bitmap
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
+import com.hustomorrow.app.data.Club
 import com.hustomorrow.app.data.Competition
+import com.hustomorrow.app.data.FeedbackReason
+import com.hustomorrow.app.data.Mentor
+import com.hustomorrow.app.ui.theme.*
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CompetitionDetailScreen(vm: AppViewModel, id: Long, onBack: () -> Unit) {
-    var competition by remember { mutableStateOf<Competition?>(null) }
-    var reason by remember { mutableStateOf("other") }
-    var detail by remember { mutableStateOf("") }
-    var submitted by remember { mutableStateOf(false) }
+fun EventDetailScreen(
+    event: Competition?,
+    error: String?,
+    subscribed: Boolean,
+    busy: Boolean,
+    back: () -> Unit,
+    refresh: () -> Unit,
+    toggleSubscription: () -> Unit,
+    feedback: (Competition) -> Unit,
+    notify: (String) -> Unit,
+) {
     val context = LocalContext.current
-
-    LaunchedEffect(id) {
-        competition = vm.getCompetition(id)
-    }
-
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("赛事详情") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+    val openSource = { openLink(context, event?.source_url, notify) }
+    Column(Modifier.fillMaxSize()) {
+        DetailBar("赛事详情", back, refresh)
+        DetailContent(
+            modifier = Modifier.weight(1f),
+            error = error,
+            retry = refresh,
+            ready = event != null,
+        ) {
+            if (event != null) {
+                Panel(color = HeroGold) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Badge(if (event.event_type == "exam") "考试" else "竞赛", WelcomeCream)
+                            if (event.category.isNotBlank()) Badge(event.category, WelcomeCream)
+                        }
+                        Title(event.title, 26)
+                        HorizontalDivider(color = Brown.copy(alpha = 0.30f))
+                        Text(event.formattedDeadline() ?: "截止时间待确认", color = Ink, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                        val deadlineNote = when (event.deadline_status) {
+                            "expired" -> "已截止 · 北京时间"
+                            "upcoming" -> "报名截止 · 北京时间"
+                            else -> null
+                        }
+                        deadlineNote?.let { Caption(it) }
                     }
-                },
-            )
-        },
-    ) { padding ->
-        val c = competition
-        if (c == null) {
-            LoadingView()
-        } else {
-            Column(
-                Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(c.title, style = MaterialTheme.typography.headlineSmall)
-                Text(
-                    "【${c.category}】 ${deadlineLabel(c.deadline, c.deadline_status)}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.secondary,
-                )
-                if (c.tags.isNotEmpty()) {
-                    Text(c.tags.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.outline)
                 }
-                Text(c.summary, style = MaterialTheme.typography.bodyLarge)
-
-                if (c.source_url.isNotBlank()) {
-                    OutlinedButton(
-                        onClick = {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(c.source_url)))
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text("打开官网原文") }
+                SectionTitle("赛事摘要")
+                Caption(event.summary.ifBlank { "请查看官网原文了解赛事信息。" })
+                if (event.tags.isNotEmpty()) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        event.tags.forEach { Badge(it) }
+                    }
                 }
-
-                if (!submitted) {
-                    Text("发现信息有误？提交纠错", style = MaterialTheme.typography.titleMedium)
-                    ReasonDropdown(vm, reason) { reason = it }
-                    OutlinedTextField(
-                        value = detail,
-                        onValueChange = { detail = it },
-                        label = { Text("补充说明（可选）") },
-                        modifier = Modifier.fillMaxWidth(),
+                Caption("适用学院 · ${event.audience()}")
+                if (event.source_url.isNotBlank()) {
+                    RowCard(
+                        event.source_title.ifBlank { "赛事官网" }, "查看官方通知", { IconTile(Icons.Rounded.Link) }, openSource, 69.dp,
                     )
-                    Button(
-                        onClick = {
-                            vm.submitFeedback(c.id, reason, detail.ifBlank { null }) { ok ->
-                                submitted = ok
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text("提交纠错") }
-                } else {
-                    Card(Modifier.fillMaxWidth()) {
-                        Text("已收到你的反馈，我们会尽快核实 ✅", Modifier.padding(16.dp))
-                    }
                 }
+                event.attachment_url?.takeIf { it.isNotBlank() }?.let { url ->
+                    RowCard("赛事附件", "在浏览器查看附件", { IconTile(Icons.Rounded.AttachFile) },
+                        { openLink(context, url, notify) }, 64.dp)
+                }
+                TextButton(onClick = { feedback(event) }, enabled = !busy) {
+                    Icon(Icons.Rounded.OutlinedFlag, null, Modifier.size(19.dp))
+                    Spacer(Modifier.width(9.dp))
+                    Text("反馈信息错误")
+                    Spacer(Modifier.weight(1f))
+                    Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp))
+                }
+            }
+        }
+        if (event != null) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ActionButton("打开官网原文", openSource, Modifier.weight(2f), enabled = event.source_url.isNotBlank())
+                ActionButton(
+                    if (subscribed) "已订阅" else "订阅赛事", toggleSubscription, Modifier.weight(1f),
+                    primary = false, enabled = !busy,
+                )
             }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ReasonDropdown(vm: AppViewModel, selected: String, onSelect: (String) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    val reasons = vm.options?.feedback_reasons ?: emptyList()
-    val label = reasons.firstOrNull { it.code == selected }?.label ?: selected
-
-    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-        OutlinedTextField(
-            value = label,
-            onValueChange = {},
-            readOnly = true,
-            label = { Text("反馈原因") },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier.fillMaxWidth().menuAnchor(),
-        )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            reasons.forEach { r ->
-                DropdownMenuItem(text = { Text(r.label) }, onClick = {
-                    onSelect(r.code)
-                    expanded = false
-                })
+fun MentorDetailScreen(mentor: Mentor?, error: String?, back: () -> Unit, refresh: () -> Unit, notify: (String) -> Unit) {
+    val context = LocalContext.current
+    val openProfile = { openLink(context, mentor?.profile_url, notify) }
+    Column(Modifier.fillMaxSize()) {
+        DetailBar("导师资料", back, refresh)
+        DetailContent(Modifier.weight(1f), error, refresh, mentor != null) {
+            if (mentor != null) {
+                Panel(color = SoftGold) {
+                    Column(
+                        Modifier.fillMaxWidth().heightIn(min = 225.dp).padding(18.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+                    ) {
+                        MentorAvatar(mentor.name, 70.dp)
+                        Title(mentor.name, 28)
+                        Caption(mentor.college)
+                        Badge("学院官方资料", WelcomeCream)
+                    }
+                }
+                SectionTitle("研究方向")
+                Caption(mentor.research_direction?.takeIf { it.isNotBlank() } ?: "研究方向暂未公开")
+                if (mentor.source.isNotBlank()) Caption("资料来源 · ${mentor.source}")
+                if (mentor.profile_url.isNotBlank()) {
+                    RowCard("学院师资主页", "打开浏览器查看完整资料", { IconTile(Icons.Rounded.Link) }, openProfile)
+                }
             }
         }
+        if (!mentor?.profile_url.isNullOrBlank()) {
+            ActionButton("打开官方主页", openProfile,
+                Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp), arrow = true)
+        }
+    }
+}
+
+@Composable
+fun ClubDetailScreen(club: Club, back: () -> Unit, notify: (String) -> Unit, loadLogo: suspend (String?) -> Bitmap?) {
+    val context = LocalContext.current
+    val openClubSite = { openLink(context, club.official_url, notify) }
+    Column(Modifier.fillMaxSize()) {
+        DetailBar("社团详情", back)
+        DetailContent(Modifier.weight(1f)) {
+            Panel(color = HeroGold) {
+                Column(
+                    Modifier.fillMaxWidth().heightIn(min = 205.dp).padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
+                ) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Badge(club.category, WelcomeCream)
+                        ClubLogo(club, 55.dp, loadLogo)
+                    }
+                    Title(club.name, 28)
+                    Caption(club.college)
+                    if (club.summary.isNotBlank()) Caption(club.summary)
+                }
+            }
+            club.description?.takeIf { it.isNotBlank() }?.let {
+                SectionTitle("社团介绍")
+                Caption(it)
+            }
+            if (club.official_url.isNotBlank()) {
+                SectionTitle("社团链接")
+                RowCard("社团官方页面", "查看活动安排与社团动态", { IconTile(Icons.Rounded.Link) }, openClubSite, 76.dp)
+            }
+        }
+        if (club.official_url.isNotBlank()) {
+            ActionButton("打开社团官方页面", openClubSite,
+                Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp), arrow = true)
+        }
+    }
+}
+
+@Composable
+fun FeedbackScreen(event: Competition, reasons: List<FeedbackReason>, busy: Boolean, back: () -> Unit, submit: (String, String) -> Unit) {
+    var reason by rememberSaveable(event.id) { mutableStateOf(reasons.firstOrNull()?.code) }
+    var detail by rememberSaveable(event.id) { mutableStateOf("") }
+    Column(Modifier.fillMaxSize()) {
+        DetailBar("反馈赛事信息", back)
+        DetailContent(Modifier.weight(1f)) {
+            Header("哪项信息有误？", event.title)
+            reasons.forEach {
+                val example = when (it.code) {
+                    "deadline_incorrect" -> "例如报名时间与通知原文不一致"
+                    "info_incorrect" -> "例如名称、类别或参与对象不准确"
+                    "source_invalid" -> "例如官网链接无法打开"
+                    else -> "说明需要核对的问题"
+                }
+                ChoiceCard(it.label, example, reason == it.code) { reason = it.code }
+            }
+            OutlinedTextField(
+                detail, { if (it.codePointCount(0, it.length) <= 1000) detail = it }, Modifier.fillMaxWidth(),
+                label = { Text("补充说明（选填）") }, placeholder = { Text("可以附上官网通知中的相关内容") },
+                supportingText = { Text("${detail.codePointCount(0, detail.length)} / 1000") }, minLines = 3, maxLines = 6,
+            )
+        }
+        ActionButton(
+            if (busy) "正在提交…" else "提交反馈",
+            { reason?.let { submit(it, detail) } },
+            Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp),
+            enabled = reason != null && !busy,
+        )
+    }
+}
+
+@Composable
+private fun DetailContent(
+    modifier: Modifier,
+    error: String? = null,
+    retry: (() -> Unit)? = null,
+    ready: Boolean = true,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+            .padding(start = ScreenPadding, end = ScreenPadding, top = 14.dp, bottom = 12.dp),
+    ) {
+        when {
+            error != null -> InlineState(error, retry)
+            !ready -> Loading()
+            else -> Column(Modifier.fillMaxWidth().reveal(), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
+        }
+    }
+}
+
+private fun openLink(context: Context, value: String?, showMessage: (String) -> Unit) {
+    val url = value?.toHttpUrlOrNull()
+    if (url == null) {
+        showMessage("链接暂不可用")
+        return
+    }
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, url.toString().toUri()))
+    } catch (_: ActivityNotFoundException) {
+        showMessage("未找到可打开此链接的浏览器")
     }
 }

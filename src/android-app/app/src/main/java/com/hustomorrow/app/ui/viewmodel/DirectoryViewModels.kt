@@ -1,0 +1,50 @@
+package com.hustomorrow.app.ui.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.hustomorrow.app.data.AppRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+data class MentorFilter(val query: String = "", val college: String? = null)
+
+class MentorViewModel(private val repository: AppRepository) : ViewModel() {
+    private val mutableFilter = MutableStateFlow(MentorFilter())
+    val filter = mutableFilter.asStateFlow()
+    private val listLoader = PageLoader(viewModelScope) { page ->
+        val current = filter.value
+        repository.mentors(page, current.query, current.college)
+    }
+    val mentors = listLoader.state
+    private val detailLoader = DetailLoader(viewModelScope, repository::mentor)
+    val detail = detailLoader.state
+
+    fun loadList() = listLoader.reload()
+    fun more() = listLoader.more()
+
+    fun search(query: String = filter.value.query, college: String? = filter.value.college) {
+        val wait = query != filter.value.query
+        mutableFilter.value = MentorFilter(query, college)
+        listLoader.reload(wait)
+    }
+
+    fun loadDetail(id: Long, force: Boolean = false, onMissing: () -> Unit) =
+        detailLoader.load(id, force, onMissing)
+}
+
+class ClubViewModel(private val repository: AppRepository) : ViewModel() {
+    private val mutableCategory = MutableStateFlow<String?>(null)
+    val category = mutableCategory.asStateFlow()
+    private val listLoader = PageLoader(viewModelScope) { repository.clubs(it, category.value) }
+    val clubs = listLoader.state
+
+    fun loadList() = listLoader.reload()
+    fun more() = listLoader.more()
+
+    fun filter(category: String?) {
+        mutableCategory.value = category
+        loadList()
+    }
+
+    suspend fun loadLogo(url: String?) = repository.clubLogo(url)
+}

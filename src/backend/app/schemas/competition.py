@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import Field, field_serializer
+from pydantic import AwareDatetime, Field, field_serializer
 
 from app.schemas.common import ORMModel, to_beijing
 
@@ -35,9 +35,11 @@ class AdminCompetitionOut(CompetitionOut):
     deadline_evidence: str | None = None
     visibility_status: str
     extraction_mode: str
+    manual_fields: list[str]
 
 
 class AdminCompetitionUpdate(ORMModel):
+    expected_updated_at: AwareDatetime | None = None
     event_type: Literal["competition", "exam"] | None = None
     title: str | None = Field(default=None, max_length=200)
     deadline: datetime | None = None
@@ -85,3 +87,5 @@ class AdminFeedbackOut(FeedbackOut):
 class FeedbackUpdate(ORMModel):
     status: Literal["open", "in_review", "resolved", "closed"] | None = None
     resolution: str | None = Field(default=None, max_length=1000)
+    expected_updated_at: AwareDatetime | None = None
+    competition_patch: AdminCompetitionUpdate | None = None

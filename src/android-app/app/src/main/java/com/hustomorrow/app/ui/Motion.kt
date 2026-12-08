@@ -1,0 +1,72 @@
+package com.hustomorrow.app.ui
+
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.invisibleToUser
+import androidx.compose.ui.unit.dp
+import com.hustomorrow.app.ui.navigation.Screen
+
+internal val Screen.depth: Int
+    get() = when (this) {
+        Screen.Welcome -> 0
+        is Screen.Setup -> if (editing) 4 else step
+        Screen.Main -> 3
+        is Screen.Feedback -> 5
+        is Screen.Event, is Screen.MentorInfo, is Screen.ClubInfo, Screen.ProfileEdit -> 4
+    }
+
+internal fun pageTransition(forward: Boolean, tab: Boolean = false): ContentTransform {
+    val direction = if (forward) 1 else -1
+    val widthDivisor = if (tab) 24 else 10
+    val enter = fadeIn(tween(180)) +
+        slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) { direction * it / widthDivisor }
+    val exit = fadeOut(tween(150)) +
+        slideOutHorizontally(tween(200, easing = FastOutSlowInEasing)) { -direction * it / widthDivisor }
+    return enter togetherWith exit
+}
+
+// AnimatedContent keeps its outgoing page composed until the transition finishes.
+@OptIn(ExperimentalComposeUiApi::class)
+internal fun Modifier.activePage(active: Boolean): Modifier =
+    if (active) this else clearAndSetSemantics { invisibleToUser() }
+        .pointerInput(Unit) {
+            awaitPointerEventScope {
+                while (true) {
+                    awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+                }
+            }
+        }
+
+@Composable
+internal fun Modifier.reveal(delayMillis: Int = 0): Modifier {
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { visible = true }
+    val progress by animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = tween(280, delayMillis = delayMillis, easing = FastOutSlowInEasing),
+        label = "Content reveal",
+    )
+    return graphicsLayer {
+        alpha = progress
+        translationY = (1f - progress) * 12.dp.toPx()
+    }
+}

@@ -74,16 +74,16 @@ Set-Location src/backend
 | GET/PATCH | `/api/v1/admin/feedback...` | 管理员 |
 | GET/PATCH | `/api/v1/admin/competitions...` | 管理员 |
 | POST | `/api/v1/admin/competitions/{id}/publish` / `unpublish` | 管理员 |
-| GET/POST/PATCH | `/api/v1/admin/clubs...` | 管理员 |
+| GET/POST/PATCH/DELETE | `/api/v1/admin/clubs...` | 管理员 |
 
-首次导入种子（378 导师 + 3 社团 + 9 赛事，赛事为 `published` 便于直接联调）：
+首次导入数据（378 位导师、3 条社团草稿、6 条有公告来源的赛事和 3 条未发布的赛事样例）：
 
 ```powershell
 cd src/backend
 ..\..\.venv\Scripts\python.exe -m app.scripts.import_seed
 ```
 
-> 赛事种子在 `data_pipeline/seed/competitions.json`，url_hash 与采集流水线一致（sha256(source_url)），已存在则跳过。
+> 赛事的 `url_hash` 与采集流水线一致（`sha256(source_url)`）。重复导入可下架未经管理端修改的旧样例，也可用带 `replaces_seed_url` 的已核实公告补全旧记录。赛事 ID、订阅和反馈均保留。公开接口只返回已发布记录。已发布公告缺少适用的报名截止时间时，API 返回 `deadline=null`。
 
 **游客登入**（APK 用户无注册直接体验完整功能）：
 

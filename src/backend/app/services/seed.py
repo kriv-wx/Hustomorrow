@@ -6,7 +6,7 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Club, Competition, Mentor
+from app.models import AdminLog, Club, Competition, Mentor
 
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -43,10 +43,27 @@ def import_mentors(db: Session, path: Path | None = None) -> tuple[int, int]:
 
 def import_clubs(db: Session, path: Path | None = None) -> tuple[int, int]:
     records = json.loads((path or SEED_DIR / "clubs.json").read_text(encoding="utf-8"))
+    deleted_slugs: set[str] = set()
+    if path is None:
+        details = db.scalars(select(AdminLog.detail).where(
+            AdminLog.target_type == "club", AdminLog.action == "club.delete", AdminLog.detail.is_not(None),
+        ))
+        for detail in details:
+            if detail is None:
+                continue
+            try:
+                entry = json.loads(detail)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(entry, dict) and isinstance(entry.get("slug"), str):
+                deleted_slugs.add(entry["slug"])
     created = skipped = 0
     for record in records:
         slug = record.get("slug")
         if not slug:
+            continue
+        if slug in deleted_slugs:
+            skipped += 1
             continue
         existing = db.scalar(select(Club).where(Club.slug == slug))
         if existing is not None:
@@ -71,45 +88,84 @@ def import_clubs(db: Session, path: Path | None = None) -> tuple[int, int]:
     return created, skipped
 
 
-def import_competitions(db: Session, path: Path | None = None) -> tuple[int, int]:
-    """导入赛事种子（fixture）。
-
-    - url_hash 与采集流水线一致：sha256(source_url)；已存在则跳过（不覆盖流水线/管理员数据）。
-    - 种子默认 published，方便 App 开发同学 clone 后立即可测。
-    """
+def import_competitions(db: Session, path: Path | None = None) -> tuple[int, int, int]:
+    """导入赛事种子，或用已核实的届次公告补全旧种子。"""
     records = json.loads((path or SEED_DIR / "competitions.json").read_text(encoding="utf-8"))
-    created = skipped = 0
+    created = updated = skipped = 0
     for record in records:
         source_url = record.get("source_url")
         if not source_url:
             continue
         url_hash = hashlib.sha256(source_url.encode("utf-8")).hexdigest()
-        existing = db.scalar(select(Competition).where(Competition.url_hash == url_hash))
-        if existing is not None:
-            skipped += 1
-            continue
-        db.add(
-            Competition(
-                event_type=record.get("event_type", "competition"),
-                title=record["title"],
-                deadline=record.get("deadline"),
-                deadline_precision=record.get("deadline_precision"),
-                deadline_evidence=record.get("deadline_evidence"),
-                target_colleges=record.get("target_colleges", []),
-                category=record["category"],
-                tags=record.get("tags", []),
-                summary=record["summary"],
-                source_url=source_url,
-                source_title=record.get("source_title", ""),
-                attachment_url=record.get("attachment_url"),
-                url_hash=url_hash,
-                content_hash=hashlib.sha256(
-                    ("seed:" + source_url).encode("utf-8")
-                ).hexdigest(),
-                visibility_status=record.get("visibility_status", "published"),
-                extraction_mode=record.get("extraction_mode", "fixture"),
-            )
+        visibility = record.get("visibility_status", "unpublished")
+        existing = db.scalar(
+            select(Competition).where(Competition.url_hash == url_hash).with_for_update()
         )
-        created += 1
+        if existing is not None:
+            if (
+                visibility == "unpublished"
+                and existing.visibility_status == "published"
+                and _is_unmodified_fixture(db, existing, source_url)
+            ):
+                existing.visibility_status = "unpublished"
+                updated += 1
+            else:
+                skipped += 1
+            continue
+        deadline = record.get("deadline")
+        values = {
+            "event_type": record.get("event_type", "competition"),
+            "title": record["title"],
+            "deadline": datetime.fromisoformat(deadline) if deadline else None,
+            "deadline_precision": record.get("deadline_precision"),
+            "deadline_evidence": record.get("deadline_evidence"),
+            "target_colleges": record.get("target_colleges", []),
+            "category": record["category"],
+            "tags": record.get("tags", []),
+            "summary": record["summary"],
+            "source_url": source_url,
+            "source_title": record.get("source_title", ""),
+            "attachment_url": record.get("attachment_url"),
+            "url_hash": url_hash,
+            "content_hash": _seed_hash(source_url),
+        }
+        previous_url = record.get("replaces_seed_url")
+        previous = None
+        if previous_url:
+            previous_hash = hashlib.sha256(previous_url.encode("utf-8")).hexdigest()
+            previous = db.scalar(
+                select(Competition).where(Competition.url_hash == previous_hash).with_for_update()
+            )
+        if previous is None:
+            db.add(Competition(
+                **values,
+                visibility_status=visibility,
+                extraction_mode=record.get("extraction_mode", "fixture"),
+            ))
+            created += 1
+        elif deadline and _is_unmodified_fixture(db, previous, previous_url):
+            # 保留 ID，已有订阅和反馈继续关联到此条赛事。
+            for field, value in values.items():
+                setattr(previous, field, value)
+            updated += 1
+        else:
+            skipped += 1
     db.commit()
-    return created, skipped
+    return created, updated, skipped
+
+
+def _seed_hash(url: str) -> str:
+    return hashlib.sha256(("seed:" + url).encode("utf-8")).hexdigest()
+
+
+def _is_unmodified_fixture(db: Session, event: Competition, url: str) -> bool:
+    if (
+        event.extraction_mode != "fixture"
+        or event.manual_fields
+        or event.deadline is not None
+        or event.content_hash != _seed_hash(url)
+    ):
+        return False
+    return db.scalar(select(AdminLog.id).where(
+        AdminLog.target_type == "competition", AdminLog.target_id == event.id,
+    ).limit(1)) is None

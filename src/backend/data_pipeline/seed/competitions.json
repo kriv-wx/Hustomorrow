@@ -38,15 +38,15 @@
     "source_title": "ACM-ICPC 官网（种子样例）",
     "source_url": "https://icpc.global/",
     "attachment_url": null,
-    "visibility_status": "published",
+    "visibility_status": "unpublished",
     "extraction_mode": "fixture"
   },
   {
     "event_type": "competition",
-    "title": "蓝桥杯全国软件和信息技术专业人才大赛",
-    "deadline": null,
-    "deadline_precision": null,
-    "deadline_evidence": null,
+    "title": "第十八届蓝桥杯（软件、电子、人工智能、鸿蒙应用开发）",
+    "deadline": "2026-12-18T14:00:00+08:00",
+    "deadline_precision": "datetime",
+    "deadline_evidence": "（1）软件赛、电子赛、人工智能赛、专项赛（鸿蒙应用开发）报名时间：2026年10月8日 10:00—2026年12月18日 14:00",
     "target_colleges": [
       "计算机科学与技术学院"
     ],
@@ -56,9 +56,10 @@
       "蓝桥杯",
       "软件"
     ],
-    "summary": "蓝桥杯面向高校在校生举办，覆盖软件开发、电子设计等赛项，是高校认可度较高的全国性学科竞赛。",
-    "source_title": "蓝桥杯官网（种子样例）",
-    "source_url": "https://dasai.lanqiao.cn/",
+    "summary": "第十八届蓝桥杯的这四类赛项按本条时间报名，其他赛项按组委会通知各自的报名窗口执行。",
+    "source_title": "蓝桥杯组委会关于举办第十八届蓝桥杯大赛的通知",
+    "source_url": "https://www.cqie.edu.cn/uploads/98044313534702081/file/2026/10/20261028135716223_j02ilae6gr4t.pdf",
+    "replaces_seed_url": "https://dasai.lanqiao.cn/",
     "attachment_url": null,
     "visibility_status": "published",
     "extraction_mode": "fixture"
@@ -79,7 +80,7 @@
     "source_title": "全国大学生数学建模竞赛官网（种子样例）",
     "source_url": "https://www.mcm.edu.cn/",
     "attachment_url": null,
-    "visibility_status": "published",
+    "visibility_status": "unpublished",
     "extraction_mode": "fixture"
   },
   {
@@ -98,15 +99,15 @@
     "source_title": "全国大学生电子设计竞赛官网（种子样例）",
     "source_url": "https://nuedc-training.com.cn/",
     "attachment_url": null,
-    "visibility_status": "published",
+    "visibility_status": "unpublished",
     "extraction_mode": "fixture"
   },
   {
     "event_type": "competition",
-    "title": "中国大学生计算机设计大赛",
-    "deadline": null,
-    "deadline_precision": null,
-    "deadline_evidence": null,
+    "title": "第十九届中国大学生计算机设计大赛（华中科技大学校赛）",
+    "deadline": "2026-04-09T17:00:00+08:00",
+    "deadline_precision": "datetime",
+    "deadline_evidence": "校赛提交报名表时间为202 6年4月9日全天，截至时间下午5点",
     "target_colleges": [],
     "category": "设计类",
     "tags": [
@@ -114,19 +115,20 @@
       "计算机设计",
       "数字媒体"
     ],
-    "summary": "中国大学生计算机设计大赛覆盖软件应用与开发、数字媒体设计、人工智能等方向，是覆盖面较广的全国性赛事。",
-    "source_title": "中国大学生计算机设计大赛官网（种子样例）",
-    "source_url": "https://jsjds.blcu.edu.cn/",
+    "summary": "华中科技大学校赛报名表提交截至4月9日17时，后续网上报名、作品提交与推荐安排见学校通知。",
+    "source_title": "华中科技大学教务处、设计学院关于开展我校2026年中国大学生计算机设计大赛工作的通知",
+    "source_url": "https://design.hust.edu.cn/info/1027/1441.htm",
     "attachment_url": null,
     "visibility_status": "published",
-    "extraction_mode": "fixture"
+    "extraction_mode": "fixture",
+    "replaces_seed_url": "https://jsjds.blcu.edu.cn/"
   },
   {
     "event_type": "competition",
-    "title": "全国大学生软件创新大赛（软件杯）",
-    "deadline": null,
-    "deadline_precision": null,
-    "deadline_evidence": null,
+    "title": "第十五届“中国软件杯”大学生软件设计大赛（全国官网报名）",
+    "deadline": "2026-07-20T15:00:00+08:00",
+    "deadline_precision": "datetime",
+    "deadline_evidence": "大赛官网报名截止时间：2026年7月20日15:00",
     "target_colleges": [
       "计算机科学与技术学院"
     ],
@@ -136,38 +138,40 @@
       "创新创业",
       "算法与编程"
     ],
-    "summary": "软件杯以企业真实需求为赛题，面向高校本科生和研究生，考察软件开发、产品设计与团队协作能力。",
-    "source_title": "软件杯官网（种子样例）",
-    "source_url": "https://www.cnsoftbei.com/",
+    "summary": "本条为第十五届中国软件杯全国官网报名截止时间，各校组织的选拔可能另设时间。",
+    "source_title": "吉首大学选拔赛通知所列第十五届中国软件杯大赛官网报名时间",
+    "source_url": "https://cse.jsu.edu.cn/cxcy/xkjs/352d92b970ac4d44bc81a993cb669494.htm",
     "attachment_url": null,
     "visibility_status": "published",
-    "extraction_mode": "fixture"
+    "extraction_mode": "fixture",
+    "replaces_seed_url": "https://www.cnsoftbei.com/"
   },
   {
     "event_type": "exam",
-    "title": "全国大学英语四、六级考试（湖北考区）",
-    "deadline": null,
-    "deadline_precision": null,
-    "deadline_evidence": null,
+    "title": "2026年下半年全国大学英语四、六级考试（湖北考区）",
+    "deadline": "2026-09-23T17:00:00+08:00",
+    "deadline_precision": "datetime",
+    "deadline_evidence": "我省考生网上报名时间为9月14日10:00至9月23日17:00。",
     "target_colleges": [],
     "category": "考试",
     "tags": [
       "考试/证书",
       "英语"
     ],
-    "summary": "全国大学英语四六级考试由教育部考试中心组织，湖北考区报名与考试安排以湖北省教育考试院通知为准。",
-    "source_title": "湖北省教育考试院 CET 栏目（种子样例）",
-    "source_url": "https://www.hbea.edu.cn/html/cet/index.html",
+    "summary": "湖北省教育考试院公布2026年下半年四六级湖北考区报名安排，逾期不予补报。",
+    "source_title": "2026年下半年全国大学英语四、六级考试（湖北考区）报名须知",
+    "source_url": "https://www.hbea.edu.cn/html/2026-09/16111.html",
+    "replaces_seed_url": "https://www.hbea.edu.cn/html/cet/index.html",
     "attachment_url": null,
     "visibility_status": "published",
     "extraction_mode": "fixture"
   },
   {
     "event_type": "exam",
-    "title": "计算机技术与软件专业技术资格（软考）",
-    "deadline": null,
-    "deadline_precision": null,
-    "deadline_evidence": null,
+    "title": "2026年下半年计算机技术与软件专业技术资格考试（湖北考区）",
+    "deadline": "2026-09-10T16:00:00+08:00",
+    "deadline_precision": "datetime",
+    "deadline_evidence": "报名时间：2026年8月31日10:00至2026年9月10日16:00",
     "target_colleges": [],
     "category": "考试",
     "tags": [
@@ -175,9 +179,10 @@
       "软件",
       "职称"
     ],
-    "summary": "计算机技术与软件专业技术资格（软考）是国家级职业资格考试，湖北考区报名入口以官网为准。",
-    "source_title": "软考湖北考区报名入口（种子样例）",
-    "source_url": "https://bm.ruankao.org.cn/sign/welcome",
+    "summary": "湖北考区2026年下半年软考报名在全国软考报名门户进行，报名和缴费分别按官方时间窗口办理。",
+    "source_title": "2026年下半年计算机技术与软件专业技术资格（水平）考试湖北考区报考须知",
+    "source_url": "https://www.hbsme.com.cn/kpgg/38475.jhtml",
+    "replaces_seed_url": "https://bm.ruankao.org.cn/sign/welcome",
     "attachment_url": null,
     "visibility_status": "published",
     "extraction_mode": "fixture"

@@ -9,7 +9,7 @@ import psycopg
 from psycopg import sql
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 
 
@@ -19,7 +19,8 @@ sys.path.insert(0, str(BACKEND))
 from app.core.config import settings  # noqa: E402
 from app.core.database import get_db  # noqa: E402
 from app.main import app  # noqa: E402
-from app.models import Club, Competition, Mentor  # noqa: E402
+from app.models import AdminLog, Club, Competition, Mentor  # noqa: E402
+from app.services.seed import import_clubs  # noqa: E402
 
 
 RAW_DSN = os.getenv(
@@ -212,7 +213,7 @@ def test_business_api_flow(client) -> None:
         "/api/v1/admin/clubs",
         headers=admin_headers,
         json={
-            "slug": "new-club",
+            "slug": "example-academic-club",
             "name": "新社团",
             "category": "学术科技",
             "college": "校级社团",
@@ -233,6 +234,29 @@ def test_business_api_flow(client) -> None:
     assert updated_club.status_code == 200, updated_club.text
     assert updated_club.json()["status"] == "published"
     assert http.get("/api/v1/clubs").json()["total"] == 2
+
+    club_path = f"/api/v1/admin/clubs/{new_club_id}"
+    assert http.delete(club_path).status_code == 401
+    assert http.delete(club_path, headers=student_headers).status_code == 403
+    assert http.delete(club_path, headers=admin_headers).status_code == 204
+    assert http.delete(club_path, headers=admin_headers).status_code == 404
+    assert http.get("/api/v1/clubs").json()["total"] == 1
+
+    dependency = app.dependency_overrides[get_db]()
+    db = next(dependency)
+    try:
+        assert db.get(Club, new_club_id) is None
+        assert db.scalar(select(AdminLog).where(
+            AdminLog.action == "club.delete",
+            AdminLog.target_type == "club",
+            AdminLog.target_id == new_club_id,
+        )) is not None
+        import_clubs(db)
+    finally:
+        dependency.close()
+    admin_clubs = http.get("/api/v1/admin/clubs", headers=admin_headers)
+    assert admin_clubs.status_code == 200
+    assert all(club["slug"] != "example-academic-club" for club in admin_clubs.json())
 
     resolved = http.patch(
         f"/api/v1/admin/feedback/{feedback_id}",
@@ -265,6 +289,64 @@ def test_business_api_flow(client) -> None:
     )
     assert http.get("/api/v1/competitions").json()["total"] == 0
     assert http.get(f"/api/v1/competitions/{competition_id}").status_code == 404
+
+
+def test_correct_competition_while_processing_feedback(client) -> None:
+    http, competition_id = client
+    event_path = f"/api/v1/competitions/{competition_id}"
+    admin_path = f"/api/v1/admin/competitions/{competition_id}"
+    admin = http.post("/api/v1/auth/dev-login", json={"email": "admin@example.com", "secret": "test-secret"}).json()
+    headers = {"Authorization": f"Bearer {admin['access_token']}"}
+    assert http.post(f"{admin_path}/publish", headers=headers).status_code == 200
+    guest = http.post("/api/v1/auth/guest").json()
+    submission = http.post(
+        f"{event_path}/feedback", headers={"Authorization": f"Bearer {guest['access_token']}"},
+        json={"reason": "deadline_incorrect"},
+    )
+    assert submission.status_code == 201, submission.text
+    feedback = submission.json()
+    feedback_path = f"/api/v1/admin/feedback/{feedback['id']}"
+    original = http.get(admin_path, headers=headers).json()
+
+    patch = {
+        "expected_updated_at": feedback["updated_at"], "status": "resolved", "resolution": "已核对原文",
+        "competition_patch": {
+            "expected_updated_at": original["updated_at"], "summary": "赛事公告已更新",
+            "deadline": "2027-12-20T16:30:00+08:00", "deadline_precision": "datetime",
+            "deadline_evidence": "报名截止时间为12月20日16:30",
+        },
+    }
+    saved = http.patch(feedback_path, headers=headers, json=patch)
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["status"] == "resolved"
+    assert http.get(event_path).json()["deadline"] == "2027-12-20T16:30:00+08:00"
+    current = http.get(admin_path, headers=headers).json()
+    assert {"deadline", "summary"} <= set(current["manual_fields"])
+
+    pending_deadline = {"deadline": None, "deadline_precision": None, "deadline_evidence": None}
+    stale = http.patch(feedback_path, headers=headers, json={
+        "status": "closed", "competition_patch": {"expected_updated_at": original["updated_at"], **pending_deadline},
+    })
+    assert stale.status_code == 409
+    assert stale.json()["detail"]["code"] == "COMPETITION_CHANGED"
+    resolved = http.get("/api/v1/admin/feedback?status=resolved", headers=headers).json()["items"]
+    assert feedback["id"] in {item["id"] for item in resolved}
+
+    invalid = http.patch(feedback_path, headers=headers, json={
+        "status": "open", "competition_patch": {"expected_updated_at": current["updated_at"], **pending_deadline},
+    })
+    assert invalid.status_code == 409
+    assert invalid.json()["detail"]["code"] == "INVALID_STATUS_TRANSITION"
+    assert http.get(event_path).json()["deadline"] == "2027-12-20T16:30:00+08:00"
+
+    cleared = http.patch(feedback_path, headers=headers, json={
+        "expected_updated_at": saved.json()["updated_at"], "status": "closed",
+        "competition_patch": {"expected_updated_at": current["updated_at"], **pending_deadline},
+    })
+    assert cleared.status_code == 200, cleared.text
+    public = http.get(event_path).json()
+    assert public["deadline_status"] == "unknown" and public["deadline"] is None
+    assert public["summary"] == "赛事公告已更新"
 
 
 def test_guest_login(client) -> None:
