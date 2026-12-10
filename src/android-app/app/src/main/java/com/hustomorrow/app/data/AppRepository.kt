@@ -18,6 +18,14 @@ class AppRepository(private val store: SessionStore, private val api: ApiService
 
     fun finishOnboarding() = store.finishOnboarding()
 
+    fun reminderLeadDays() = store.reminderLeadDays()
+
+    fun setReminderLeadDays(days: Int) = store.setReminderLeadDays(days)
+
+    fun reminderOverrides() = store.reminderOverrides()
+
+    fun setReminderOverride(id: Long, days: Int?) = store.setReminderOverride(id, days)
+
     suspend fun logout() = sessionLock.withLock {
         val result = api.logout()
         if (!result.isSuccessful && result.code() != 401) throw result.failure()

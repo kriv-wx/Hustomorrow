@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.hustomorrow.app.data.ApiClient
 import com.hustomorrow.app.data.AppRepository
 import com.hustomorrow.app.data.SessionStore
+import com.hustomorrow.app.reminder.SignupReminders
 import com.hustomorrow.app.ui.viewmodel.AccountViewModel
 import com.hustomorrow.app.ui.viewmodel.ClubViewModel
 import com.hustomorrow.app.ui.viewmodel.CompetitionViewModel
@@ -15,6 +16,11 @@ import kotlinx.coroutines.flow.asStateFlow
 
 class HustomorrowApp : Application() {
     internal val container by lazy { AppContainer(this) }
+
+    override fun onCreate() {
+        super.onCreate()
+        SignupReminders.ensureChannel(this)
+    }
 }
 
 internal class AppContainer(application: Application) {

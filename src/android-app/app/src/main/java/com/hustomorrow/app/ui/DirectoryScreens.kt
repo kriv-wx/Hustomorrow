@@ -1,6 +1,9 @@
 package com.hustomorrow.app.ui
 
 import android.graphics.Bitmap
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -25,11 +28,17 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hustomorrow.app.data.Club
 import com.hustomorrow.app.ui.theme.*
@@ -50,6 +59,10 @@ fun MentorSearchScreen(
     val list by vm.mentors.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     var choose by rememberSaveable { mutableStateOf(false) }
+    var egg by remember { mutableStateOf(false) }
+    LaunchedEffect(filter.query) {
+        if (filter.query.trim() == "尤政") egg = true
+    }
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize(),
@@ -88,7 +101,7 @@ fun MentorSearchScreen(
                 },
             )
         }
-            pageFooter(list, "没有符合条件的导师", vm::more)
+            pageFooter(list, "没有符合条件的导师", listState, vm::more)
         }
         ScrollToTopButton(
             listState,
@@ -99,6 +112,69 @@ fun MentorSearchScreen(
         SelectionDialog("按学院筛选导师", account.options.colleges, filter.college, "全部学院", { choose = false }) {
             vm.search(college = it)
             choose = false
+        }
+    }
+    if (egg) YouZhengEgg { egg = false }
+}
+
+@Composable
+private fun YouZhengEgg(onDismiss: () -> Unit) {
+    val sweep = rememberGoldSweep(millis = 7200)
+    val pop = remember { Animatable(0.86f) }
+    LaunchedEffect(Unit) { pop.animateTo(1f, tween(420, easing = FastOutSlowInEasing)) }
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            Modifier.graphicsLayer {
+                val scale = pop.value
+                scaleX = scale
+                scaleY = scale
+                alpha = ((scale - 0.86f) / 0.14f).coerceIn(0f, 1f)
+            },
+            shape = RoundedCornerShape(22.dp),
+            color = Cream,
+            shadowElevation = 16.dp,
+        ) {
+            Column(
+                Modifier.padding(horizontal = 28.dp, vertical = 22.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(Modifier.size(112.dp), contentAlignment = Alignment.Center) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        val center = Offset(size.width / 2f, size.height / 2f)
+                        val radius = size.minDimension * 0.36f
+                        drawCircle(Gold.copy(alpha = 0.55f), radius, center, style = Stroke(2.4.dp.toPx()))
+                        repeat(3) { index ->
+                            val angle = sweep * (PI.toFloat() * 2f) + index * 2.1f
+                            drawCircle(
+                                if (index == 0) Brown else Gold,
+                                4.2.dp.toPx(),
+                                Offset(center.x + cos(angle) * radius, center.y + sin(angle) * radius),
+                            )
+                        }
+                    }
+                    Box(
+                        Modifier.size(68.dp).background(Gold, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text("院士", color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Text("尤政", color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "同学，我是机器学院 1981 级的。\n目前是中国工程院院士，\n华中科技大学校长，党委副书记。",
+                    Modifier.widthIn(max = 260.dp),
+                    color = Muted,
+                    fontSize = 14.sp,
+                    lineHeight = 22.sp,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.height(8.dp))
+                TextButton(onClick = onDismiss) {
+                    Text("知道了", color = Brown, fontWeight = FontWeight.Bold)
+                }
+            }
         }
     }
 }
@@ -158,7 +234,7 @@ fun ClubsScreen(
                 },
             )
         }
-            pageFooter(list, if (filter.category == null) "暂无已发布的团队或社团" else "该类别暂无已发布的团队或社团", vm::more)
+            pageFooter(list, if (filter.category == null) "暂无已发布的团队或社团" else "该类别暂无已发布的团队或社团", listState, vm::more)
         }
         ScrollToTopButton(
             listState,
@@ -188,7 +264,13 @@ fun ClubLogo(club: Club, size: Dp = 45.dp, load: suspend (String?) -> Bitmap?) {
 }
 
 @Composable
-fun ProfileScreen(account: AccountState, editProfile: () -> Unit, manageSubscriptions: () -> Unit, logout: () -> Unit) {
+fun ProfileScreen(
+    account: AccountState,
+    editProfile: () -> Unit,
+    manageSubscriptions: () -> Unit,
+    logout: () -> Unit,
+    onReminderDays: (Int) -> Unit,
+) {
     var confirmLogout by rememberSaveable { mutableStateOf(false) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(DirectoryPadding),
@@ -201,6 +283,13 @@ fun ProfileScreen(account: AccountState, editProfile: () -> Unit, manageSubscrip
                 account.user?.nickname?.takeIf { it.isNotBlank() }?.let { SectionTitle(it) }
                 Title(account.user?.college ?: "尚未设置学院", 23)
                 Caption("当前设备保存你的学院与赛事订阅")
+            }
+        }
+        Panel(Modifier.reveal(), color = PaleGold) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionTitle("提醒报名")
+                Caption("订阅的赛事按这个提前量响。没有确定截止时间的，不排闹钟。单场可以在详情里改。")
+                ReminderLeadPicker(account.reminderLeadDays, onReminderDays)
             }
         }
         Spacer(Modifier.height(2.dp))

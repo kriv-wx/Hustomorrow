@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -33,16 +35,25 @@ fun WelcomeScreen(busy: Boolean, enter: () -> Unit) {
             Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .heightIn(min = maxHeight).padding(horizontal = ScreenPadding, vertical = 20.dp),
         ) {
+            val orbit = rememberGoldSweep(millis = 9000)
             Panel(Modifier.reveal(), color = Gold) {
                 BoxWithConstraints(Modifier.fillMaxWidth().height(if (short) 235.dp else 300.dp)) {
                     Canvas(Modifier.matchParentSize()) {
-                        val r = (size.minDimension / 2f)
+                        val r = size.minDimension / 2f
                         val origin = Offset(size.width / 2, size.height * 0.47f)
                         listOf(0.70f, 0.81f, 0.92f).forEach {
-                            drawCircle(Color(0xFFCD9A32), radius = r * it, center = origin, style = Stroke(1.5.dp.toPx()))
+                            drawCircle(Brown, radius = r * it, center = origin, style = Stroke(2.5.dp.toPx()))
                         }
-                        drawCircle(Color(0xFFFFF0BD), 5.dp.toPx(), Offset(size.width * 0.80f, size.height * 0.22f))
-                        drawCircle(Color(0xFFFFF0BD), 4.dp.toPx(), Offset(size.width * 0.20f, size.height * 0.66f))
+                        val angle = orbit * (Math.PI * 2).toFloat()
+                        listOf(0.70f to 0f, 0.81f to 2.1f, 0.92f to 4.2f).forEach { (scale, shift) ->
+                            val theta = angle + shift
+                            val radius = r * scale
+                            drawCircle(
+                                Color.White,
+                                radius = 5.5.dp.toPx(),
+                                center = Offset(origin.x + cos(theta) * radius, origin.y + sin(theta) * radius),
+                            )
+                        }
                     }
                     val logoSize = minOf(maxWidth * 0.64f, maxHeight * 0.73f)
                     Box(Modifier.align(Alignment.Center).offset(y = (-8).dp)) {
@@ -126,7 +137,7 @@ fun SetupScreen(
                             modifier = Modifier.animateItem(),
                         )
                     }
-                    pageFooter(events, "当前没有可订阅的赛事", vm::moreSetupEvents)
+                    pageFooter(events, "当前没有可订阅的赛事", listState, vm::moreSetupEvents)
                 }
                 }
                 ScrollToTopButton(

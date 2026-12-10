@@ -38,6 +38,10 @@ fun EventDetailScreen(
     toggleSubscription: () -> Unit,
     feedback: (Competition) -> Unit,
     notify: (String) -> Unit,
+    reminderDays: Int,
+    reminderFollowsDefault: Boolean,
+    onReminderDays: (Int) -> Unit,
+    onUseDefaultReminder: () -> Unit,
 ) {
     val context = LocalContext.current
     val openSource = { openLink(context, event?.source_url, notify) }
@@ -77,6 +81,21 @@ fun EventDetailScreen(
                             else -> null
                         }
                         deadlineNote?.let { Caption(it) }
+                    }
+                }
+                SectionTitle("提醒报名")
+                when {
+                    !subscribed -> Caption("订阅之后，可以给这场单独设提前几天提醒。")
+                    event.deadline_status == "expired" -> Caption("这场已经截止，提醒先歇着。")
+                    event.deadline_status != "upcoming" || event.deadlineDate() == null ->
+                        Caption("这场还没有能用的截止时间，先不排闹钟。")
+                    else -> {
+                        if (reminderFollowsDefault) Caption("正在用「我的」里的默认提前量。")
+                        ReminderLeadPicker(
+                            days = reminderDays,
+                            onChange = onReminderDays,
+                            onUseDefault = if (reminderFollowsDefault) null else onUseDefaultReminder,
+                        )
                     }
                 }
                 SectionTitle("赛事摘要")

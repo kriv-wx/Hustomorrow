@@ -19,13 +19,14 @@ class MentorViewModel(private val repository: AppRepository) : ViewModel() {
     private val detailLoader = DetailLoader(viewModelScope, repository::mentor)
     val detail = detailLoader.state
 
-    fun loadList() = listLoader.reload()
+    fun ensureList() = listLoader.ensure()
+    fun refreshList() = listLoader.reload(keep = mentors.value.items.isNotEmpty())
     fun more() = listLoader.more()
 
     fun search(query: String = filter.value.query, college: String? = filter.value.college) {
-        val wait = query != filter.value.query
+        val queryOnly = query != filter.value.query && college == filter.value.college
         mutableFilter.value = MentorFilter(query, college)
-        listLoader.reload(wait)
+        listLoader.reload(debounce = queryOnly, keep = queryOnly)
     }
 
     fun loadDetail(id: Long, force: Boolean = false, onMissing: () -> Unit) =
@@ -41,13 +42,14 @@ class ClubViewModel(private val repository: AppRepository) : ViewModel() {
     }
     val clubs = listLoader.state
 
-    fun loadList() = listLoader.reload()
+    fun ensureList() = listLoader.ensure()
+    fun refreshList() = listLoader.reload(keep = clubs.value.items.isNotEmpty())
     fun more() = listLoader.more()
 
     fun updateFilter(value: ClubFilter) {
-        val debounce = value.query != filter.value.query
+        val queryOnly = value.query != filter.value.query && value.category == filter.value.category
         mutableFilter.value = value
-        listLoader.reload(debounce)
+        listLoader.reload(debounce = queryOnly, keep = queryOnly)
     }
 
     fun filterCategory(category: String?) {

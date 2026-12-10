@@ -1,6 +1,11 @@
 package com.hustomorrow.app.ui
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -27,14 +32,24 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
@@ -55,6 +70,7 @@ import androidx.compose.ui.unit.sp
 import com.hustomorrow.app.R
 import com.hustomorrow.app.ui.viewmodel.ListState
 import com.hustomorrow.app.ui.theme.*
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 val ScreenPadding = 24.dp
@@ -150,14 +166,25 @@ fun ActionButton(
     enabled: Boolean = true,
     arrow: Boolean = false,
 ) {
+    val shape = RoundedCornerShape(16.dp)
+    val sheen = primary && enabled
+    val sweep = rememberButtonSheen()
     Button(
-        onClick, modifier.heightIn(min = 52.dp), enabled = enabled,
-        shape = RoundedCornerShape(16.dp), border = if (primary) null else BorderStroke(1.dp, Edge),
+        onClick,
+        modifier.heightIn(min = 52.dp).then(
+            if (sheen) Modifier.shadow(5.dp, shape).goldSheen(sweep, shape) else Modifier,
+        ),
+        enabled = enabled,
+        shape = shape,
+        border = if (primary) null else BorderStroke(1.dp, Edge),
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (primary) Gold else Color.White, contentColor = Ink,
-            disabledContainerColor = Edge, disabledContentColor = Muted,
+            containerColor = if (sheen) Color.Transparent else if (primary) Gold else Color.White,
+            contentColor = Ink,
+            disabledContainerColor = Edge,
+            disabledContentColor = Muted,
         ),
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
     ) {
         Text(text, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         if (arrow) {
@@ -165,6 +192,40 @@ fun ActionButton(
             Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(18.dp))
         }
     }
+}
+
+@Composable
+private fun rememberButtonSheen(): Float {
+    val transition = rememberInfiniteTransition(label = "Button sheen")
+    val sweep by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            keyframes {
+                durationMillis = 2800
+                0f at 0 using LinearEasing
+                1f at 1600 using LinearEasing
+                1f at 2800
+            },
+        ),
+        label = "Button sheen value",
+    )
+    return sweep
+}
+
+private fun Modifier.goldSheen(sweep: Float, shape: Shape): Modifier = clip(shape).drawBehind {
+    drawRect(Brush.horizontalGradient(listOf(Color(0xFFFFE08A), Gold, Color(0xFFFFC53A))))
+    val stripe = size.width * 0.32f
+    val left = -stripe + sweep * (size.width + stripe)
+    drawRect(
+        brush = Brush.horizontalGradient(
+            colors = listOf(Color.Transparent, Color(0xFFFFF8DE), Color.Transparent),
+            startX = left,
+            endX = left + stripe,
+        ),
+        topLeft = Offset(left, 0f),
+        size = Size(stripe, size.height),
+    )
 }
 
 @Composable
@@ -176,7 +237,7 @@ fun SearchField(query: String, placeholder: String, onChange: (String) -> Unit) 
         singleLine = true, textStyle = TextStyle(color = Ink, fontSize = 14.sp),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
-        cursorBrush = SolidColor(Brown),
+        cursorBrush = SolidColor(Gold),
         decorationBox = { inner ->
             Row(
                 Modifier.background(Color.White, RoundedCornerShape(14.dp))
@@ -184,7 +245,7 @@ fun SearchField(query: String, placeholder: String, onChange: (String) -> Unit) 
                     .padding(start = 14.dp, end = if (query.isEmpty()) 14.dp else 0.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Rounded.Search, null, Modifier.size(21.dp), tint = Brown)
+                Icon(Icons.Rounded.Search, null, Modifier.size(21.dp), tint = Gold)
                 Spacer(Modifier.width(9.dp))
                 Box(Modifier.weight(1f)) {
                     if (query.isEmpty()) Text(placeholder, color = Muted, fontSize = 14.sp)
@@ -291,6 +352,7 @@ fun RowCard(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                Box(Modifier.width(3.dp).height(22.dp).background(Gold, CircleShape))
                 leading()
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 21.sp)
@@ -376,15 +438,71 @@ fun ScrollToTopButton(
     }
 }
 
-fun LazyListScope.pageFooter(list: ListState<*>, empty: String, more: () -> Unit) {
-    item {
-        when {
-            list.loading -> Loading()
-            list.error != null -> InlineState(list.error, more)
-            list.hasMore -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                TextButton(onClick = more) { Text("加载更多") }
+fun LazyListScope.pageFooter(
+    list: ListState<*>,
+    empty: String,
+    state: LazyListState,
+    more: () -> Unit,
+) {
+    val showFooter = list.loading || list.error != null || list.hasMore ||
+        (empty.isNotBlank() && !list.loading)
+    if (!showFooter) return
+    item(key = "page-footer") {
+        var hold by remember { mutableStateOf(false) }
+        var armed by remember { mutableStateOf(true) }
+        val atEnd by remember {
+            derivedStateOf {
+                val info = state.layoutInfo
+                val footerVisible = info.visibleItemsInfo.any { it.key == "page-footer" }
+                val scrolled = state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 24
+                footerVisible && scrolled
             }
+        }
+        LaunchedEffect(atEnd, list.loading, list.hasMore, list.items.size, list.error) {
+            if (!atEnd) {
+                armed = true
+                return@LaunchedEffect
+            }
+            if (!armed || list.loading || hold || list.error != null || !list.hasMore || list.items.isEmpty()) return@LaunchedEffect
+            armed = false
+            hold = true
+            try {
+                delay(700)
+                more()
+            } finally {
+                hold = false
+            }
+        }
+        when {
+            list.error != null -> InlineState(list.error, more)
+            hold || (list.loading && list.items.isNotEmpty()) -> LoadingDots()
+            list.loading -> Loading()
             list.items.isEmpty() && empty.isNotBlank() -> InlineState(empty)
+            list.items.isNotEmpty() && empty.isNotBlank() && !list.hasMore -> Box(
+                Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) { Caption("已经到底了") }
+        }
+    }
+}
+
+@Composable
+private fun LoadingDots() {
+    val transition = rememberInfiniteTransition(label = "Loading dots")
+    val tick by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 3f,
+        animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing)),
+        label = "Loading dots tick",
+    )
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 18.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+    ) {
+        repeat(3) { index ->
+            val distance = kotlin.math.abs(tick - index).let { raw -> minOf(raw, 3f - raw) }
+            val scale = 0.55f + (1f - (distance / 1.5f).coerceIn(0f, 1f)) * 0.7f
+            Box(Modifier.size(9.dp).scale(scale).background(Brown, CircleShape))
         }
     }
 }

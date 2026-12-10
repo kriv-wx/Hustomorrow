@@ -7,10 +7,8 @@ import com.hustomorrow.app.data.AppRepository
 import com.hustomorrow.app.data.Competition
 import com.hustomorrow.app.data.EventFilter
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 class CompetitionViewModel(
@@ -26,40 +24,35 @@ class CompetitionViewModel(
     private val detailLoader = DetailLoader(viewModelScope, repository::event)
     val detail = detailLoader.state
 
-    private val mutableRecommendations = MutableStateFlow(ListState<Competition>())
-    val recommendations = mutableRecommendations.asStateFlow()
-    private var recommendationJob: Job? = null
-
     private val mutableFeedbackBusy = MutableStateFlow(false)
     val feedbackBusy = mutableFeedbackBusy.asStateFlow()
 
-    fun loadHome() {
-        homeLoader.reload()
-        loadRecommendations()
+    fun ensureHome() = homeLoader.ensure()
+    fun refreshHome() = homeLoader.reload(keep = homeEvents.value.items.isNotEmpty())
+    fun dropHome(id: Long) = homeLoader.drop { it.id == id }
+    fun moreHome() = homeLoader.more()
+
+    suspend fun upcomingSubscribed(): List<Competition> {
+        val all = mutableListOf<Competition>()
+        var page = 1
+        while (page <= 8) {
+            val result = repository.subscribedEvents(page)
+            all += result.items
+            if (!result.has_next) break
+            page++
+        }
+        return all
     }
 
-    fun moreHome() = homeLoader.more()
-    fun loadDiscovery() = discoveryLoader.reload()
+    fun ensureDiscovery() = discoveryLoader.ensure()
+    fun refreshDiscovery() = discoveryLoader.reload(keep = discovery.value.items.isNotEmpty())
     fun moreDiscovery() = discoveryLoader.more()
 
     fun updateFilter(value: EventFilter) {
-        val debounce = value.query != filter.value.query
+        val queryOnly = value.query != filter.value.query &&
+            value.copy(query = "") == filter.value.copy(query = "")
         mutableFilter.value = value
-        discoveryLoader.reload(debounce)
-    }
-
-    fun loadRecommendations() {
-        recommendationJob?.cancel()
-        mutableRecommendations.value = ListState(loading = true)
-        recommendationJob = viewModelScope.launch {
-            try {
-                mutableRecommendations.value = ListState(items = repository.recommended())
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                if (isActive) mutableRecommendations.value = ListState(error = e.userMessage())
-            }
-        }
+        discoveryLoader.reload(debounce = queryOnly, keep = queryOnly)
     }
 
     fun loadDetail(id: Long, force: Boolean = false, onMissing: () -> Unit) =

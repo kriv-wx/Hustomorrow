@@ -1,8 +1,10 @@
 package com.hustomorrow.app.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
@@ -10,7 +12,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -31,9 +32,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.res.painterResource
+import com.hustomorrow.app.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -118,6 +125,10 @@ private fun StandardTabItem(
             lineHeight = 12.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
         )
+        val bar by animateDpAsState(if (selected) 16.dp else 0.dp, tween(180), label = "Tab mark")
+        Box(
+            Modifier.padding(top = 3.dp).width(bar).height(3.dp).background(Gold, CircleShape),
+        )
     }
 }
 
@@ -127,22 +138,30 @@ private fun CenterHomeItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val transition = rememberInfiniteTransition(label = "Home pulse")
-    val breathing by transition.animateFloat(
-        initialValue = 0.98f,
-        targetValue = 1.045f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1250, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "Home breathing",
-    )
+    val breathing = remember { Animatable(1f) }
+    LaunchedEffect(selected) {
+        if (!selected) {
+            breathing.snapTo(1f)
+            return@LaunchedEffect
+        }
+        while (true) {
+            breathing.animateTo(1.03f, tween(1600, easing = FastOutSlowInEasing))
+            breathing.animateTo(0.985f, tween(1600, easing = FastOutSlowInEasing))
+        }
+    }
     val selectedScale by animateFloatAsState(
-        if (selected) 1.08f else 1f,
-        animationSpec = tween(260),
+        if (selected) 1.04f else 1f,
+        animationSpec = tween(320),
         label = "Home selected scale",
     )
 
+    val spin = rememberInfiniteTransition(label = "home ring")
+    val angle by spin.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(7000, easing = LinearEasing)),
+        label = "home ring angle",
+    )
     Column(
         modifier = modifier.clickable(onClick = onClick).padding(vertical = 1.dp),
         verticalArrangement = Arrangement.Center,
@@ -150,14 +169,47 @@ private fun CenterHomeItem(
     ) {
         Box(
             Modifier
-                .size(46.dp)
-                .scale(selectedScale * if (selected) breathing else 1f)
-                .shadow(if (selected) 8.dp else 3.dp, CircleShape, clip = false)
-                .background(if (selected) Gold else SoftGold, CircleShape)
-                .border(if (selected) 2.dp else 1.dp, if (selected) Brown.copy(alpha = 0.18f) else Edge, CircleShape),
+                .size(44.dp)
+                .scale(selectedScale * breathing.value)
+                .shadow(if (selected) 6.dp else 2.dp, CircleShape, clip = false)
+                .background(
+                    if (selected) {
+                        Brush.radialGradient(listOf(Color(0xFFFFF6D0), Gold, Color(0xFFF0BE3A)))
+                    } else {
+                        Brush.radialGradient(listOf(Color.White, PaleGold))
+                    },
+                    CircleShape,
+                ),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Rounded.Home, "首页", Modifier.size(23.dp), tint = Ink)
+            Canvas(Modifier.fillMaxSize().padding(2.dp)) {
+                val stroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+                drawArc(
+                    if (selected) Color.White.copy(alpha = 0.55f) else Gold.copy(alpha = 0.45f),
+                    0f,
+                    360f,
+                    false,
+                    style = stroke,
+                )
+                rotate(angle) {
+                    drawArc(if (selected) Color.White else Gold, -8f, 64f, false, style = stroke)
+                }
+                rotate(-angle * 1.25f) {
+                    drawArc(
+                        if (selected) Color(0xFFFFF8DE) else HeroGold,
+                        120f,
+                        28f,
+                        false,
+                        style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round),
+                    )
+                }
+            }
+            Icon(
+                painterResource(R.drawable.ic_stat_ginkgo),
+                "首页",
+                Modifier.size(20.dp),
+                tint = if (selected) Ink else Brown,
+            )
         }
         Text(
             "首页",
@@ -184,12 +236,13 @@ fun MainScreen(
     onToggleMentorFollow: (Long) -> Unit,
     onToggleClubFollow: (Long) -> Unit,
     onLogout: () -> Unit,
+    onReminderDays: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
         AnimatedContent(
             targetState = tab,
-            modifier = Modifier.weight(1f).fillMaxWidth(),
+            modifier = Modifier.weight(1f).fillMaxWidth().imePadding(),
             transitionSpec = { pageTransition(targetState.ordinal > initialState.ordinal, tab = true) },
             label = "Bottom navigation",
         ) { page ->
@@ -210,7 +263,13 @@ fun MainScreen(
                     Tab.Discover -> DiscoverScreen(competitions, account, { onOpen(Screen.Event(it)) }, onToggleSubscription)
                     Tab.Mentors -> MentorSearchScreen(mentors, account, onToggleMentorFollow) { onOpen(Screen.MentorInfo(it)) }
                     Tab.Clubs -> ClubsScreen(clubs, account, onToggleClubFollow) { onOpen(Screen.ClubInfo(it)) }
-                    Tab.Profile -> ProfileScreen(account, { onOpen(Screen.ProfileEdit) }, onManageSubscriptions, onLogout)
+                    Tab.Profile -> ProfileScreen(
+                        account,
+                        { onOpen(Screen.ProfileEdit) },
+                        onManageSubscriptions,
+                        onLogout,
+                        onReminderDays,
+                    )
                 }
             }
         }
@@ -249,6 +308,15 @@ private fun HomeScreen(
                 "我的关注",
                 "${account.subscriptions.size} 个赛事 · ${account.followedClubs.size} 个团队 · ${account.followedMentors.size} 位导师",
             )
+            if (account.subscriptions.isNotEmpty() && account.reminderLeadDays >= 0) {
+                Text(
+                    reminderLeadLabel(account.reminderLeadDays),
+                    Modifier.padding(top = 8.dp),
+                    color = Brown,
+                    fontSize = 12.sp,
+                    lineHeight = 17.sp,
+                )
+            }
         }
         item { SectionTitle("订阅的赛事") }
         if (showEmpty) item {
@@ -262,7 +330,7 @@ private fun HomeScreen(
         items(list.items.filter { it.id != featured?.id }, key = { "subscribed-${it.id}" }) {
             EventRow(it, it.deadlineLabel(), Modifier.animateItem()) { openEvent(it.id) }
         }
-        pageFooter(list, "", vm::moreHome)
+        pageFooter(list, "", listState, vm::moreHome)
         item {
             SectionHeaderAction("关注的团队", "查看全部", manageTeams)
         }
@@ -322,6 +390,16 @@ private fun HomeScreen(
                 )
             }
         }
+        item {
+            Text(
+                "校园应用要让人知道。",
+                Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp),
+                color = Muted,
+                fontSize = 12.sp,
+                lineHeight = 17.sp,
+                textAlign = TextAlign.Center,
+            )
+        }
         }
         ScrollToTopButton(
             state = listState,
@@ -356,9 +434,10 @@ private fun HomeEmpty(title: String, subtitle: String, action: String, onClick: 
 
 @Composable
 private fun FeaturedEvent(event: Competition, onClick: () -> Unit) {
+    val sweep = rememberGoldSweep(reverse = true)
     Panel(Modifier.reveal(), color = Color(0xFFFFD75F), onClick = onClick) {
         Box {
-            Canvas(Modifier.align(Alignment.TopEnd).size(142.dp, 102.dp)) {
+            Canvas(Modifier.align(Alignment.TopEnd).size(142.dp, 102.dp).graphicsLayer { rotationZ = (sweep - 0.5f) * 28f }) {
                 val center = Offset(size.width * 0.56f, size.height * 0.45f)
                 repeat(7) { index ->
                     val radius = (17 + index * 6).dp.toPx()
@@ -460,7 +539,7 @@ private fun DiscoverScreen(
                 modifier = Modifier.animateItem(),
             ) { open(event.id) }
         }
-            pageFooter(discovery, "没有符合条件的赛事", vm::moreDiscovery)
+            pageFooter(discovery, "没有符合条件的赛事", listState, vm::moreDiscovery)
         }
         ScrollToTopButton(
             state = listState,
@@ -560,10 +639,4 @@ fun SelectionDialog(
         },
         confirmButton = { TextButton(onClick = close) { Text("取消") } },
     )
-}
-
-private fun shortCollege(value: String) = when (value) {
-    "计算机科学与技术学院" -> "计算机学院"
-    "机械科学与工程学院" -> "机械学院"
-    else -> value.take(11)
 }

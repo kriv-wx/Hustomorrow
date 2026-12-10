@@ -2,7 +2,12 @@ package com.hustomorrow.app.ui
 
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -36,11 +41,11 @@ internal val Screen.depth: Int
 
 internal fun pageTransition(forward: Boolean, tab: Boolean = false): ContentTransform {
     val direction = if (forward) 1 else -1
-    val widthDivisor = if (tab) 24 else 10
-    val enter = fadeIn(tween(180)) +
-        slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) { direction * it / widthDivisor }
-    val exit = fadeOut(tween(150)) +
-        slideOutHorizontally(tween(200, easing = FastOutSlowInEasing)) { -direction * it / widthDivisor }
+    val widthDivisor = if (tab) 4 else 10
+    val enter = fadeIn(tween(if (tab) 420 else 180)) +
+        slideInHorizontally(tween(if (tab) 640 else 260, easing = FastOutSlowInEasing)) { direction * it / widthDivisor }
+    val exit = fadeOut(tween(if (tab) 360 else 150)) +
+        slideOutHorizontally(tween(if (tab) 560 else 200, easing = FastOutSlowInEasing)) { -direction * it / widthDivisor }
     return enter togetherWith exit
 }
 
@@ -55,6 +60,21 @@ internal fun Modifier.activePage(active: Boolean): Modifier =
                 }
             }
         }
+
+@Composable
+internal fun rememberGoldSweep(reverse: Boolean = false, millis: Int = if (reverse) 3200 else 2400): Float {
+    val transition = rememberInfiniteTransition(label = "Gold sweep")
+    val sweep by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            tween(millis, easing = LinearEasing),
+            repeatMode = if (reverse) RepeatMode.Reverse else RepeatMode.Restart,
+        ),
+        label = "Gold sweep value",
+    )
+    return sweep
+}
 
 @Composable
 internal fun Modifier.reveal(delayMillis: Int = 0): Modifier {

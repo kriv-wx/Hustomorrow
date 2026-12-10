@@ -10,10 +10,14 @@ import com.hustomorrow.app.data.Mentor
 import com.hustomorrow.app.data.Options
 import com.hustomorrow.app.data.User
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 data class AccountState(
     val user: User? = null,
@@ -24,6 +28,9 @@ data class AccountState(
     val followedClubIds: Set<Long> = emptySet(),
     val followedMentorIds: Set<Long> = emptySet(),
     val busy: Boolean = false,
+    val reminderLeadDays: Int = 1,
+    val reminderOverrides: Map<Long, Int> = emptyMap(),
+    val subscriptionRevision: Int = 0,
 )
 
 data class SetupState(
@@ -36,10 +43,19 @@ class AccountViewModel(
     private val repository: AppRepository,
     private val notify: (String) -> Unit,
 ) : ViewModel() {
-    private val mutableAccount = MutableStateFlow(AccountState())
+    private val mutableAccount = MutableStateFlow(
+        AccountState(
+            reminderLeadDays = repository.reminderLeadDays(),
+            reminderOverrides = repository.reminderOverrides(),
+        ),
+    )
     val account = mutableAccount.asStateFlow()
     private val mutableSetup = MutableStateFlow(SetupState())
     val setup = mutableSetup.asStateFlow()
+    private val subscriptionGate = Mutex()
+    private val followGate = Mutex()
+    private var sessionEpoch = 0
+    private var subscriptionDone: ((Boolean) -> Unit)? = null
 
     private val setupLoader = PageLoader(viewModelScope) { page ->
         val selection = setup.value
@@ -49,12 +65,28 @@ class AccountViewModel(
     val hasSession get() = repository.hasSession
 
     fun enter(onReady: (Boolean) -> Unit) = action {
-        val user = if (repository.hasSession) repository.me() else repository.startSession()
-        val options = repository.options()
-        val subscriptions = repository.subscriptions()
-        val follows = repository.follows()
-        mutableAccount.update {
-            it.copy(user = user, options = options, subscriptions = subscriptions).withFollows(follows)
+        coroutineScope {
+            val optionsDeferred = async { repository.options() }
+            val user: User
+            val subscriptions: Set<Long>
+            val follows: FollowState
+            if (repository.hasSession) {
+                val me = async { repository.me() }
+                val subs = async { repository.subscriptions() }
+                val followed = async { repository.follows() }
+                user = me.await()
+                subscriptions = subs.await()
+                follows = followed.await()
+            } else {
+                user = repository.startSession()
+                val subs = async { repository.subscriptions() }
+                val followed = async { repository.follows() }
+                subscriptions = subs.await()
+                follows = followed.await()
+            }
+            mutableAccount.update {
+                it.copy(user = user, options = optionsDeferred.await(), subscriptions = subscriptions).withFollows(follows)
+            }
         }
         if (!repository.isOnboarded) resetSetup()
         onReady(repository.isOnboarded)
@@ -93,33 +125,124 @@ class AccountViewModel(
         onDone()
     }
 
-    fun toggleSubscription(id: Long) = action {
-        val current = repository.subscriptions()
-        val next = if (id in current) current - id else current + id
-        val subscriptions = repository.saveSubscriptions(next)
-        mutableAccount.update { it.copy(subscriptions = subscriptions) }
+    /** 先改本地勾选，书签立刻动；保存按最后一次勾选排队写回。 */
+    fun toggleSubscription(id: Long, onDone: (Boolean) -> Unit = {}) {
+        mutableAccount.update { current ->
+            val next = if (id in current.subscriptions) current.subscriptions - id else current.subscriptions + id
+            current.copy(subscriptions = next)
+        }
+        subscriptionDone = onDone
+        viewModelScope.launch { flushSubscriptions() }
     }
 
-    fun toggleClubFollow(id: Long) = action {
-        val current = account.value
-        val clubIds = if (id in current.followedClubIds) {
-            current.followedClubIds - id
-        } else {
-            current.followedClubIds + id
+    private suspend fun flushSubscriptions() = subscriptionGate.withLock {
+        while (true) {
+            val epoch = sessionEpoch
+            val target = account.value.subscriptions
+            var ok = true
+            try {
+                val saved = repository.saveSubscriptions(target)
+                if (epoch != sessionEpoch) return@withLock
+                if (account.value.subscriptions != target) continue
+                mutableAccount.update {
+                    it.copy(subscriptions = saved, subscriptionRevision = it.subscriptionRevision + 1)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (epoch != sessionEpoch) return@withLock
+                ok = false
+                notify(e.userMessage())
+                val changed = account.value.subscriptions != target
+                val remote = runCatching { repository.subscriptions() }.getOrNull()
+                if (remote != null && epoch == sessionEpoch && !changed) {
+                    mutableAccount.update { it.copy(subscriptions = remote) }
+                }
+                if (!changed) {
+                    subscriptionDone?.invoke(false)
+                    subscriptionDone = null
+                    return@withLock
+                }
+                continue
+            }
+            if (epoch != sessionEpoch) return@withLock
+            val done = subscriptionDone
+            subscriptionDone = null
+            done?.invoke(ok)
+            if (subscriptionDone != null || account.value.subscriptions != target) continue
+            return@withLock
         }
-        val follows = repository.saveFollows(clubIds, current.followedMentorIds)
-        mutableAccount.update { it.withFollows(follows) }
     }
 
-    fun toggleMentorFollow(id: Long) = action {
-        val current = account.value
-        val mentorIds = if (id in current.followedMentorIds) {
-            current.followedMentorIds - id
-        } else {
-            current.followedMentorIds + id
+    fun toggleClubFollow(id: Long) {
+        mutableAccount.update { current ->
+            val ids = if (id in current.followedClubIds) current.followedClubIds - id else current.followedClubIds + id
+            current.copy(
+                followedClubIds = ids,
+                followedClubs = current.followedClubs.filter { it.id in ids },
+            )
         }
-        val follows = repository.saveFollows(current.followedClubIds, mentorIds)
-        mutableAccount.update { it.withFollows(follows) }
+        persistFollows()
+    }
+
+    fun toggleMentorFollow(id: Long) {
+        mutableAccount.update { current ->
+            val ids = if (id in current.followedMentorIds) {
+                current.followedMentorIds - id
+            } else {
+                current.followedMentorIds + id
+            }
+            current.copy(
+                followedMentorIds = ids,
+                followedMentors = current.followedMentors.filter { it.id in ids },
+            )
+        }
+        persistFollows()
+    }
+
+    private fun persistFollows() {
+        viewModelScope.launch {
+            followGate.withLock {
+                while (true) {
+                    val epoch = sessionEpoch
+                    val current = account.value
+                    val clubs = current.followedClubIds
+                    val mentors = current.followedMentorIds
+                    try {
+                        val saved = repository.saveFollows(clubs, mentors)
+                        if (epoch != sessionEpoch) return@withLock
+                        val latest = account.value
+                        if (latest.followedClubIds != clubs || latest.followedMentorIds != mentors) continue
+                        mutableAccount.update { it.withFollows(saved) }
+                        return@withLock
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        if (epoch != sessionEpoch) return@withLock
+                        notify(e.userMessage())
+                        val remote = runCatching { repository.follows() }.getOrNull()
+                        if (remote != null && epoch == sessionEpoch) mutableAccount.update { it.withFollows(remote) }
+                        return@withLock
+                    }
+                }
+            }
+        }
+    }
+
+    fun setReminderLeadDays(days: Int) {
+        val value = days.coerceIn(-1, 30)
+        repository.setReminderLeadDays(value)
+        mutableAccount.update { it.copy(reminderLeadDays = value) }
+    }
+
+    fun setReminderOverride(id: Long, days: Int?) {
+        val value = days?.coerceIn(-1, 30)
+        repository.setReminderOverride(id, value)
+        mutableAccount.update { state ->
+            val next = state.reminderOverrides.toMutableMap()
+            if (value == null) next.remove(id) else next[id] = value
+            state.copy(reminderOverrides = next)
+        }
     }
 
     fun saveProfile(nickname: String, studentId: String, college: String?, onDone: () -> Unit) = action {
@@ -130,8 +253,14 @@ class AccountViewModel(
     }
 
     fun logout(onDone: () -> Unit) = action {
+        sessionEpoch++
+        subscriptionDone = null
         repository.logout()
-        mutableAccount.value = AccountState(busy = true)
+        mutableAccount.value = AccountState(
+            busy = true,
+            reminderLeadDays = repository.reminderLeadDays(),
+            reminderOverrides = repository.reminderOverrides(),
+        )
         mutableSetup.value = SetupState()
         onDone()
     }

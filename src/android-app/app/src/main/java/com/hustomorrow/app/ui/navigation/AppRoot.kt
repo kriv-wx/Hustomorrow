@@ -1,6 +1,10 @@
 package com.hustomorrow.app.ui.navigation
 
+import android.Manifest
+import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Scaffold
@@ -8,17 +12,21 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hustomorrow.app.AppContainer
+import com.hustomorrow.app.reminder.SignupReminders
 import com.hustomorrow.app.ui.*
 import com.hustomorrow.app.ui.theme.Cream
 import com.hustomorrow.app.ui.theme.WelcomeCream
 import com.hustomorrow.app.ui.viewmodel.*
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 @Composable
 internal fun AppRoot(
@@ -39,21 +47,57 @@ internal fun AppRoot(
     val screen = state.screen
     var splashVisible by remember { mutableStateOf(true) }
     val uiScope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var sessionSeen by remember { mutableStateOf(false) }
+    var askedNotification by remember { mutableStateOf(false) }
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(
+        screen,
+        accountState.user,
+        accountState.subscriptions,
+        accountState.subscriptionRevision,
+        accountState.reminderLeadDays,
+        accountState.reminderOverrides,
+    ) {
+        if (accountState.user == null) {
+            if (sessionSeen) SignupReminders.cancelAll(context)
+            return@LaunchedEffect
+        }
+        sessionSeen = true
+        if (
+            screen == Screen.Main &&
+            !askedNotification &&
+            accountState.reminderLeadDays >= 0 &&
+            !SignupReminders.canNotify(context)
+        ) {
+            askedNotification = true
+            if (Build.VERSION.SDK_INT >= 33) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        val allowed = accountState.subscriptions
+        val events = runCatching { competitions.upcomingSubscribed() }.getOrDefault(emptyList())
+            .filter { it.id in allowed }
+        SignupReminders.sync(context, events, accountState.reminderLeadDays, accountState.reminderOverrides)
+    }
 
     fun enter(onFinished: () -> Unit = {}) = account.enter { onboarded ->
         if (onboarded) navigation.main(Tab.Home) else navigation.show(Screen.Setup(1))
         onFinished()
     }
 
+    suspend fun revealAfterEnter() {
+        val started = android.os.SystemClock.elapsedRealtime()
+        val ready = CompletableDeferred<Unit>()
+        enter { ready.complete(Unit) }
+        withTimeoutOrNull(8_000) { ready.await() }
+        val remain = 500 - (android.os.SystemClock.elapsedRealtime() - started)
+        if (remain > 0) delay(remain)
+        splashVisible = false
+    }
+
     fun enterFromWelcome() {
         if (accountState.busy) return
         splashVisible = true
-        uiScope.launch {
-            delay(700)
-            enter { splashVisible = false }
-            delay(3000)
-            splashVisible = false
-        }
+        uiScope.launch { revealAfterEnter() }
     }
 
     fun unavailable(page: Screen, message: String) {
@@ -62,12 +106,12 @@ internal fun AppRoot(
         navigation.main()
     }
 
-    fun loadTab(tab: Tab) {
+    fun loadTab(tab: Tab, force: Boolean) {
         when (tab) {
-            Tab.Home -> competitions.loadHome()
-            Tab.Discover -> competitions.loadDiscovery()
-            Tab.Mentors -> mentors.loadList()
-            Tab.Clubs -> clubs.loadList()
+            Tab.Home -> if (force) competitions.refreshHome() else competitions.ensureHome()
+            Tab.Discover -> if (force) competitions.refreshDiscovery() else competitions.ensureDiscovery()
+            Tab.Mentors -> if (force) mentors.refreshList() else mentors.ensureList()
+            Tab.Clubs -> if (force) clubs.refreshList() else clubs.ensureList()
             Tab.Profile -> Unit
         }
     }
@@ -77,19 +121,17 @@ internal fun AppRoot(
     }
 
     LaunchedEffect(Unit) {
-        delay(1150)
         if (account.hasSession) {
-            enter { splashVisible = false }
-            delay(3000)
-            splashVisible = false
+            revealAfterEnter()
         } else {
+            delay(600)
             splashVisible = false
         }
     }
     LaunchedEffect(screen, state.tab) {
         focus.clearFocus()
         when (screen) {
-            Screen.Main -> loadTab(state.tab)
+            Screen.Main -> loadTab(state.tab, force = false)
             is Screen.Setup -> if (screen.step == 2) account.loadSetupEvents()
             is Screen.Event -> competitions.loadDetail(screen.id, force = true) { unavailable(screen, "赛事不存在或已下架") }
             is Screen.MentorInfo -> mentors.loadDetail(screen.id, force = true) { unavailable(screen, "导师资料已下架") }
@@ -121,7 +163,7 @@ internal fun AppRoot(
     ) { insets ->
         AnimatedContent(
             targetState = screen,
-            modifier = Modifier.fillMaxSize().padding(insets).consumeWindowInsets(insets).imePadding(),
+            modifier = Modifier.fillMaxSize().padding(insets).consumeWindowInsets(insets),
             transitionSpec = { pageTransition(targetState.depth >= initialState.depth) },
             label = "Screen navigation",
         ) { page ->
@@ -129,19 +171,27 @@ internal fun AppRoot(
             when (page) {
                 Screen.Main -> MainScreen(
                     state.tab, accountState, competitions, mentors, clubs,
-                    onTab = { if (it == state.tab) loadTab(it) else navigation.main(it) },
+                    onTab = { if (it == state.tab) loadTab(it, force = true) else navigation.main(it) },
                     onOpen = navigation::show,
                     onManageSubscriptions = {
                         account.resetSetup()
                         navigation.show(Screen.Setup(if (accountState.user?.college == null) 1 else 2, editing = true))
                     },
-                    onToggleSubscription = account::toggleSubscription,
+                    onToggleSubscription = { id ->
+                        val subscribing = id !in accountState.subscriptions
+                        if (!subscribing) competitions.dropHome(id)
+                        account.toggleSubscription(id) { ok ->
+                            if (ok && subscribing) competitions.refreshHome()
+                            if (!ok) competitions.refreshHome()
+                        }
+                    },
                     onToggleMentorFollow = account::toggleMentorFollow,
                     onToggleClubFollow = account::toggleClubFollow,
                     onLogout = { account.logout { navigation.show(Screen.Welcome) } },
+                    onReminderDays = account::setReminderLeadDays,
                     modifier = modifier,
                 )
-                else -> Box(modifier.navigationBarsPadding()) {
+                else -> Box(modifier.navigationBarsPadding().imePadding()) {
                     when (page) {
                         Screen.Welcome -> WelcomeScreen(busy, ::enterFromWelcome)
                         is Screen.Setup -> SetupScreen(
@@ -162,6 +212,10 @@ internal fun AppRoot(
                                 toggleSubscription = { account.toggleSubscription(page.id) },
                                 feedback = { navigation.show(Screen.Feedback(it)) },
                                 notify = container::notify,
+                                reminderDays = accountState.reminderOverrides[page.id] ?: accountState.reminderLeadDays,
+                                reminderFollowsDefault = page.id !in accountState.reminderOverrides,
+                                onReminderDays = { account.setReminderOverride(page.id, it) },
+                                onUseDefaultReminder = { account.setReminderOverride(page.id, null) },
                             )
                         }
                         is Screen.MentorInfo -> {

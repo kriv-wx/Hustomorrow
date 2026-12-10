@@ -41,4 +41,25 @@ class SessionStore(context: Context) {
     fun finishOnboarding() {
         prefs.edit { putBoolean("onboarded", true) }
     }
+
+    /** -1 关闭，0 截止当天，1–30 为提前天数。 */
+    fun reminderLeadDays(): Int = prefs.getInt("reminder_lead_days", 1).coerceIn(-1, 30)
+
+    fun setReminderLeadDays(days: Int) {
+        prefs.edit { putInt("reminder_lead_days", days.coerceIn(-1, 30)) }
+    }
+
+    fun reminderOverrides(): Map<Long, Int> =
+        prefs.getStringSet("reminder_overrides", emptySet()).orEmpty().mapNotNull { raw ->
+            val parts = raw.split(":")
+            val id = parts.getOrNull(0)?.toLongOrNull() ?: return@mapNotNull null
+            val days = parts.getOrNull(1)?.toIntOrNull() ?: return@mapNotNull null
+            id to days.coerceIn(-1, 30)
+        }.toMap()
+
+    fun setReminderOverride(id: Long, days: Int?) {
+        val next = reminderOverrides().toMutableMap()
+        if (days == null) next.remove(id) else next[id] = days.coerceIn(-1, 30)
+        prefs.edit { putStringSet("reminder_overrides", next.map { "${it.key}:${it.value}" }.toSet()) }
+    }
 }
