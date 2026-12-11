@@ -18,6 +18,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -126,9 +127,14 @@ fun MentorSearchScreen(
                     fontSize = 12.sp,
                 )
             }
-            items(account.options.colleges, key = { "college-$it" }) { college ->
-                CollegeChoiceRow(college) {
-                    vm.search(query = "", college = college)
+            itemsIndexed(
+                account.options.colleges,
+                key = { _, college -> "college-$college" },
+            ) { index, college ->
+                Box(Modifier.staggeredReveal(index, college)) {
+                    CollegeChoiceRow(college) {
+                        vm.search(query = "", college = college)
+                    }
                 }
             }
             item(key = "college-end") { EndOfListHint() }
@@ -148,12 +154,13 @@ fun MentorSearchScreen(
                     Text(filter.college.orEmpty(), color = Brown, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
-            items(list.items, key = { it.id }) { mentor ->
+            itemsIndexed(list.items, key = { _, mentor -> mentor.id }) { index, mentor ->
                 RowCard(
                     mentor.name, listOfNotNull(mentor.college, mentor.research_direction?.takeIf { it.isNotBlank() }).joinToString("\n"),
                     leading = { MentorAvatar(mentor.name, 50.dp) },
                     onClick = { open(mentor.id) }, minHeight = 106.dp,
-                    modifier = Modifier.animateItem(),
+                    modifier = Modifier.animateItem()
+                        .staggeredReveal(index, mentor.id),
                     bookmark = {
                         BookmarkToggle(
                             checked = mentor.id in account.followedMentorIds,
@@ -338,10 +345,11 @@ fun ClubsScreen(
                 )
             }
         }
-        items(list.items, key = { it.id }) { club ->
+        itemsIndexed(list.items, key = { _, club -> club.id }) { index, club ->
             RowCard(
                 club.name, "${club.category} · ${club.college}", { ClubLogo(club, load = vm::loadLogo) }, { open(club) },
-                modifier = Modifier.animateItem(),
+                modifier = Modifier.animateItem()
+                    .staggeredReveal(index, club.id),
                 bookmark = {
                     BookmarkToggle(
                         checked = club.id in account.followedClubIds,
@@ -612,14 +620,22 @@ fun SettingsScreen(
 
 @Composable
 private fun ProfileSectionLabel(text: String) {
-    Text(
-        text,
-        Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
-        color = Muted,
-        fontSize = 12.sp,
-        fontWeight = FontWeight.Medium,
-        letterSpacing = 0.6.sp,
-    )
+    Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
+        Text(
+            text,
+            color = Muted,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = 0.6.sp,
+        )
+        Spacer(Modifier.height(4.dp))
+        Box(
+            Modifier.offset(x = -ScreenPadding)
+                .width(96.dp + ScreenPadding)
+                .height(1.dp)
+                .background(Edge)
+        )
+    }
 }
 
 @Composable

@@ -24,6 +24,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,7 +56,26 @@ fun TeamDashboardScreen(
         ?: board.teams.firstOrNull { it.id == teamId }
 
     Column(Modifier.fillMaxSize().background(Cream)) {
-        DetailBar("队伍看板", back)
+        Column(
+            Modifier.fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(listOf(SoftGold, Cream))
+                )
+                .statusBarsPadding()
+                .padding(bottom = 12.dp),
+        ) {
+            DetailBar("队伍看板", back)
+            team?.let {
+                Text(
+                    it.competition_title,
+                    Modifier.padding(horizontal = ScreenPadding),
+                    color = Brown,
+                    fontSize = 15.sp,
+                    lineHeight = 21.sp,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
+        }
         when {
             team == null && board.teamDashboardLoading -> {
                 Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
@@ -72,13 +92,6 @@ fun TeamDashboardScreen(
                         .padding(horizontal = ScreenPadding).padding(top = 6.dp, bottom = 20.dp),
                     verticalArrangement = Arrangement.spacedBy(13.dp),
                 ) {
-                    Text(
-                        team.competition_title,
-                        color = Ink,
-                        fontSize = 25.sp,
-                        lineHeight = 33.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             team.name,
@@ -129,11 +142,7 @@ fun TeamDashboardScreen(
                             fontWeight = FontWeight.Bold,
                         )
                     }
-                    DashboardSection(
-                        title = "队伍宣言",
-                        subtitle = if (team.is_owner) "仅队长可编辑" else null,
-                        action = null,
-                    ) {
+                    DashboardTextSection("队伍宣言") {
                         Text(
                             team.declaration.ifBlank { "队长还没有填写队伍宣言" },
                             color = Ink,
@@ -141,11 +150,7 @@ fun TeamDashboardScreen(
                             lineHeight = 22.sp,
                         )
                     }
-                    DashboardSection(
-                        title = "队群",
-                        subtitle = if (team.is_owner) "队长可管理队伍联系方式" else null,
-                        action = null,
-                    ) {
+                    DashboardTextSection("队群") {
                         if (team.contacts.isEmpty()) {
                             Text("队长暂未填写队群信息", color = Muted, fontSize = 12.sp)
                         } else {
@@ -217,7 +222,8 @@ fun TeamDashboardScreen(
                     if (team.is_owner) {
                         OutlinedButton(
                             onClick = { confirmDissolve = true },
-                            modifier = Modifier.weight(0.8f),
+                            modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
                         ) {
                             Text(
                                 "解散队伍",
@@ -228,7 +234,8 @@ fun TeamDashboardScreen(
                     } else {
                         OutlinedButton(
                             onClick = { confirmLeave = true },
-                            modifier = Modifier.weight(if (recruitmentId == null) 1f else 0.8f),
+                            modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
                         ) {
                             Text("退出队伍", color = MaterialTheme.colorScheme.error)
                         }
@@ -518,30 +525,15 @@ fun TeamDashboardScreen(
 }
 
 @Composable
-private fun DashboardSection(
+private fun DashboardTextSection(
     title: String,
-    subtitle: String?,
-    action: (@Composable () -> Unit)?,
     content: @Composable () -> Unit,
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = Paper,
-        shape = RoundedCornerShape(16.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Edge),
+    Column(
+        Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(
-            Modifier.fillMaxWidth().padding(13.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(title, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    subtitle?.let { Text(it, color = Muted, fontSize = 10.sp) }
-                }
-                action?.invoke()
-            }
-            content()
-        }
+        FormTitle(title)
+        content()
     }
 }

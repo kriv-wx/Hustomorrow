@@ -99,7 +99,7 @@ fun SearchFilterBar(
             Spacer(Modifier.width(8.dp))
             Box(Modifier.weight(1f)) {
                 if (query.isEmpty()) {
-                    Text(placeholder, color = Muted, fontSize = 14.sp)
+                    Text(placeholder, color = Muted, fontSize = 12.sp)
                 }
                 BasicTextField(
                     value = query,

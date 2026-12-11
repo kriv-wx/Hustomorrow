@@ -21,6 +21,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -146,7 +147,33 @@ fun ExperienceDetailScreen(
         .firstOrNull { it.id == postId }
 
     Column(Modifier.fillMaxSize().background(Cream)) {
-        DetailBar("经验分享", back)
+        Column(
+            Modifier.fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(listOf(SoftGold, Cream))
+                )
+                .statusBarsPadding()
+                .padding(bottom = 12.dp),
+        ) {
+            DetailBar("经验分享", back)
+            post?.let {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = ScreenPadding),
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        it.title,
+                        Modifier.weight(1f),
+                        color = Ink,
+                        fontSize = 26.sp,
+                        lineHeight = 34.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    ExperienceStatusPill(it.status)
+                }
+            }
+        }
         when {
             post == null && (board.mineLoading || board.experiencesLoading) -> {
                 Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
@@ -160,21 +187,6 @@ fun ExperienceDetailScreen(
                         .padding(horizontal = ScreenPadding).padding(top = 8.dp, bottom = 22.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.Top,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Text(
-                            post.title,
-                            Modifier.weight(1f),
-                            color = Ink,
-                            fontSize = 26.sp,
-                            lineHeight = 34.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        ExperienceStatusPill(post.status)
-                    }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(9.dp),

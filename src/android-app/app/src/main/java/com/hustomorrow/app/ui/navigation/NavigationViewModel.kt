@@ -8,11 +8,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 enum class Tab(val label: String) {
-    Discover("赛事"), Mentors("导师"), Explore("发现"), Clubs("组织"), Home("首页"),
+    Discover("赛事"), Mentors("导师"), Explore("发现"), Clubs("组织"), Home("我的"),
 }
 
 sealed interface Screen {
     data object Welcome : Screen
+    data object Tutorial : Screen
+    data object TutorialReview : Screen
     data object Main : Screen
     data class Setup(val step: Int, val editing: Boolean = false) : Screen
     data class Event(val id: Long) : Screen

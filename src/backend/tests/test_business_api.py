@@ -715,7 +715,7 @@ def test_team_recruitment_lifecycle(client) -> None:
                 {"type": "wechat", "value": "applicant-wechat"},
             ],
             "self_intro": "希望参与后端开发并完成完整原型",
-            "available_time": "每周 10 小时",
+                "available_time": "8",
             "skills": ["Python", "FastAPI", "PostgreSQL"],
             "save_as_draft": True,
         },

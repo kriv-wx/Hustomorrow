@@ -18,6 +18,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -29,7 +30,7 @@ import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -97,7 +98,7 @@ fun AppNavigation(tab: Tab, onSelect: (Tab) -> Unit) {
                                 Tab.Mentors -> if (tab == target) Icons.Rounded.School else Icons.Outlined.School
                                 Tab.Clubs -> if (tab == target) Icons.Rounded.Groups else Icons.Outlined.Groups
                                 Tab.Explore -> if (tab == target) Icons.Rounded.Explore else Icons.Outlined.Explore
-                                Tab.Home -> if (tab == target) Icons.Rounded.Home else Icons.Outlined.Home
+                                Tab.Home -> if (tab == target) Icons.Rounded.AccountCircle else Icons.Outlined.PersonOutline
                             },
                             selected = tab == target,
                             onClick = { onSelect(target) },
@@ -252,6 +253,7 @@ fun MainScreen(
     onTab: (Tab) -> Unit,
     onOpen: (Screen) -> Unit,
     onCreateTeam: () -> Unit,
+    onCreateTeamWorkspace: () -> Unit,
     onCreateResume: () -> Unit,
     onEditTeam: (Long) -> Unit,
     onOpenTeamDashboard: (Long) -> Unit,
@@ -296,6 +298,7 @@ fun MainScreen(
                             openMentor = { onOpen(Screen.MentorInfo(it.id)) },
                             manageTeams = { onTab(Tab.Clubs) },
                             browseTeams = { onTab(Tab.Explore) },
+                            createTeamWorkspace = onCreateTeamWorkspace,
                             manageMentors = { onTab(Tab.Mentors) },
                             toggleClubFollow = onToggleClubFollow,
                             toggleMentorFollow = onToggleMentorFollow,
@@ -361,6 +364,7 @@ private fun HomeScreen(
     openMentor: (com.hustomorrow.app.data.Mentor) -> Unit,
     manageTeams: () -> Unit,
     browseTeams: () -> Unit,
+    createTeamWorkspace: () -> Unit,
     manageMentors: () -> Unit,
     toggleClubFollow: (Long) -> Unit,
     toggleMentorFollow: (Long) -> Unit,
@@ -433,7 +437,7 @@ private fun HomeScreen(
                 )
             }
         }
-        item { SectionTitle("我的队伍") }
+        item { SectionHeaderAction("我的队伍", "创建", createTeamWorkspace) }
         if (teamBoardState.teamsLoading && teamBoardState.teams.isEmpty()) {
             item { Loading() }
         } else if (teamBoardState.teamsError != null && teamBoardState.teams.isEmpty()) {
@@ -450,11 +454,12 @@ private fun HomeScreen(
                 }
             }
         } else {
-            items(myTeams, key = { "my-team-${it.id}" }) { team ->
+            itemsIndexed(myTeams, key = { _, team -> "my-team-${team.id}" }) { index, team ->
                 HomeTeamSummaryCard(
                     team = team,
                     onOpen = { openTeam(team.id) },
-                    modifier = Modifier.animateItem(),
+                    modifier = Modifier.animateItem()
+                        .staggeredReveal(index, team.id),
                 )
             }
         }
@@ -467,8 +472,15 @@ private fun HomeScreen(
         if (featured != null) item {
             FeaturedEvent(featured) { openEvent(featured.id) }
         }
-        items(list.items.filter { it.id != featured?.id }, key = { "subscribed-${it.id}" }) {
-            EventRow(it, it.deadlineLabel(), Modifier.animateItem()) { openEvent(it.id) }
+        itemsIndexed(
+            list.items.filter { it.id != featured?.id },
+            key = { _, event -> "subscribed-${event.id}" },
+        ) { index, event ->
+            EventRow(
+                event,
+                event.deadlineLabel(),
+                Modifier.animateItem().staggeredReveal(index, event.id),
+            ) { openEvent(event.id) }
         }
         pageFooter(list, "", listState, vm::moreHome, showEndHint = false)
         item {
@@ -479,13 +491,17 @@ private fun HomeScreen(
                 HomeEmpty("还没有关注组织", "到组织页查看校园创新组织和研究方向。", "浏览组织", manageTeams)
             }
         } else {
-            items(account.followedClubs.take(3), key = { "followed-club-${it.id}" }) { club ->
+            itemsIndexed(
+                account.followedClubs.take(3),
+                key = { _, club -> "followed-club-${club.id}" },
+            ) { index, club ->
                 RowCard(
                     club.name,
                     "${club.category} · ${club.college}",
                     { IconTile(Icons.Rounded.Groups) },
                     { openClub(club) },
-                    modifier = Modifier.animateItem(),
+                    modifier = Modifier.animateItem()
+                        .staggeredReveal(index, club.id),
                     bookmark = {
                         BookmarkToggle(
                             checked = true,
@@ -507,7 +523,10 @@ private fun HomeScreen(
                 HomeEmpty("还没有关注导师", "按姓名、研究方向或学院找到适合的老师。", "去找导师", manageMentors)
             }
         } else {
-            items(account.followedMentors.take(3), key = { "followed-mentor-${it.id}" }) { mentor ->
+            itemsIndexed(
+                account.followedMentors.take(3),
+                key = { _, mentor -> "followed-mentor-${mentor.id}" },
+            ) { index, mentor ->
                 RowCard(
                     mentor.name,
                     listOfNotNull(
@@ -516,7 +535,8 @@ private fun HomeScreen(
                     ).joinToString("\n"),
                     { MentorAvatar(mentor.name, 50.dp) },
                     { openMentor(mentor) },
-                    modifier = Modifier.animateItem(),
+                    modifier = Modifier.animateItem()
+                        .staggeredReveal(index, mentor.id),
                     bookmark = {
                         BookmarkToggle(
                             checked = true,
@@ -968,12 +988,13 @@ private fun DiscoverScreen(
                 )
             }
         }
-        items(discovery.items, key = { it.id }) { event ->
+        itemsIndexed(discovery.items, key = { _, event -> event.id }) { index, event ->
             SubscribableEventRow(
                 event = event,
                 subscribed = event.id in account.subscriptions,
                 onToggleSubscription = { toggleSubscription(event.id) },
-                modifier = Modifier.animateItem(),
+                modifier = Modifier.animateItem()
+                    .staggeredReveal(index, event.id),
             ) { open(event.id) }
         }
             pageFooter(discovery, "没有符合条件的赛事", listState, vm::moreDiscovery)

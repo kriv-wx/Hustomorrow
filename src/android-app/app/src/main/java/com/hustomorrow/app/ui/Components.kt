@@ -106,7 +106,15 @@ fun Caption(text: String) {
 
 @Composable
 fun SectionTitle(text: String) {
-    Text(text, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Text(text, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
+        Box(
+            Modifier.offset(x = -ScreenPadding)
+                .width(108.dp + ScreenPadding)
+                .height(1.dp)
+                .background(Edge)
+        )
+    }
 }
 
 @Composable
@@ -301,7 +309,7 @@ fun SearchField(query: String, placeholder: String, onChange: (String) -> Unit) 
                 Icon(Icons.Rounded.Search, null, Modifier.size(21.dp), tint = Gold)
                 Spacer(Modifier.width(9.dp))
                 Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) Text(placeholder, color = Muted, fontSize = 14.sp)
+                    if (query.isEmpty()) Text(placeholder, color = Muted, fontSize = 12.sp)
                     inner()
                 }
                 if (query.isNotEmpty()) IconButton(onClick = { onChange("") }) {

@@ -42,6 +42,12 @@ class SessionStore(context: Context) {
         prefs.edit { putBoolean("onboarded", true) }
     }
 
+    fun hasSeenTutorial() = prefs.getBoolean("tutorial_seen", false)
+
+    fun finishTutorial() {
+        prefs.edit { putBoolean("tutorial_seen", true) }
+    }
+
     fun isDarkMode() = prefs.getBoolean("dark_mode", false)
 
     fun setDarkMode(enabled: Boolean) {

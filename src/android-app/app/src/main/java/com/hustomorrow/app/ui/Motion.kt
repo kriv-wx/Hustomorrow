@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -33,6 +34,8 @@ import com.hustomorrow.app.ui.navigation.Screen
 internal val Screen.depth: Int
     get() = when (this) {
         Screen.Welcome -> 0
+        Screen.Tutorial -> 1
+        Screen.TutorialReview -> 4
         is Screen.Setup -> if (editing) 4 else step
         Screen.Main -> 3
         is Screen.Feedback -> 5
@@ -95,6 +98,38 @@ internal fun Modifier.reveal(delayMillis: Int = 0): Modifier {
     )
     return graphicsLayer {
         alpha = progress
-        translationY = (1f - progress) * 12.dp.toPx()
+        translationY = (1f - progress) * 16.dp.toPx()
+        val scale = 0.95f + progress * 0.05f
+        scaleX = scale
+        scaleY = scale
+        transformOrigin = TransformOrigin(0.5f, 0.15f)
+    }
+}
+
+@Composable
+internal fun Modifier.staggeredReveal(
+    index: Int,
+    key: Any? = null,
+    delayStepMillis: Int = 28,
+): Modifier {
+    var visible by remember(key) { mutableStateOf(false) }
+    LaunchedEffect(key) { visible = true }
+    val delay = minOf(index, 4) * delayStepMillis
+    val progress by animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = tween(
+            durationMillis = 320,
+            delayMillis = delay,
+            easing = FastOutSlowInEasing,
+        ),
+        label = "Staggered card spread",
+    )
+    return graphicsLayer {
+        alpha = progress
+        translationY = (1f - progress) * 18.dp.toPx()
+        val scale = 0.95f + progress * 0.05f
+        scaleX = scale
+        scaleY = scale
+        transformOrigin = TransformOrigin(0.5f, 0.08f)
     }
 }

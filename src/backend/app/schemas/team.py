@@ -106,7 +106,7 @@ class TeamApplicationResume(BaseModel):
     contact_value: str = Field(min_length=2, max_length=100)
     contacts: list[TeamContact] = Field(default_factory=list, max_length=8)
     self_intro: str = Field(min_length=2, max_length=1000)
-    available_time: str = Field(min_length=2, max_length=200)
+    available_time: str = Field(min_length=1, max_length=200)
     skills: list[str] = Field(default_factory=list, max_length=20)
 
 

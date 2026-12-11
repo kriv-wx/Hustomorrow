@@ -1,6 +1,7 @@
 package com.hustomorrow.app.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -8,17 +9,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.hustomorrow.app.R
 import com.hustomorrow.app.ui.theme.*
 
 @Composable
@@ -54,12 +55,10 @@ fun NotificationCenterScreen(
                                 Modifier.size(36.dp).background(SoftGold, CircleShape),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(
-                                    if (item.kind == NotificationKind.Event) Icons.Rounded.EmojiEvents
-                                    else Icons.Rounded.Groups,
-                                    null,
-                                    Modifier.size(19.dp),
-                                    tint = Brown,
+                                Image(
+                                    painter = painterResource(R.drawable.ginkgo),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(24.dp),
                                 )
                             }
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {

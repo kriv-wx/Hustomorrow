@@ -18,6 +18,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -232,11 +233,13 @@ fun TeamBoardScreen(
                     } else if (visible.isEmpty()) {
                         item { InlineState("没有符合条件的队伍") }
                     } else {
-                        items(visible, key = { "team-${it.id}" }) { post ->
+                        itemsIndexed(visible, key = { _, post -> "team-${post.id}" }) { index, post ->
                             TeamRecruitmentCard(
                                 post = post,
                                 onOpen = { openTeamDetail(post.id) },
-                                modifier = Modifier.padding(horizontal = ScreenPadding).animateItem(),
+                                modifier = Modifier.padding(horizontal = ScreenPadding)
+                                    .animateItem()
+                                    .staggeredReveal(index, post.id),
                             )
                         }
                     }
@@ -262,11 +265,16 @@ fun TeamBoardScreen(
                     } else if (visibleResumes.isEmpty()) {
                         item { InlineState("暂时没有公开简历") }
                     } else {
-                        items(visibleResumes, key = { "resume-${it.id}" }) { resume ->
+                        itemsIndexed(
+                            visibleResumes,
+                            key = { _, resume -> "resume-${resume.id}" },
+                        ) { index, resume ->
                             ResumeSummaryCard(
                                 resume = resume,
                                 onOpen = { openResumeDetail(resume.id) },
-                                modifier = Modifier.padding(horizontal = ScreenPadding).animateItem(),
+                                modifier = Modifier.padding(horizontal = ScreenPadding)
+                                    .animateItem()
+                                    .staggeredReveal(index, resume.id),
                             )
                         }
                     }
@@ -291,13 +299,18 @@ fun TeamBoardScreen(
                     } else if (visibleExperiences.isEmpty()) {
                         item { InlineState("还没有经验分享") }
                     } else {
-                        items(visibleExperiences, key = { "experience-${it.id}" }) { post ->
+                        itemsIndexed(
+                            visibleExperiences,
+                            key = { _, post -> "experience-${post.id}" },
+                        ) { index, post ->
                             ExperienceCard(
                                 post = post,
                                 likeBusy = board.experienceLikeBusyId == post.id,
                                 open = { openExperience(post.id) },
                                 toggleLike = { vm.toggleExperienceLike(post.id) },
-                                modifier = Modifier.padding(horizontal = ScreenPadding).animateItem(),
+                                modifier = Modifier.padding(horizontal = ScreenPadding)
+                                    .animateItem()
+                                    .staggeredReveal(index, post.id),
                             )
                         }
                     }
@@ -1276,7 +1289,7 @@ private fun TeamResponseDialog(
                             selectedRoleKey.isBlank() -> "请选择申请岗位"
                             resumeMode == "existing" && selectedResumeId == null -> "请选择一份个人简历"
                             resumeMode == "new" && profileText.trim().length < 2 -> "请填写个人信息、技能经历与自我介绍"
-                            resumeMode == "new" && availableTime.trim().length < 2 -> "请填写可投入时间"
+                            resumeMode == "new" && availableTime.isBlank() -> "请填写可投入时间"
                             resumeMode == "new" && contactValue.trim().length < 2 -> "请填写联系方式"
                             else -> null
                         }
@@ -1294,7 +1307,7 @@ private fun TeamResponseDialog(
                                         contact_type = contactType,
                                         contact_value = contactValue.trim(),
                                         self_intro = profileText.trim(),
-                                        available_time = availableTime.trim(),
+                                        available_time = normalizeAvailableTime(availableTime),
                                         skills = skills.toList(),
                                     ),
                                     publish_resume = publishResume,
@@ -1601,7 +1614,22 @@ fun TeamDetailScreen(
         if (responding) vm.loadMine()
     }
     Column(Modifier.fillMaxSize().background(Cream)) {
-        DetailBar("队伍详情", back)
+        Column(
+            Modifier.fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(listOf(SoftGold, Cream))
+                )
+                .statusBarsPadding()
+                .padding(bottom = 12.dp),
+        ) {
+            DetailBar("队伍详情", back)
+            post?.let {
+                TeamDetailHeader(
+                    it,
+                    modifier = Modifier.padding(horizontal = ScreenPadding),
+                )
+            }
+        }
         when {
             post == null && board.detailLoading -> Box(Modifier.fillMaxWidth().padding(20.dp)) { Loading() }
             post == null && board.detailError != null -> InlineState(board.detailError!!) { vm.loadDetail(teamId) }
@@ -1612,7 +1640,7 @@ fun TeamDetailScreen(
                         .padding(horizontal = ScreenPadding).padding(top = 4.dp, bottom = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    TeamDetailHeader(post)
+                    TeamDetailDeadline(post)
                     TeamDetailOwner(post)
                     ContactCapsules(post.contacts, post.contact_type, post.contact_value)
                     SectionTitle("队伍介绍")
@@ -1635,10 +1663,24 @@ fun TeamDetailScreen(
                     }
                     HorizontalDivider(color = Edge)
                     if (post.is_owner) {
-                        TextButton(
+                        OutlinedButton(
                             onClick = { confirmDelete = true },
-                            modifier = Modifier.align(Alignment.CenterHorizontally),
+                            modifier = Modifier.align(Alignment.CenterHorizontally)
+                                .widthIn(min = 148.dp)
+                                .heightIn(min = 46.dp),
+                            border = androidx.compose.foundation.BorderStroke(
+                                1.dp,
+                                MaterialTheme.colorScheme.error,
+                            ),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 9.dp),
                         ) {
+                            Icon(
+                                Icons.Rounded.Delete,
+                                null,
+                                Modifier.size(17.dp),
+                                tint = MaterialTheme.colorScheme.error,
+                            )
+                            Spacer(Modifier.width(6.dp))
                             Text("删除招募", color = MaterialTheme.colorScheme.error)
                         }
                     }
@@ -2076,7 +2118,7 @@ private fun TeamApplicationSheet(
                             error = when {
                                 selectedRoleKey.isBlank() -> "请选择申请岗位"
                                 profileText.trim().length < 2 -> "请填写个人信息与经历"
-                                availableTime.trim().length < 2 -> "请填写可投入时间"
+                                availableTime.isBlank() -> "请填写可投入时间"
                                 contactValue.trim().length < 2 -> "请填写联系方式"
                                 else -> null
                             }
@@ -2089,7 +2131,7 @@ private fun TeamApplicationSheet(
                                             contact_type = contactType,
                                             contact_value = contactValue.trim(),
                                             self_intro = profileText.trim(),
-                                            available_time = availableTime.trim(),
+                                            available_time = normalizeAvailableTime(availableTime),
                                             skills = skills.toList(),
                                         ),
                                         publish_resume = publishResume,
@@ -2107,7 +2149,10 @@ private fun TeamApplicationSheet(
 }
 
 @Composable
-private fun TeamDetailHeader(post: TeamRecruitment) {
+private fun TeamDetailHeader(
+    post: TeamRecruitment,
+    modifier: Modifier = Modifier,
+) {
     val applicationStatus = when (post.my_response_status) {
         "accepted" -> TeamCardStatus("已通过", Color(0xFFE4F4E9), Color(0xFF267A45))
         "rejected" -> TeamCardStatus("已拒绝", Color(0xFFFBE8E4), Color(0xFFB13D32))
@@ -2120,11 +2165,33 @@ private fun TeamDetailHeader(post: TeamRecruitment) {
         post.is_full || post.status == "full" -> TeamCardStatus("已满员", Color(0xFFF6E6D4), Color(0xFF8A4C17))
         else -> TeamCardStatus("招募中", Color(0xFFFFF1CC), Color(0xFF77521B))
     }
-    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(post.competition_title, Modifier.weight(1f), color = Ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Column(
+                Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Text(
+                    post.competition_title,
+                    color = Brown,
+                    fontSize = 14.sp,
+                    lineHeight = 19.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    post.team_name,
+                    color = Ink,
+                    fontSize = 25.sp,
+                    lineHeight = 32.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             Box(
-                Modifier.padding(horizontal = 9.dp).width(1.dp).heightIn(min = 58.dp)
+                Modifier.padding(horizontal = 9.dp).width(1.dp).heightIn(min = 76.dp)
                     .background(Edge)
             )
             Column(
@@ -2158,15 +2225,19 @@ private fun TeamDetailHeader(post: TeamRecruitment) {
                 )
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text(deadlineDateLabel(post.recruitment_deadline), color = Muted, fontSize = 12.sp)
-            Text(
-                deadlineLabel(post.recruitment_deadline, post.is_expired),
-                color = if (post.is_expired) MaterialTheme.colorScheme.error else Brown,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-            )
-        }
+    }
+}
+
+@Composable
+private fun TeamDetailDeadline(post: TeamRecruitment) {
+    Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        Text(deadlineDateLabel(post.recruitment_deadline), color = Muted, fontSize = 12.sp)
+        Text(
+            deadlineLabel(post.recruitment_deadline, post.is_expired),
+            color = if (post.is_expired) MaterialTheme.colorScheme.error else Brown,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
 
@@ -2412,7 +2483,7 @@ fun ResumeEditorScreen(
                 contactValue = firstContact.value,
                 contacts = normalizedContacts,
                 selfIntro = profileText.trim(),
-                availableTime = availableTime.trim(),
+                availableTime = normalizeAvailableTime(availableTime),
                 skills = skills.toList(),
                 saveAsDraft = saveAsDraft,
             ),
@@ -2553,7 +2624,7 @@ fun ResumeEditorScreen(
                     ResumeDraftPreview(
                         competitionTitle = competitionTitle,
                         profileText = profileText,
-                        availableTime = availableTime,
+                        availableTime = normalizeAvailableTime(availableTime),
                         skills = skills.toList(),
                         contacts = contactDrafts.toList(),
                         ownerName = ownerName,
@@ -2650,7 +2721,26 @@ fun ResumeDetailScreen(
             it.roles.any { role -> !role.is_full }
     }
     Column(Modifier.fillMaxSize().background(Cream)) {
-        DetailBar("简历详情", back)
+        Column(
+            Modifier.fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(listOf(SoftGold, Cream))
+                )
+                .statusBarsPadding()
+                .padding(bottom = 12.dp),
+        ) {
+            DetailBar("简历详情", back)
+            resume?.let {
+                Text(
+                    it.competition_title,
+                    Modifier.padding(horizontal = ScreenPadding),
+                    color = Ink,
+                    fontSize = 24.sp,
+                    lineHeight = 31.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
         if (resume == null) {
             InlineState("简历不存在或已关闭")
         } else {
@@ -2659,7 +2749,6 @@ fun ResumeDetailScreen(
                     .padding(horizontal = ScreenPadding).padding(bottom = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(13.dp),
             ) {
-                Text(resume.competition_title, color = Ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 OwnerNameCard(
                     nickname = resume.owner.nickname ?: "同学",
                     college = resume.owner.college ?: "学院未填写",
@@ -2668,7 +2757,7 @@ fun ResumeDetailScreen(
                     avatarData = resume.owner.avatar_data,
                 )
                 ContactCapsules(resume.contacts, resume.contact_type, resume.contact_value)
-                FormTitle("个人信息、技能与自我介绍")
+                FormTitle("个人信息")
                 Text(resumeDisplayText(resume), color = Ink, fontSize = 14.sp, lineHeight = 21.sp)
                 FormTitle("可投入时间")
                 Text(resume.available_time, color = Ink, fontSize = 14.sp)
@@ -2863,7 +2952,6 @@ fun DiscoveryMineScreen(
     vm: TeamBoardViewModel,
     back: () -> Unit,
     openTeam: (Long) -> Unit,
-    createTeam: () -> Unit,
     openResume: (Long) -> Unit,
     editResume: (Long) -> Unit,
     editTeam: (Long) -> Unit,
@@ -2881,7 +2969,7 @@ fun DiscoveryMineScreen(
         vm.loadMine()
         vm.refreshTeams()
     }
-    val postedTeams = board.teams
+    val postedRecruitments = board.items.filter { it.is_owner }
     val appliedTeams = board.items.filter { it.my_response_id != null }
     val incomingCount = board.incomingApplications.count { it.status == "pending" } +
         board.resumeInvitations.count { it.status == "pending" }
@@ -2893,7 +2981,7 @@ fun DiscoveryMineScreen(
             verticalArrangement = Arrangement.spacedBy(9.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DiscoverySectionButton("我的队伍 ${postedTeams.size}", section == "teams", Modifier.weight(1f)) { vm.selectMineSection("teams") }
+                DiscoverySectionButton("发布的招募 ${postedRecruitments.size}", section == "teams", Modifier.weight(1f)) { vm.selectMineSection("teams") }
                 DiscoverySectionButton("发布的简历 ${board.myResumes.size}", section == "resumes", Modifier.weight(1f)) { vm.selectMineSection("resumes") }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2908,32 +2996,27 @@ fun DiscoveryMineScreen(
             when {
                 board.mineLoading && section in listOf("resumes", "incoming") -> Loading()
                 section == "teams" -> {
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text("我的队伍", Modifier.weight(1f), color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                        Button(onClick = createTeam) {
-                            Icon(Icons.Rounded.Add, null, Modifier.size(16.dp))
-                            Text("创建+")
-                        }
-                    }
-                    if (board.teamsLoading && postedTeams.isEmpty()) {
+                    if (board.loading && postedRecruitments.isEmpty()) {
                         Loading()
                     } else {
-                        postedTeams.forEach { team ->
-                            TeamInfoSummaryCard(team, { openTeam(team.id) })
+                        postedRecruitments.forEachIndexed { index, recruitment ->
+                            TeamRecruitmentCard(
+                                recruitment,
+                                { openTeam(recruitment.id) },
+                                Modifier.staggeredReveal(index, recruitment.id),
+                            )
                         }
                     }
-                    if (postedTeams.isEmpty() && !board.teamsLoading) {
-                        InlineState("还没有队伍，先创建一个吧")
+                    if (postedRecruitments.isEmpty() && !board.loading) {
+                        InlineState("还没有发布招募")
                     }
                 }
                 section == "resumes" -> {
-                    board.myResumes.forEach { resume ->
+                    board.myResumes.forEachIndexed { index, resume ->
                         Surface(
                             onClick = { openResume(resume.id) },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth()
+                                .staggeredReveal(index, resume.id),
                             shape = RoundedCornerShape(14.dp),
                             color = Paper,
                             border = androidx.compose.foundation.BorderStroke(1.dp, Edge),
@@ -2955,18 +3038,23 @@ fun DiscoveryMineScreen(
                     if (board.myResumes.isEmpty()) InlineState("还没有发布简历")
                 }
                 section == "applied" -> {
-                    appliedTeams.forEach { team ->
-                        TeamRecruitmentCard(team, { openTeam(team.id) })
+                    appliedTeams.forEachIndexed { index, team ->
+                        TeamRecruitmentCard(
+                            team,
+                            { openTeam(team.id) },
+                            Modifier.staggeredReveal(index, team.id),
+                        )
                     }
                     if (appliedTeams.isEmpty()) InlineState("还没有申请过队伍")
                 }
                 section == "experience" -> {
-                    board.myExperiences.forEach { post ->
+                    board.myExperiences.forEachIndexed { index, post ->
                         ExperienceCard(
                             post = post,
                             likeBusy = false,
                             open = { openExperience(post.id) },
                             toggleLike = {},
+                            modifier = Modifier.staggeredReveal(index, post.id),
                         )
                     }
                     if (board.myExperiences.isEmpty()) {
@@ -2980,9 +3068,11 @@ fun DiscoveryMineScreen(
                         vm::handleInvitation,
                         openTeam,
                     )
-                    board.incomingApplications.forEach { application ->
-                        IncomingApplicationCard(application) {
-                            selectedApplicationId = application.id
+                    board.incomingApplications.forEachIndexed { index, application ->
+                        Box(Modifier.staggeredReveal(index, application.id)) {
+                            IncomingApplicationCard(application) {
+                                selectedApplicationId = application.id
+                            }
                         }
                     }
                     if (
@@ -3203,8 +3293,12 @@ private fun viewModelScopeInvitations(
     handle: (ResumeInvitation, Boolean) -> Unit,
     openTeam: (Long) -> Unit,
 ) {
-    invitations.filter { it.status == "pending" }.forEach { invitation ->
-        Surface(color = PaleGold, shape = RoundedCornerShape(14.dp)) {
+    invitations.filter { it.status == "pending" }.forEachIndexed { index, invitation ->
+        Surface(
+            modifier = Modifier.staggeredReveal(index, invitation.id),
+            color = PaleGold,
+            shape = RoundedCornerShape(14.dp),
+        ) {
             Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(invitation.competition_title, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Text(
@@ -4015,7 +4109,24 @@ private fun RoleEditor(
 
 @Composable
 internal fun FormTitle(text: String) {
-    Text(text, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(text, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Box(
+            Modifier.offset(x = -ScreenPadding)
+                .width(96.dp + ScreenPadding)
+                .height(1.dp)
+                .background(Edge)
+        )
+    }
+}
+
+internal fun normalizeAvailableTime(raw: String): String {
+    val value = raw.trim()
+    return if (value.matches(Regex("^\\d+(\\.\\d+)?$"))) {
+        "每周 $value 小时"
+    } else {
+        value
+    }
 }
 
 @Composable

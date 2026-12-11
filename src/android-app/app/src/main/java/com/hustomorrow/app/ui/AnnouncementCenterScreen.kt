@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Campaign
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -33,18 +34,71 @@ fun AnnouncementCenterScreen(
     retry: () -> Unit,
     back: () -> Unit,
     open: (Long) -> Unit,
+    openTutorial: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().background(Cream)) {
         DetailBar("公告", back)
-        when {
-            loading && items.isEmpty() -> Loading()
-            error != null && items.isEmpty() -> InlineState(error, retry)
-            items.isEmpty() -> InlineState("暂时没有公告")
-            else -> LazyColumn(
-                Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = ScreenPadding, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = ScreenPadding, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item(key = "tutorial-review") {
+                Surface(
+                    onClick = openTutorial,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = PaleGold.copy(alpha = 0.58f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = 0.55f)),
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        IconTile(Icons.Rounded.School, SoftGold, 42.dp)
+                        Column(
+                            Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    "新手教程",
+                                    color = Ink,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                Spacer(Modifier.width(7.dp))
+                                Text(
+                                    "常驻",
+                                    Modifier.background(Gold.copy(alpha = 0.62f), RoundedCornerShape(6.dp))
+                                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                                    color = Brown,
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                            Text(
+                                "随时回顾赛事、提醒、组队与经验分享的使用方法",
+                                color = Muted,
+                                fontSize = 12.sp,
+                                maxLines = 2,
+                            )
+                        }
+                        Icon(
+                            Icons.AutoMirrored.Rounded.ArrowForward,
+                            "回顾新手教程",
+                            Modifier.size(18.dp),
+                            tint = Brown,
+                        )
+                    }
+                }
+            }
+            when {
+                loading && items.isEmpty() -> item { Loading() }
+                error != null && items.isEmpty() -> item { InlineState(error, retry) }
+                items.isEmpty() -> item { InlineState("暂时没有其他公告") }
+                else -> {
                 items(items, key = { it.id }) { announcement ->
                     Surface(
                         onClick = { open(announcement.id) },
@@ -82,6 +136,7 @@ fun AnnouncementCenterScreen(
                         }
                     }
                 }
+            }
             }
         }
     }

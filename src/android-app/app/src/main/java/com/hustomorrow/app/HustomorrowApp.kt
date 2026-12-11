@@ -53,6 +53,8 @@ internal class AppContainer(application: Application) {
         session.setNameCardStyle(value)
         mutableNameCardStyle.value = value
     }
+    fun hasSeenTutorial() = session.hasSeenTutorial()
+    fun finishTutorial() = session.finishTutorial()
     fun markNotificationsRead(keys: Set<String>) {
         if (keys.isEmpty()) return
         session.markNotificationsRead(keys)

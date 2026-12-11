@@ -16,7 +16,9 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
@@ -26,7 +28,6 @@ import com.hustomorrow.app.AppContainer
 import com.hustomorrow.app.reminder.SignupReminders
 import com.hustomorrow.app.ui.*
 import com.hustomorrow.app.ui.theme.Cream
-import com.hustomorrow.app.ui.theme.WelcomeCream
 import com.hustomorrow.app.ui.viewmodel.*
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
@@ -70,6 +71,7 @@ internal fun AppRoot(
     var sessionSeen by remember { mutableStateOf(false) }
     var askedNotification by remember { mutableStateOf(false) }
     var sidebarReturnPending by remember { mutableStateOf(false) }
+    var tutorialTargetOnboarded by rememberSaveable { mutableStateOf(false) }
     var upcomingEvents by remember {
         mutableStateOf(emptyList<com.hustomorrow.app.data.Competition>())
     }
@@ -108,15 +110,26 @@ internal fun AppRoot(
         SignupReminders.sync(context, events, accountState.reminderLeadDays, accountState.reminderOverrides)
     }
 
-    fun enter(targetTab: Tab = Tab.Home, onFinished: () -> Unit = {}) = account.enter { onboarded ->
-        if (onboarded) navigation.main(targetTab) else navigation.show(Screen.Setup(1))
+    fun enter(
+        targetTab: Tab = Tab.Home,
+        showTutorial: Boolean = true,
+        onFinished: () -> Unit = {},
+    ) = account.enter { onboarded ->
+        if (showTutorial && !container.hasSeenTutorial()) {
+            tutorialTargetOnboarded = onboarded
+            navigation.reset(Screen.Tutorial)
+        } else if (onboarded) {
+            navigation.main(targetTab)
+        } else {
+            navigation.show(Screen.Setup(1))
+        }
         onFinished()
     }
 
-    suspend fun revealAfterEnter(targetTab: Tab = Tab.Home) {
+    suspend fun revealAfterEnter(targetTab: Tab = Tab.Home, showTutorial: Boolean = true) {
         val started = android.os.SystemClock.elapsedRealtime()
         val ready = CompletableDeferred<Unit>()
-        enter(targetTab) { ready.complete(Unit) }
+        enter(targetTab, showTutorial) { ready.complete(Unit) }
         withTimeoutOrNull(8_000) { ready.await() }
         val remain = 500 - (android.os.SystemClock.elapsedRealtime() - started)
         if (remain > 0) delay(remain)
@@ -132,12 +145,18 @@ internal fun AppRoot(
     fun revealAfterEmailLogin(returnToProfile: Boolean) {
         splashVisible = true
         uiScope.launch {
-            revealAfterEnter(Tab.Home)
+            revealAfterEnter(Tab.Home, showTutorial = !returnToProfile)
             if (returnToProfile) {
                 sidebarReturnPending = false
                 drawerState.open()
             }
         }
+    }
+
+    fun finishTutorial() {
+        container.finishTutorial()
+        if (tutorialTargetOnboarded) navigation.main()
+        else navigation.replace(Screen.Setup(1))
     }
 
     fun openProfileDrawer() {
@@ -181,7 +200,13 @@ internal fun AppRoot(
 
     fun back() {
         if (busy) return
-        val returnsToMain = navigation.state.value.backStack.lastOrNull() == Screen.Main
+        val navigationState = navigation.state.value
+        val firstSetupAfterTutorial = navigationState.screen is Screen.Setup &&
+            !navigationState.screen.editing &&
+            navigationState.screen.step == 1 &&
+            navigationState.backStack.isEmpty()
+        if (firstSetupAfterTutorial) return
+        val returnsToMain = navigationState.backStack.lastOrNull() == Screen.Main
         if (sidebarReturnPending && returnsToMain) {
             sidebarReturnPending = false
             navigation.back()
@@ -331,7 +356,7 @@ internal fun AppRoot(
             )
         }
     }
-    BackHandler(screen !in setOf(Screen.Welcome, Screen.Main) || busy) { back() }
+    BackHandler(screen !in setOf(Screen.Welcome, Screen.Tutorial, Screen.Main) || busy) { back() }
 
     if (splashVisible) {
         SplashScreen()
@@ -391,8 +416,15 @@ internal fun AppRoot(
         },
     ) {
         Scaffold(
-            containerColor = if (screen == Screen.Welcome) WelcomeCream else Cream,
-            contentWindowInsets = if (screen == Screen.Main) {
+            containerColor = if (screen == Screen.Welcome) Color(0xFF080806) else Cream,
+            contentWindowInsets = if (
+                screen == Screen.Welcome ||
+                screen == Screen.Main ||
+                screen is Screen.TeamDashboard ||
+                screen is Screen.TeamDetail ||
+                screen is Screen.ResumeDetail ||
+                screen is Screen.ExperienceDetail
+            ) {
                 WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
             } else {
                 WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
@@ -418,6 +450,7 @@ internal fun AppRoot(
                     onTab = { if (it == state.tab) loadTab(it, force = true) else navigation.main(it) },
                     onOpen = navigation::show,
                     onCreateTeam = { navigation.show(Screen.TeamEditor()) },
+                    onCreateTeamWorkspace = { navigation.show(Screen.TeamCreate) },
                     onCreateResume = { navigation.show(Screen.ResumeEditor()) },
                     onEditTeam = { navigation.show(Screen.TeamEditor(it)) },
                     onOpenTeamDashboard = { navigation.show(Screen.TeamDashboard(it)) },
@@ -448,6 +481,11 @@ internal fun AppRoot(
                                 navigation.show(Screen.EmailLogin(returnToProfile = false))
                             },
                             onGuestEnter = ::enterFromWelcome,
+                        )
+                        Screen.Tutorial -> TutorialScreen(::finishTutorial)
+                        Screen.TutorialReview -> TutorialScreen(
+                            onFinish = ::back,
+                            reviewMode = true,
                         )
                         is Screen.Setup -> SetupScreen(
                             account, accountState, page, ::back,
@@ -565,8 +603,7 @@ internal fun AppRoot(
                         Screen.DiscoveryMine -> DiscoveryMineScreen(
                             vm = teamBoard,
                             back = ::back,
-                            openTeam = { navigation.show(Screen.TeamDashboard(it)) },
-                            createTeam = { navigation.show(Screen.TeamCreate) },
+                            openTeam = { navigation.show(Screen.TeamDetail(it)) },
                             openResume = { navigation.show(Screen.ResumeDetail(it)) },
                             editResume = { navigation.show(Screen.ResumeEditor(it)) },
                             editTeam = { navigation.show(Screen.TeamEditor(it)) },
@@ -620,6 +657,7 @@ internal fun AppRoot(
                             retry = announcementsVm::refresh,
                             back = ::back,
                             open = { navigation.show(Screen.AnnouncementDetail(it)) },
+                            openTutorial = { navigation.show(Screen.TutorialReview) },
                         )
                         Screen.NameCards -> NameCardSettingsScreen(
                             selected = nameCardStyle,

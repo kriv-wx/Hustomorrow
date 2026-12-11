@@ -12,8 +12,8 @@ android {
         applicationId = "com.hustomorrow.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 56
-        versionName = "0.21.16"
+        versionCode = 74
+        versionName = "0.21.34"
 
         // API 地址：Android 模拟器访问宿主机用 10.0.2.2。
         // 真机访问时改成后端隧道域名，例如 https://xxxx.trycloudflare.com/api/v1/
