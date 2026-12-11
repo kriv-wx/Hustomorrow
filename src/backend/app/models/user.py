@@ -41,6 +41,10 @@ class User(Base):
     nickname: Mapped[str | None] = mapped_column(Text, nullable=True)
     student_id: Mapped[str | None] = mapped_column(Text, nullable=True)
     college: Mapped[str | None] = mapped_column(Text, nullable=True)
+    avatar_data: Mapped[str | None] = mapped_column(Text, nullable=True)
+    name_card_style: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default="solid"
+    )
     role: Mapped[str] = mapped_column(Text, nullable=False, server_default="student")
     status: Mapped[str] = mapped_column(Text, nullable=False, server_default="active")
     created_at: Mapped[datetime] = mapped_column(

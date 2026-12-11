@@ -7,9 +7,11 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import get_db
 from app.deps import error, get_current_user
+from app.deps import get_optional_user
 from app.models import User
 from app.schemas.auth import (
     DevLoginRequest,
+    ExchangeRequest,
     GuestLoginRequest,
     RefreshRequest,
     TokenResponse,
@@ -21,7 +23,9 @@ from app.services.auth import (
     issue_tokens,
     login_with_dev,
     login_with_guest,
+    login_with_supabase,
 )
+from app.services.supabase_auth import SupabaseAuthError, verify_supabase_token
 
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -84,4 +88,21 @@ def dev_login(body: DevLoginRequest, db: Session = Depends(get_db)) -> TokenResp
     if not EMAIL_PATTERN.match(body.email):
         raise error(422, "INVALID_EMAIL", "邮箱格式不正确")
     user, is_new = login_with_dev(db, body.email)
+    return token_response(user, is_new)
+
+
+@router.post("/exchange", response_model=TokenResponse)
+def exchange_supabase_token(
+    body: ExchangeRequest,
+    current_user: User | None = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+) -> TokenResponse:
+    try:
+        identity = verify_supabase_token(body.supabase_access_token)
+    except SupabaseAuthError as exc:
+        raise error(exc.status_code, exc.code, exc.message) from None
+    try:
+        user, is_new = login_with_supabase(db, identity, current_user)
+    except AuthError as exc:
+        raise error(exc.status_code, exc.code, exc.message) from None
     return token_response(user, is_new)

@@ -32,7 +32,7 @@ export default function ClubEditor({ token, club, options, onClose, onSaved }: P
   const pending = useRef(false)
   const [error, setError] = useState<string | null>(null)
   const creating = club === null
-  const colleges = [...new Set(['校级社团', ...options.colleges])]
+  const colleges = [...new Set(['校级组织', ...options.colleges])]
 
   async function save(values: FormValues) {
     if (pending.current) return
@@ -73,7 +73,7 @@ export default function ClubEditor({ token, club, options, onClose, onSaved }: P
   return (
     <Drawer
       open
-      title={creating ? '新建社团' : '编辑社团'}
+      title={creating ? '新建组织' : '编辑组织'}
       size="min(100vw, 640px)"
       onClose={() => { if (!pending.current) onClose() }}
       closable={!saving}
@@ -100,7 +100,7 @@ export default function ClubEditor({ token, club, options, onClose, onSaved }: P
         <div className="editor-section">
           <h3>基本资料</h3>
           <div className="editor-grid">
-            <Form.Item label="社团名称" name="name" rules={[{ ...required, message: '请输入社团名称。' }, { max: 50 }]}>
+            <Form.Item label="组织名称" name="name" rules={[{ ...required, message: '请输入组织名称。' }, { max: 50 }]}>
               <Input placeholder="例如 校园摄影协会" maxLength={50} />
             </Form.Item>
             <Form.Item
@@ -111,20 +111,20 @@ export default function ClubEditor({ token, club, options, onClose, onSaved }: P
             >
               <Input placeholder="例如 campus-photography" maxLength={80} disabled={!creating || saving} />
             </Form.Item>
-            <Form.Item label="社团类别" name="category" rules={[{ required: true, message: '请选择社团类别。' }]}>
+            <Form.Item label="组织类别" name="category" rules={[{ required: true, message: '请选择组织类别。' }]}>
               <Select placeholder="请选择类别" options={options.club_categories.map((value) => ({ value }))} />
             </Form.Item>
             <Form.Item label="所属学院" name="college" rules={[{ ...required, message: '请输入或选择所属学院。' }, { max: 100 }]}>
               <AutoComplete
                 maxLength={100}
-                placeholder="请选择学院或填写校级社团"
+                placeholder="请选择学院或填写校级组织"
                 options={colleges.map((value) => ({ value }))}
                 filterOption={(input, option) => option?.value.includes(input) ?? false}
               />
             </Form.Item>
           </div>
           <Form.Item label="简介" name="summary" rules={[{ ...required, message: '请输入简介。' }, { max: 100 }]}>
-            <Input.TextArea placeholder="一句话介绍社团的活动方向" maxLength={100} showCount autoSize={{ minRows: 2, maxRows: 4 }} />
+            <Input.TextArea placeholder="一句话介绍组织的活动方向" maxLength={100} showCount autoSize={{ minRows: 2, maxRows: 4 }} />
           </Form.Item>
           <Form.Item label="详细介绍" name="description" rules={[{ max: 2000 }]}>
             <Input.TextArea placeholder="活动内容、招新方式等（选填）" maxLength={2000} showCount autoSize={{ minRows: 3, maxRows: 8 }} />
@@ -148,7 +148,7 @@ export default function ClubEditor({ token, club, options, onClose, onSaved }: P
               <InputNumber min={-2147483648} max={2147483647} precision={0} style={{ width: '100%' }} />
             </Form.Item>
             {!creating && (
-              <Form.Item label="发布状态" name="status" rules={[{ required: true }]} extra="已发布的社团会在学生端显示。">
+              <Form.Item label="发布状态" name="status" rules={[{ required: true }]} extra="已发布的组织会在学生端显示。">
                 <Select options={[
                   { label: '草稿', value: 'draft' },
                   { label: '已发布', value: 'published' },

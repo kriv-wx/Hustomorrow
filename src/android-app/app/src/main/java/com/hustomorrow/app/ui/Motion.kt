@@ -36,7 +36,15 @@ internal val Screen.depth: Int
         is Screen.Setup -> if (editing) 4 else step
         Screen.Main -> 3
         is Screen.Feedback -> 5
-        is Screen.Event, is Screen.MentorInfo, is Screen.ClubInfo, Screen.ProfileEdit -> 4
+        is Screen.Event, is Screen.MentorInfo, is Screen.ClubInfo, Screen.ProfileEdit,
+        Screen.Settings, Screen.Notifications, Screen.Announcements, Screen.NameCards,
+        is Screen.ExperienceEditor, is Screen.AnnouncementDetail,
+        Screen.TeamCreate, is Screen.TeamEditor, is Screen.EmailLogin -> 4
+        is Screen.TeamDashboard, is Screen.TeamDetail -> 5
+        is Screen.ExperienceDetail -> 5
+        is Screen.ResumeEditor, Screen.DiscoveryMine -> 4
+        is Screen.ResumeDetail -> 5
+        is Screen.EmailCode -> 5
     }
 
 internal fun pageTransition(forward: Boolean, tab: Boolean = false): ContentTransform {

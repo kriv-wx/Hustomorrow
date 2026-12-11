@@ -1,6 +1,9 @@
-from pydantic import BaseModel
+from datetime import datetime
 
-from app.constants import CLUB_CATEGORIES, COLLEGES, COMPETITION_CATEGORIES, FEEDBACK_REASONS
+from pydantic import BaseModel, Field
+
+from app.constants import CLUB_CATEGORIES, COMPETITION_CATEGORIES, FEEDBACK_REASONS
+from app.schemas.common import ORMModel
 
 
 class OptionsResponse(BaseModel):
@@ -10,9 +13,30 @@ class OptionsResponse(BaseModel):
     feedback_reasons: list[dict[str, str]]
 
 
-def build_options() -> OptionsResponse:
+class CollegeOptionOut(ORMModel):
+    id: int
+    name: str
+    sort_order: int
+    active: bool
+    created_at: datetime
+    updated_at: datetime
+
+
+class CollegeOptionCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+    sort_order: int = Field(default=0, ge=-10_000, le=10_000)
+    active: bool = True
+
+
+class CollegeOptionUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=100)
+    sort_order: int | None = Field(default=None, ge=-10_000, le=10_000)
+    active: bool | None = None
+
+
+def build_options(colleges: list[str]) -> OptionsResponse:
     return OptionsResponse(
-        colleges=COLLEGES,
+        colleges=colleges,
         competition_categories=COMPETITION_CATEGORIES,
         club_categories=CLUB_CATEGORIES,
         feedback_reasons=[

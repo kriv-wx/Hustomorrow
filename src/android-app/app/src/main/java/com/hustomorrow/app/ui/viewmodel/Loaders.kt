@@ -15,6 +15,7 @@ import java.io.IOException
 data class ListState<T>(
     val items: List<T> = emptyList(),
     val loading: Boolean = false,
+    val refreshing: Boolean = false,
     val error: String? = null,
     val hasMore: Boolean = false,
 )
@@ -37,17 +38,22 @@ internal class PageLoader<T>(
         reload(keep = false)
     }
 
+    fun refresh() {
+        if (state.value.loading) return
+        reload(keep = state.value.items.isNotEmpty(), refreshing = true)
+    }
+
     /**
      * @param keep 为 true 时保留当前列表，等新的第一页到达再替换。搜索防抖用这个，避免每打一个字就闪空。
      */
-    fun reload(debounce: Boolean = false, keep: Boolean = false) {
+    fun reload(debounce: Boolean = false, keep: Boolean = false, refreshing: Boolean = false) {
         job?.cancel()
         val ticket = ++generation
         page = 0
         mutableState.value = if (keep && state.value.items.isNotEmpty()) {
-            state.value.copy(loading = true, error = null)
+            state.value.copy(loading = true, refreshing = refreshing, error = null)
         } else {
-            ListState(loading = true)
+            ListState(loading = true, refreshing = refreshing)
         }
         request(ticket, debounce, replace = true)
     }
@@ -77,7 +83,11 @@ internal class PageLoader<T>(
                 throw e
             } catch (e: Exception) {
                 if (isActive && (!replace || ticket == generation)) {
-                    mutableState.value = state.value.copy(loading = false, error = e.userMessage())
+                    mutableState.value = state.value.copy(
+                        loading = false,
+                        refreshing = false,
+                        error = e.userMessage(),
+                    )
                 }
             }
         }

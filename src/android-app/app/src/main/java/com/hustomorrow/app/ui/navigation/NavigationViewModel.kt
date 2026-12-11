@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 enum class Tab(val label: String) {
-    Discover("赛事"), Mentors("导师"), Home("首页"), Clubs("团队"), Profile("我的"),
+    Discover("赛事"), Mentors("导师"), Explore("发现"), Clubs("组织"), Home("首页"),
 }
 
 sealed interface Screen {
@@ -20,31 +20,65 @@ sealed interface Screen {
     data class ClubInfo(val club: Club) : Screen
     data class Feedback(val event: Competition) : Screen
     data object ProfileEdit : Screen
+    data object Settings : Screen
+    data object Notifications : Screen
+    data object Announcements : Screen
+    data object NameCards : Screen
+    data class AnnouncementDetail(val id: Long) : Screen
+    data class ExperienceEditor(val postId: Long? = null) : Screen
+    data class ExperienceDetail(val postId: Long) : Screen
+    data object TeamCreate : Screen
+    data class TeamEditor(
+        val teamId: Long? = null,
+        val presetTeamId: Long? = null,
+    ) : Screen
+    data class TeamDashboard(val teamId: Long) : Screen
+    data class TeamDetail(val teamId: Long) : Screen
+    data class ResumeEditor(val resumeId: Long? = null) : Screen
+    data class ResumeDetail(val resumeId: Long) : Screen
+    data object DiscoveryMine : Screen
+    data class EmailLogin(val returnToProfile: Boolean = false) : Screen
+    data class EmailCode(val email: String, val returnToProfile: Boolean) : Screen
 }
 
-data class NavigationState(val screen: Screen = Screen.Welcome, val tab: Tab = Tab.Home)
+data class NavigationState(
+    val screen: Screen = Screen.Welcome,
+    val tab: Tab = Tab.Home,
+    val backStack: List<Screen> = emptyList(),
+)
 
 class NavigationViewModel : ViewModel() {
     private val mutableState = MutableStateFlow(NavigationState())
     val state = mutableState.asStateFlow()
 
-    fun show(screen: Screen) = mutableState.update { it.copy(screen = screen) }
+    fun show(screen: Screen) = mutableState.update {
+        if (it.screen == screen) it
+        else it.copy(
+            screen = screen,
+            backStack = it.backStack + it.screen,
+        )
+    }
+
+    fun replace(screen: Screen) = mutableState.update { it.copy(screen = screen) }
 
     fun main(tab: Tab = state.value.tab) {
         mutableState.value = NavigationState(Screen.Main, tab)
     }
 
+    fun reset(screen: Screen, tab: Tab = state.value.tab) {
+        mutableState.value = NavigationState(screen, tab)
+    }
+
     fun back() {
-        val previous = when (val current = state.value.screen) {
-            is Screen.Setup -> when {
-                current.editing -> Screen.Main
-                current.step == 2 -> current.copy(step = 1)
-                else -> Screen.Welcome
+        mutableState.update { current ->
+            when {
+                current.screen == Screen.Welcome || current.screen == Screen.Main -> current
+                current.backStack.isNotEmpty() -> current.copy(
+                    screen = current.backStack.last(),
+                    backStack = current.backStack.dropLast(1),
+                )
+                else -> current.copy(screen = Screen.Main)
             }
-            is Screen.Feedback -> Screen.Event(current.event.id)
-            Screen.Welcome, Screen.Main -> current
-            else -> Screen.Main
         }
-        show(previous)
     }
 }

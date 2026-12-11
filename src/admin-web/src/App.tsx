@@ -1,4 +1,15 @@
-import { AppstoreOutlined, LogoutOutlined, MessageOutlined, TeamOutlined, UserOutlined } from '@ant-design/icons'
+import {
+  AppstoreOutlined,
+  BankOutlined,
+  FileTextOutlined,
+  LineChartOutlined,
+  LogoutOutlined,
+  MessageOutlined,
+  ReadOutlined,
+  SoundOutlined,
+  TeamOutlined,
+  UserOutlined,
+} from '@ant-design/icons'
 import { Avatar, Button, Spin } from 'antd'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { ApiError, errorMessage, signOut, verifyAccessToken } from './api'
@@ -9,9 +20,19 @@ import { SignIn } from './SignIn'
 const storageKey = 'hustomorrow.admin.access-token'
 const ClubWorkspace = lazy(() => import('./ClubWorkspace'))
 const FeedbackWorkspace = lazy(() => import('./FeedbackWorkspace'))
+const UserStatsWorkspace = lazy(() => import('./UserStatsWorkspace'))
+const CollegeWorkspace = lazy(() => import('./CollegeWorkspace'))
+const CommunityWorkspace = lazy(() => import('./CommunityWorkspace'))
+const ExperienceReviewWorkspace = lazy(() => import('./ExperienceReviewWorkspace'))
+const AnnouncementWorkspace = lazy(() => import('./AnnouncementWorkspace'))
 const sections = [
-  { id: 'clubs', label: '社团管理', icon: <TeamOutlined /> },
+  { id: 'clubs', label: '组织管理', icon: <TeamOutlined /> },
+  { id: 'community', label: '组队与简历', icon: <FileTextOutlined /> },
+  { id: 'experiences', label: '经验审核', icon: <ReadOutlined /> },
+  { id: 'announcements', label: '公告管理', icon: <SoundOutlined /> },
   { id: 'feedback', label: '反馈管理', icon: <MessageOutlined /> },
+  { id: 'users', label: '用户监测', icon: <LineChartOutlined /> },
+  { id: 'colleges', label: '学院配置', icon: <BankOutlined /> },
 ] as const
 
 function currentSection() {
@@ -88,7 +109,19 @@ export function App() {
   }
 
   const operator = session.user.nickname || session.user.email || '管理员'
-  const Workspace = section.id === 'feedback' ? FeedbackWorkspace : ClubWorkspace
+  const Workspace = section.id === 'feedback'
+    ? FeedbackWorkspace
+    : section.id === 'community'
+      ? CommunityWorkspace
+    : section.id === 'experiences'
+      ? ExperienceReviewWorkspace
+    : section.id === 'announcements'
+      ? AnnouncementWorkspace
+    : section.id === 'users'
+      ? UserStatsWorkspace
+      : section.id === 'colleges'
+        ? CollegeWorkspace
+        : ClubWorkspace
 
   return (
     <div className="workspace">

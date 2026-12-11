@@ -35,9 +35,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,6 +70,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hustomorrow.app.R
+import com.hustomorrow.app.ui.viewmodel.AccountState
 import com.hustomorrow.app.ui.viewmodel.ListState
 import com.hustomorrow.app.ui.theme.*
 import kotlinx.coroutines.delay
@@ -75,6 +78,21 @@ import kotlinx.coroutines.launch
 
 val ScreenPadding = 24.dp
 val CardShape = RoundedCornerShape(20.dp)
+enum class NotificationKind { Event, Team, Experience }
+sealed interface NotificationTarget {
+    data class Event(val id: Long) : NotificationTarget
+    data class Team(val id: Long) : NotificationTarget
+    data class TeamDashboard(val id: Long) : NotificationTarget
+    data class Experience(val id: Long) : NotificationTarget
+}
+data class AppNotification(
+    val key: String,
+    val title: String,
+    val body: String,
+    val kind: NotificationKind,
+    val target: NotificationTarget,
+)
+val LocalAvatarNotificationDot = staticCompositionLocalOf { false }
 
 @Composable
 fun Title(text: String, size: Int = 32) {
@@ -105,7 +123,7 @@ fun DetailBar(title: String, onBack: () -> Unit, refresh: (() -> Unit)? = null) 
         Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack, modifier = Modifier.background(Color.White, CircleShape)) {
+        IconButton(onClick = onBack, modifier = Modifier.background(Paper, CircleShape)) {
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回")
         }
         Spacer(Modifier.width(10.dp))
@@ -122,13 +140,48 @@ fun Ginkgo(size: Dp) {
 }
 
 @Composable
+fun ProfileAvatarButton(
+    account: AccountState,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: Dp = 46.dp,
+) {
+    val label = account.user?.nickname?.takeIf { it.isNotBlank() }
+        ?: account.user?.email?.substringBefore("@")?.takeIf { it.isNotBlank() }
+        ?: "Hustomorrow 用户"
+    val initial = label.firstOrNull()?.uppercaseChar()?.toString() ?: "H"
+    Box(
+        modifier.size(size).clip(CircleShape)
+            .border(1.dp, Edge, CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = "打开我的侧边栏" },
+        contentAlignment = Alignment.Center,
+    ) {
+        UserAvatar(
+            avatarData = account.user?.avatar_data,
+            fallbackText = initial,
+            modifier = Modifier.fillMaxSize(),
+            shape = CircleShape,
+            fontSize = (size.value * 0.39f).sp,
+        )
+        if (LocalAvatarNotificationDot.current) {
+            Box(
+                Modifier.align(Alignment.TopEnd).offset(x = 1.dp, y = (-1).dp)
+                    .size(11.dp).background(MaterialTheme.colorScheme.error, CircleShape)
+                    .border(2.dp, Paper, CircleShape),
+            )
+        }
+    }
+}
+
+@Composable
 fun Panel(
     modifier: Modifier = Modifier,
-    color: Color = Color.White,
+    color: Color = Paper,
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    val bordered = if (color == Color.White) BorderStroke(1.dp, Edge) else null
+    val bordered = if (color == Paper) BorderStroke(1.dp, Edge) else null
     if (onClick == null) {
         Surface(modifier = modifier.fillMaxWidth(), color = color, shape = CardShape, border = bordered, content = content)
     } else {
@@ -150,7 +203,7 @@ fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text, Modifier.background(lerp(Color.White, SoftGold, selection), CircleShape)
+            text, Modifier.background(lerp(Paper, SoftGold, selection), CircleShape)
                 .border(1.dp, lerp(Edge, SoftGold, selection), CircleShape).padding(horizontal = 14.dp, vertical = 7.dp),
             color = lerp(Muted, Ink, selection), fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1,
         )
@@ -172,14 +225,14 @@ fun ActionButton(
     Button(
         onClick,
         modifier.heightIn(min = 52.dp).then(
-            if (sheen) Modifier.shadow(5.dp, shape).goldSheen(sweep, shape) else Modifier,
+            if (sheen) Modifier.shadow(5.dp, shape).goldSheen(sweep, shape, Gold) else Modifier,
         ),
         enabled = enabled,
         shape = shape,
         border = if (primary) null else BorderStroke(1.dp, Edge),
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (sheen) Color.Transparent else if (primary) Gold else Color.White,
-            contentColor = Ink,
+            containerColor = if (sheen) Color.Transparent else if (primary) Gold else Paper,
+            contentColor = if (primary) OnGold else Ink,
             disabledContainerColor = Edge,
             disabledContentColor = Muted,
         ),
@@ -213,8 +266,8 @@ private fun rememberButtonSheen(): Float {
     return sweep
 }
 
-private fun Modifier.goldSheen(sweep: Float, shape: Shape): Modifier = clip(shape).drawBehind {
-    drawRect(Brush.horizontalGradient(listOf(Color(0xFFFFE08A), Gold, Color(0xFFFFC53A))))
+private fun Modifier.goldSheen(sweep: Float, shape: Shape, gold: Color): Modifier = clip(shape).drawBehind {
+    drawRect(Brush.horizontalGradient(listOf(Color(0xFFFFE08A), gold, Color(0xFFFFC53A))))
     val stripe = size.width * 0.32f
     val left = -stripe + sweep * (size.width + stripe)
     drawRect(
@@ -240,7 +293,7 @@ fun SearchField(query: String, placeholder: String, onChange: (String) -> Unit) 
         cursorBrush = SolidColor(Gold),
         decorationBox = { inner ->
             Row(
-                Modifier.background(Color.White, RoundedCornerShape(14.dp))
+                Modifier.background(Paper, RoundedCornerShape(14.dp))
                     .border(1.dp, Edge, RoundedCornerShape(14.dp)).heightIn(min = 48.dp)
                     .padding(start = 14.dp, end = if (query.isEmpty()) 14.dp else 0.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -271,7 +324,7 @@ fun ChoiceCard(
     Surface(
         modifier = modifier.fillMaxWidth().clip(CardShape).selectable(selected, role = Role.Checkbox, onClick = onClick),
         shape = CardShape,
-        color = lerp(Color.White, PaleGold, selection),
+        color = lerp(Paper, PaleGold, selection),
         border = BorderStroke(1.dp, lerp(Edge, PaleGold, selection)),
     ) {
         Row(
@@ -284,7 +337,7 @@ fun ChoiceCard(
             }
             val shape = RoundedCornerShape(7.dp)
             Box(
-                Modifier.size(23.dp).background(lerp(Color.White, Gold, selection), shape).border(1.dp, Edge, shape),
+                Modifier.size(23.dp).background(lerp(Paper, Gold, selection), shape).border(1.dp, Edge, shape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -292,7 +345,7 @@ fun ChoiceCard(
                         alpha = selection
                         scaleX = 0.7f + 0.3f * selection
                         scaleY = scaleX
-                    }, tint = Ink,
+                    }, tint = OnGold,
                 )
             }
         }
@@ -311,7 +364,7 @@ fun SubscriptionChoiceCard(
         onClick = { onCheckedChange(!checked) },
         modifier = modifier.fillMaxWidth(),
         shape = CardShape,
-        color = if (checked) PaleGold else Color.White,
+        color = if (checked) PaleGold else Paper,
         border = BorderStroke(1.dp, if (checked) Gold else Edge),
     ) {
         Row(
@@ -428,7 +481,7 @@ fun ScrollToTopButton(
             modifier = Modifier.size(48.dp),
             shape = CircleShape,
             color = Gold,
-            contentColor = Ink,
+            contentColor = OnGold,
             shadowElevation = 8.dp,
         ) {
             Box(contentAlignment = Alignment.Center) {
@@ -443,13 +496,14 @@ fun LazyListScope.pageFooter(
     empty: String,
     state: LazyListState,
     more: () -> Unit,
+    showEndHint: Boolean = true,
 ) {
     val showFooter = list.loading || list.error != null || list.hasMore ||
-        (empty.isNotBlank() && !list.loading)
+        (empty.isNotBlank() && !list.loading) ||
+        (showEndHint && !list.hasMore && list.items.isNotEmpty() && !list.loading)
     if (!showFooter) return
     item(key = "page-footer") {
-        var hold by remember { mutableStateOf(false) }
-        var armed by remember { mutableStateOf(true) }
+        var lastAutoLoadSize by remember { mutableIntStateOf(-1) }
         val atEnd by remember {
             derivedStateOf {
                 val info = state.layoutInfo
@@ -459,30 +513,40 @@ fun LazyListScope.pageFooter(
             }
         }
         LaunchedEffect(atEnd, list.loading, list.hasMore, list.items.size, list.error) {
-            if (!atEnd) {
-                armed = true
+            if (!atEnd || list.loading || list.error != null || !list.hasMore || list.items.isEmpty()) {
                 return@LaunchedEffect
             }
-            if (!armed || list.loading || hold || list.error != null || !list.hasMore || list.items.isEmpty()) return@LaunchedEffect
-            armed = false
-            hold = true
-            try {
-                delay(700)
-                more()
-            } finally {
-                hold = false
-            }
+            if (lastAutoLoadSize == list.items.size) return@LaunchedEffect
+            lastAutoLoadSize = list.items.size
+            delay(700)
+            more()
         }
         when {
             list.error != null -> InlineState(list.error, more)
-            hold || (list.loading && list.items.isNotEmpty()) -> LoadingDots()
+            list.loading && list.items.isNotEmpty() -> LoadingDots()
             list.loading -> Loading()
             list.items.isEmpty() && empty.isNotBlank() -> InlineState(empty)
-            list.items.isNotEmpty() && empty.isNotBlank() && !list.hasMore -> Box(
-                Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                contentAlignment = Alignment.Center,
-            ) { Caption("已经到底了") }
+            list.items.isNotEmpty() && !list.hasMore -> {
+                if (showEndHint) EndOfListHint()
+            }
         }
+    }
+}
+
+@Composable
+internal fun EndOfListHint() {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(9.dp),
+    ) {
+        HorizontalDivider(Modifier.weight(1f), color = Edge)
+        Text(
+            "已经到底了",
+            color = Muted,
+            fontSize = 10.sp,
+        )
+        HorizontalDivider(Modifier.weight(1f), color = Edge)
     }
 }
 

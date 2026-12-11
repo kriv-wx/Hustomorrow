@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.time.LocalDate
+import java.time.ZoneId
 
 data class AccountState(
     val user: User? = null,
@@ -31,6 +33,8 @@ data class AccountState(
     val reminderLeadDays: Int = 1,
     val reminderOverrides: Map<Long, Int> = emptyMap(),
     val subscriptionRevision: Int = 0,
+    val lastCheckInDate: String? = null,
+    val checkInStreak: Int = 0,
 )
 
 data class SetupState(
@@ -85,7 +89,13 @@ class AccountViewModel(
                 follows = followed.await()
             }
             mutableAccount.update {
-                it.copy(user = user, options = optionsDeferred.await(), subscriptions = subscriptions).withFollows(follows)
+                it.copy(
+                    user = user,
+                    options = optionsDeferred.await(),
+                    subscriptions = subscriptions,
+                    lastCheckInDate = repository.lastCheckInDate(user.id),
+                    checkInStreak = repository.checkInStreak(user.id),
+                ).withFollows(follows)
             }
         }
         if (!repository.isOnboarded) resetSetup()
@@ -95,6 +105,24 @@ class AccountViewModel(
     fun resetSetup() {
         val current = account.value
         mutableSetup.value = SetupState(current.user?.college, current.subscriptions)
+    }
+
+    fun checkIn() {
+        val current = account.value
+        val user = current.user ?: return
+        val zone = ZoneId.of("Asia/Shanghai")
+        val today = LocalDate.now(zone)
+        val todayText = today.toString()
+        if (current.lastCheckInDate == todayText) return
+        val previous = current.lastCheckInDate?.let {
+            runCatching { LocalDate.parse(it) }.getOrNull()
+        }
+        val streak = if (previous?.plusDays(1) == today) current.checkInStreak + 1 else 1
+        repository.saveCheckIn(user.id, todayText, streak)
+        mutableAccount.update {
+            it.copy(lastCheckInDate = todayText, checkInStreak = streak)
+        }
+        notify("已连续打卡 $streak 天")
     }
 
     fun selectCollege(college: String) = mutableSetup.update { it.copy(college = college) }
@@ -245,10 +273,27 @@ class AccountViewModel(
         }
     }
 
-    fun saveProfile(nickname: String, studentId: String, college: String?, onDone: () -> Unit) = action {
-        val user = repository.updateProfile(nickname.trim().ifBlank { null }, studentId.trim().ifBlank { null }, college)
+    fun saveProfile(
+        nickname: String,
+        studentId: String,
+        college: String?,
+        avatarData: String?,
+        onDone: () -> Unit,
+    ) = action {
+        val user = repository.updateProfile(
+            nickname.trim().ifBlank { null },
+            studentId.trim().ifBlank { null },
+            college,
+            avatarData,
+        )
         mutableAccount.update { it.copy(user = user) }
         notify("个人资料已保存")
+        onDone()
+    }
+
+    fun saveNameCardStyle(value: String, onDone: () -> Unit) = action {
+        val user = repository.updateNameCardStyle(value)
+        mutableAccount.update { it.copy(user = user) }
         onDone()
     }
 

@@ -46,7 +46,9 @@ import com.hustomorrow.app.ui.theme.Edge
 import com.hustomorrow.app.ui.theme.Gold
 import com.hustomorrow.app.ui.theme.Ink
 import com.hustomorrow.app.ui.theme.Muted
+import com.hustomorrow.app.ui.theme.OnGold
 import com.hustomorrow.app.ui.theme.PaleGold
+import com.hustomorrow.app.ui.theme.Paper
 
 @Composable
 fun SearchFilterBar(
@@ -75,7 +77,7 @@ fun SearchFilterBar(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(Color.White, RoundedCornerShape(16.dp))
+            .background(Paper, RoundedCornerShape(16.dp))
             .border(1.5.dp, borderColor, RoundedCornerShape(16.dp))
             .padding(horizontal = 8.dp, vertical = 6.dp),
     ) {
@@ -122,7 +124,7 @@ fun SearchFilterBar(
                     Icons.Rounded.FilterAlt,
                     contentDescription = if (filterActive) "筛选已启用" else "筛选",
                     modifier = Modifier.size(20.dp),
-                    tint = Ink,
+                    tint = if (filterActive) OnGold else Ink,
                 )
             }
         }

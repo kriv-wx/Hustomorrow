@@ -23,6 +23,30 @@ export interface Options {
   feedback_reasons: { code: string; label: string }[]
 }
 
+export interface CollegeOption {
+  id: number
+  name: string
+  sort_order: number
+  active: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface SignupPoint {
+  date: string
+  count: number
+}
+
+export interface UserStats {
+  total_users: number
+  registered_users: number
+  guest_users: number
+  active_users_30d: number
+  new_today: number
+  new_last_7_days: number
+  daily_signups: SignupPoint[]
+}
+
 export type FeedbackStatus = 'open' | 'in_review' | 'resolved' | 'closed'
 
 export interface Feedback {
@@ -42,6 +66,102 @@ export interface Feedback {
 export interface FeedbackPage {
   items: Feedback[]
   total: number
+}
+
+export type TeamRecruitmentStatus = 'draft' | 'open' | 'full' | 'closed'
+export type PlayerResumeStatus = 'draft' | 'open' | 'closed'
+
+export interface CommunityUser {
+  id: number
+  nickname: string | null
+  college: string | null
+  student_id: string | null
+}
+
+export interface TeamRole {
+  key: string
+  name: string
+  required_count: number
+  accepted_count: number
+  is_full: boolean
+}
+
+export interface TeamRecruitment {
+  id: number
+  competition_id: number
+  competition_title: string
+  competition_category: string
+  team_name: string
+  owner: CommunityUser
+  contact_type: 'qq' | 'wechat' | 'other'
+  contact_value: string
+  team_size: number
+  expected_recruits: number
+  existing_members: number
+  recruitment_deadline: string
+  accepted_count: number
+  occupied_count: number
+  pending_count: number
+  is_full: boolean
+  is_expired: boolean
+  status: TeamRecruitmentStatus
+  self_intro: string
+  roles: TeamRole[]
+  missing_roles: string[]
+  commitment_hours: number | null
+  collaboration_mode: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface PlayerResume {
+  id: number
+  competition_id: number
+  competition_title: string
+  competition_category: string
+  owner: CommunityUser
+  personal_info: string
+  contact_type: 'qq' | 'wechat' | 'other'
+  contact_value: string
+  self_intro: string
+  available_time: string
+  skills: string[]
+  status: PlayerResumeStatus
+  created_at: string
+  updated_at: string
+}
+
+export interface CommunityPage<T> {
+  items: T[]
+  page: number
+  page_size: number
+  total: number
+  has_next: boolean
+}
+
+export type ExperienceStatus = 'draft' | 'pending' | 'published' | 'rejected'
+
+export interface ExperiencePost {
+  id: number
+  title: string
+  content: string
+  author: CommunityUser
+  status: ExperienceStatus
+  review_note: string | null
+  like_count: number
+  liked: boolean
+  is_owner: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface Announcement {
+  id: number
+  title: string
+  content: string
+  published: boolean
+  created_at: string
+  updated_at: string
 }
 
 export interface CompetitionFields {
@@ -159,6 +279,32 @@ export function loadOptions(signal: AbortSignal) {
   return request<Options>('/options', { signal })
 }
 
+export function loadUserStats(token: string, days: number, signal: AbortSignal) {
+  return request<UserStats>(`/admin/users/stats?days=${days}`, { signal }, token)
+}
+
+export function listCollegeOptions(token: string, signal: AbortSignal) {
+  return request<CollegeOption[]>('/admin/college-options', { signal }, token)
+}
+
+export function createCollegeOption(token: string, values: Pick<CollegeOption, 'name' | 'sort_order' | 'active'>) {
+  return request<CollegeOption>('/admin/college-options', {
+    method: 'POST',
+    body: JSON.stringify(values),
+  }, token)
+}
+
+export function updateCollegeOption(
+  token: string,
+  id: number,
+  values: Partial<Pick<CollegeOption, 'name' | 'sort_order' | 'active'>>,
+) {
+  return request<CollegeOption>(`/admin/college-options/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(values),
+  }, token)
+}
+
 export function listClubs(token: string, signal: AbortSignal) {
   return request<Club[]>('/admin/clubs', { signal }, token)
 }
@@ -179,6 +325,93 @@ export function listFeedback(token: string, page: number, pageSize: number, stat
   const params = new URLSearchParams({ page: String(page), page_size: String(pageSize) })
   if (status) params.set('status', status)
   return request<FeedbackPage>(`/admin/feedback?${params}`, { signal }, token)
+}
+
+export function listAdminTeams(
+  token: string,
+  page: number,
+  pageSize: number,
+  query: string,
+  status: TeamRecruitmentStatus | undefined,
+  signal: AbortSignal,
+) {
+  const params = new URLSearchParams({ page: String(page), page_size: String(pageSize) })
+  if (query.trim()) params.set('query', query.trim())
+  if (status) params.set('status', status)
+  return request<CommunityPage<TeamRecruitment>>(`/admin/team-recruitments?${params}`, { signal }, token)
+}
+
+export function deleteAdminTeam(token: string, id: number) {
+  return request<void>(`/admin/team-recruitments/${id}`, { method: 'DELETE' }, token)
+}
+
+export function listAdminResumes(
+  token: string,
+  page: number,
+  pageSize: number,
+  query: string,
+  status: PlayerResumeStatus | undefined,
+  signal: AbortSignal,
+) {
+  const params = new URLSearchParams({ page: String(page), page_size: String(pageSize) })
+  if (query.trim()) params.set('query', query.trim())
+  if (status) params.set('status', status)
+  return request<CommunityPage<PlayerResume>>(`/admin/player-resumes?${params}`, { signal }, token)
+}
+
+export function deleteAdminResume(token: string, id: number) {
+  return request<void>(`/admin/player-resumes/${id}`, { method: 'DELETE' }, token)
+}
+
+export function listAdminExperiences(
+  token: string,
+  status: ExperienceStatus | undefined,
+  signal: AbortSignal,
+) {
+  const params = new URLSearchParams({ page: '1', page_size: '50' })
+  if (status) params.set('status', status)
+  return request<CommunityPage<ExperiencePost>>(`/admin/experiences?${params}`, { signal }, token)
+}
+
+export function reviewExperience(
+  token: string,
+  id: number,
+  status: 'published' | 'rejected',
+  reviewNote: string,
+) {
+  return request<ExperiencePost>(`/admin/experiences/${id}/review`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status, review_note: reviewNote }),
+  }, token)
+}
+
+export function listAdminAnnouncements(token: string, signal: AbortSignal) {
+  return request<Announcement[]>('/admin/announcements', { signal }, token)
+}
+
+export function createAnnouncement(
+  token: string,
+  values: Pick<Announcement, 'title' | 'content' | 'published'>,
+) {
+  return request<Announcement>('/admin/announcements', {
+    method: 'POST',
+    body: JSON.stringify(values),
+  }, token)
+}
+
+export function updateAnnouncement(
+  token: string,
+  id: number,
+  values: Partial<Pick<Announcement, 'title' | 'content' | 'published'>>,
+) {
+  return request<Announcement>(`/admin/announcements/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(values),
+  }, token)
+}
+
+export function deleteAnnouncement(token: string, id: number) {
+  return request<void>(`/admin/announcements/${id}`, { method: 'DELETE' }, token)
 }
 
 export function getAdminCompetition(token: string, id: number, signal: AbortSignal) {

@@ -1,6 +1,7 @@
 import os
 from datetime import datetime
 from hashlib import sha256
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -20,6 +21,24 @@ from data_pipeline.ingestion import Artifact, Extraction, Notice, check_evidence
 from app.models import Competition  # noqa: E402
 from app.services.competition import get_published, list_competitions  # noqa: E402
 from app.services.seed import import_competitions  # noqa: E402
+
+
+def test_mentor_pipeline_covers_requested_colleges() -> None:
+    config = json.loads(
+        (BACKEND / "data_pipeline" / "config" / "mentors.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    colleges = {item["college"] for item in config}
+    assert {
+        "计算机科学与技术学院",
+        "机械科学与工程学院",
+        "光电与集成学院",
+        "电气自动化学院",
+        "人工智能与自动化学院",
+        "能源与动力学院",
+        "同济医学院",
+    } <= colleges
 
 
 RAW_DSN = os.getenv(

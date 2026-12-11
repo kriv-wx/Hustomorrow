@@ -125,6 +125,18 @@ cd src/backend
 
 不采集、不保存、不展示邮箱、手机号、成员名单等个人信息，联系方式统一使用 `official_url`。
 
+## 导师学院扩展
+
+`config/mentors.json` 当前覆盖计算机科学与技术学院、机械科学与工程学院、光电与集成学院、电气自动化学院、人工智能与自动化学院、能源与动力学院和同济医学院。
+
+如果学校调整师资栏目 URL，先更新对应条目的 `list_url`、`list_selector` 和 `profile_selectors`，再按学院 ID 小规模验证：
+
+```powershell
+python data_pipeline/mentors.py --only hust_aia --limit 5 --no-llm
+```
+
+正式抓取应遵守目标网站访问规则，不绕过登录、验证码或访问控制。
+
 ## 服务器部署
 
 服务器运行一个 `competition-worker` 容器，默认每 6 小时按北京时间整点（00/06/12/18）自动扫描竞赛与考试名单，可通过环境变量 `CRAWL_INTERVAL_HOURS` 调整间隔。容器启动后等待下一个时段，需要立即拉取时使用 `--once`。正文在内存中处理，PostgreSQL 保存结构化赛事、原文链接及每个来源的去重指纹。正文未变时跳过模型调用。容器不挂载 TXT 或 JSON 目录，也不对外开放端口。

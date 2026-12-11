@@ -1,16 +1,25 @@
 import json
-from datetime import timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query, Response
-from sqlalchemy import delete, func, select
+from sqlalchemy import Date, cast, delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.constants import CLUB_CATEGORIES
 from app.core.database import get_db
 from app.deps import error, require_admin
-from app.models import Club, Competition, CompetitionFeedback, User
+from app.models import (
+    Club,
+    CollegeOption,
+    Competition,
+    CompetitionFeedback,
+    PlayerResume,
+    TeamRecruitment,
+    User,
+)
+from app.schemas.admin import SignupPoint, UserStatsOut
 from app.schemas.club import AdminClubCreate, AdminClubOut, AdminClubUpdate
 from app.schemas.common import BEIJING, Page
 from app.schemas.competition import (
@@ -19,14 +28,28 @@ from app.schemas.competition import (
     AdminFeedbackOut,
     FeedbackUpdate,
 )
+from app.schemas.options import (
+    CollegeOptionCreate,
+    CollegeOptionOut,
+    CollegeOptionUpdate,
+)
+from app.schemas.resume import PlayerResumeOut
+from app.schemas.team import TeamRecruitmentOut
 from app.services.club import list_admin_clubs
 from app.services.competition import admin_competition, get_any
+from app.services.college import (
+    create_college_option,
+    list_college_options,
+    update_college_option,
+)
 from app.services.feedback import (
     admin_feedback_out,
     list_admin_feedback,
     log_admin_action,
     update_feedback,
 )
+from app.services.resume import list_admin_resumes
+from app.services.team import list_admin_recruitments
 
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -47,6 +70,99 @@ EDITABLE_COMPETITION_FIELDS = {
 }
 
 
+@router.get("/users/stats", response_model=UserStatsOut)
+def admin_user_stats(
+    days: int = Query(14, ge=7, le=90),
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> UserStatsOut:
+    del admin
+    now_local = datetime.now(BEIJING)
+    start_day = now_local.date() - timedelta(days=days - 1)
+    start_utc = datetime.combine(start_day, datetime.min.time(), tzinfo=BEIJING).astimezone(
+        timezone.utc
+    )
+    total = db.scalar(select(func.count()).select_from(User)) or 0
+    registered = db.scalar(
+        select(func.count()).select_from(User).where(User.email.is_not(None))
+    ) or 0
+    active_30d = db.scalar(
+        select(func.count())
+        .select_from(User)
+        .where(User.last_login_at >= now_local.astimezone(timezone.utc) - timedelta(days=30))
+    ) or 0
+    local_day = cast(func.timezone("Asia/Shanghai", User.created_at), Date)
+    rows = db.execute(
+        select(local_day.label("day"), func.count())
+        .where(User.created_at >= start_utc)
+        .group_by(local_day)
+        .order_by(local_day)
+    ).all()
+    counts = {str(day): int(count) for day, count in rows}
+    series = [
+        SignupPoint(
+            date=(start_day + timedelta(days=offset)).isoformat(),
+            count=counts.get((start_day + timedelta(days=offset)).isoformat(), 0),
+        )
+        for offset in range(days)
+    ]
+    today = now_local.date().isoformat()
+    return UserStatsOut(
+        total_users=total,
+        registered_users=registered,
+        guest_users=total - registered,
+        active_users_30d=active_30d,
+        new_today=counts.get(today, 0),
+        new_last_7_days=sum(point.count for point in series[-7:]),
+        daily_signups=series,
+    )
+
+
+@router.get("/college-options", response_model=list[CollegeOptionOut])
+def admin_college_options(
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> list[CollegeOptionOut]:
+    del admin
+    return [CollegeOptionOut.model_validate(row) for row in list_college_options(db)]
+
+
+@router.post("/college-options", response_model=CollegeOptionOut, status_code=201)
+def admin_create_college_option(
+    body: CollegeOptionCreate,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> CollegeOptionOut:
+    del admin
+    try:
+        option = create_college_option(db, body)
+    except IntegrityError:
+        db.rollback()
+        raise error(409, "COLLEGE_EXISTS", "该学院已经存在") from None
+    return CollegeOptionOut.model_validate(option)
+
+
+@router.patch("/college-options/{option_id}", response_model=CollegeOptionOut)
+def admin_update_college_option(
+    option_id: int,
+    body: CollegeOptionUpdate,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> CollegeOptionOut:
+    del admin
+    if not body.model_fields_set:
+        raise error(400, "EMPTY_UPDATE", "没有可更新的字段")
+    option = db.get(CollegeOption, option_id)
+    if option is None:
+        raise error(404, "NOT_FOUND", "学院选项不存在")
+    try:
+        option = update_college_option(db, option, body)
+    except IntegrityError:
+        db.rollback()
+        raise error(409, "COLLEGE_EXISTS", "该学院已经存在") from None
+    return CollegeOptionOut.model_validate(option)
+
+
 @router.get("/feedback", response_model=Page[AdminFeedbackOut])
 def admin_feedback(
     status: Literal["open", "in_review", "resolved", "closed"] | None = None,
@@ -56,6 +172,100 @@ def admin_feedback(
     db: Session = Depends(get_db),
 ) -> Page[AdminFeedbackOut]:
     return list_admin_feedback(db, status=status, page=page, page_size=page_size)
+
+
+@router.get("/team-recruitments", response_model=Page[TeamRecruitmentOut])
+def admin_team_recruitments(
+    query: str | None = Query(None, max_length=100),
+    status: Literal["draft", "open", "full", "closed"] | None = None,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=50),
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> Page[TeamRecruitmentOut]:
+    return list_admin_recruitments(
+        db,
+        admin,
+        page=page,
+        page_size=page_size,
+        query=query,
+        status=status,
+    )
+
+
+@router.delete("/team-recruitments/{recruitment_id}", status_code=204, response_class=Response)
+def admin_delete_team_recruitment(
+    recruitment_id: int,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> Response:
+    team = db.get(TeamRecruitment, recruitment_id, with_for_update=True)
+    if team is None:
+        raise error(404, "NOT_FOUND", "组队信息不存在")
+    detail = {
+        "team_name": team.team_name,
+        "owner_id": team.owner_id,
+        "competition_id": team.competition_id,
+        "status": team.status,
+    }
+    log_admin_action(
+        db,
+        admin,
+        "team.delete",
+        "team",
+        team.id,
+        detail=json.dumps(detail, ensure_ascii=False),
+    )
+    db.delete(team)
+    db.commit()
+    return Response(status_code=204)
+
+
+@router.get("/player-resumes", response_model=Page[PlayerResumeOut])
+def admin_player_resumes(
+    query: str | None = Query(None, max_length=100),
+    status: Literal["open", "closed"] | None = None,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=50),
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> Page[PlayerResumeOut]:
+    return list_admin_resumes(
+        db,
+        admin,
+        page=page,
+        page_size=page_size,
+        query=query,
+        status=status,
+    )
+
+
+@router.delete("/player-resumes/{resume_id}", status_code=204, response_class=Response)
+def admin_delete_player_resume(
+    resume_id: int,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> Response:
+    resume = db.get(PlayerResume, resume_id, with_for_update=True)
+    if resume is None:
+        raise error(404, "NOT_FOUND", "个人简历不存在")
+    detail = {
+        "owner_id": resume.owner_id,
+        "competition_id": resume.competition_id,
+        "status": resume.status,
+        "skills": resume.skills,
+    }
+    log_admin_action(
+        db,
+        admin,
+        "resume.delete",
+        "resume",
+        resume.id,
+        detail=json.dumps(detail, ensure_ascii=False),
+    )
+    db.delete(resume)
+    db.commit()
+    return Response(status_code=204)
 
 
 @router.patch("/feedback/{feedback_id}", response_model=AdminFeedbackOut)

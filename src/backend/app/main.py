@@ -5,12 +5,25 @@ from sqlalchemy import text
 
 from app.core.config import settings
 from app.core.database import SessionLocal
-from app.routers import admin, auth, clubs, competitions, mentors, options, users
+from app.routers import (
+    admin,
+    announcements,
+    auth,
+    clubs,
+    competitions,
+    experience,
+    mentors,
+    options,
+    resumes,
+    team_workspaces,
+    teams,
+    users,
+)
 
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.1.0",
+    version="0.2.0",
     description="Hustomorrow 校园赛事与导师信息平台 API",
 )
 
@@ -21,6 +34,11 @@ for router in (
     competitions.router,
     mentors.router,
     clubs.router,
+    teams.router,
+    team_workspaces.router,
+    resumes.router,
+    experience.router,
+    announcements.router,
     admin.router,
 ):
     app.include_router(router, prefix=settings.api_v1_prefix)

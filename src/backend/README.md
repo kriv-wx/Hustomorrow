@@ -53,7 +53,7 @@ Set-Location src/backend
 
 ## 业务接口
 
-迁移会创建赛事、用户、导师、社团、纠错和管理员日志表。完整接口可在 Swagger `/docs` 查看，主要接口：
+迁移会创建赛事、用户、导师、社团、纠错、组队邀请、组队回应、学院配置和管理员日志表。完整接口可在 Swagger `/docs` 查看，主要接口：
 
 > **App / Web 管理端对接请以 [API 设计文档](API_CONTRACT.md) 为准**——按使用方组织，含请求/响应样例、权限、错误码与业务逻辑规则、游客登入与订阅指引。
 
@@ -71,10 +71,25 @@ Set-Location src/backend
 | POST | `/api/v1/competitions/{id}/feedback` | 登录 |
 | GET | `/api/v1/mentors`、`/mentors/{id}` | 公开 |
 | GET | `/api/v1/clubs` | 公开（仅 published） |
+| GET/POST/PATCH | `/api/v1/team-recruitments...` | 登录 |
+| GET | `/api/v1/admin/users/stats` | 管理员（注册用户监测） |
+| GET/POST/PATCH | `/api/v1/admin/college-options...` | 管理员（App 学院选项） |
 | GET/PATCH | `/api/v1/admin/feedback...` | 管理员 |
 | GET/PATCH | `/api/v1/admin/competitions...` | 管理员 |
 | POST | `/api/v1/admin/competitions/{id}/publish` / `unpublish` | 管理员 |
 | GET/POST/PATCH/DELETE | `/api/v1/admin/clubs...` | 管理员 |
+
+组队规则：
+
+- `team_recruitments` 保存赛事、发布者、QQ/微信联系方式、已有成员、自定义岗位及人数、招募截止时间、自我介绍、每周投入和协作方式。
+- `team_responses` 保存申请岗位、个人信息和回应者联系方式；只有发布者能读取回应人详情和邀请入队。
+- `player_resumes` 保存意愿赛事、个人信息、联系方式、自我介绍、可投入时间和技能；`resume_invitations` 保存队伍发布者对简历作者发出的岗位邀请。
+- 每个岗位独立检查人数，所有岗位招满或招募截止后，后续回应和邀请都会被拒绝。
+- 队伍发布者和简历发布者可以删除自己的记录；关联回应和邀请由外键级联删除。
+
+学院选项由 `college_options` 表维护。管理员在 Web 端修改后，App 的 `/options.colleges` 会使用最新启用项。
+
+导师采集配置位于 `data_pipeline/config/mentors.json`，已包含计算机、机械、光电与集成、电气自动化、人工智能与自动化、能源与动力、同济医学院。部分学院站点可能限制校外访问或调整页面结构，采集失败时应以该配置文件中的 `list_url` 和选择器为准单独修复。
 
 首次导入数据（378 位导师、3 条社团草稿、6 条有公告来源的赛事和 3 条未发布的赛事样例）：
 

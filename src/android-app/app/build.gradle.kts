@@ -12,8 +12,8 @@ android {
         applicationId = "com.hustomorrow.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 11
-        versionName = "0.10.1"
+        versionCode = 56
+        versionName = "0.21.16"
 
         // API 地址：Android 模拟器访问宿主机用 10.0.2.2。
         // 真机访问时改成后端隧道域名，例如 https://xxxx.trycloudflare.com/api/v1/
@@ -21,6 +21,14 @@ android {
         val apiBaseUrl = (project.findProperty("apiBaseUrl") as String?)
             ?: "http://10.0.2.2:8000/api/v1/"
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
+        val supabaseUrl = (project.findProperty("supabaseUrl") as String?)
+            ?: System.getenv("SUPABASE_URL")
+            ?: ""
+        val supabasePublishableKey = (project.findProperty("supabasePublishableKey") as String?)
+            ?: System.getenv("SUPABASE_PUBLISHABLE_KEY")
+            ?: ""
+        buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
+        buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"$supabasePublishableKey\"")
     }
 
     buildTypes {

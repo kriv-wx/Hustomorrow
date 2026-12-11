@@ -32,10 +32,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.hustomorrow.app.ui.theme.Gold
+import com.hustomorrow.app.ui.theme.Muted
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-
-private val BookmarkIdle = Color(0xFF4D4D4D)
 
 @Composable
 fun BookmarkToggle(
@@ -47,10 +46,12 @@ fun BookmarkToggle(
     description: String = "订阅",
     enabled: Boolean = true,
 ) {
+    val gold = Gold
+    val muted = Muted
     val fill by animateColorAsState(
         targetValue = when {
-            checked -> Gold
-            else -> BookmarkIdle
+            checked -> gold
+            else -> muted
         },
         animationSpec = tween(durationMillis = 240, delayMillis = if (checked) 260 else 0),
         label = "Bookmark fill",
@@ -100,7 +101,7 @@ fun BookmarkToggle(
         Canvas(Modifier.size(54.dp)) {
             if (ring.value > 0f) {
                 drawCircle(
-                    color = Gold.copy(alpha = (1f - ring.value).coerceIn(0f, 1f)),
+                    color = gold.copy(alpha = (1f - ring.value).coerceIn(0f, 1f)),
                     radius = 17.5.dp.toPx() * ring.value.coerceAtLeast(0.01f),
                     style = Stroke(width = 1.dp.toPx()),
                 )
@@ -116,7 +117,7 @@ fun BookmarkToggle(
                 repeat(8) { index ->
                     val angle = Math.toRadians((index * 45).toDouble()).toFloat()
                     drawCircle(
-                        color = Gold.copy(alpha = visible),
+                        color = gold.copy(alpha = visible),
                         radius = dotRadius,
                         center = center + Offset(
                             x = kotlin.math.cos(angle) * distance,
@@ -161,7 +162,7 @@ fun BookmarkToggle(
                 )
                 close()
             }
-            drawPath(path, color = if (checked) fill else BookmarkIdle)
+            drawPath(path, color = if (checked) fill else muted)
         }
     }
 }

@@ -42,6 +42,69 @@ class SessionStore(context: Context) {
         prefs.edit { putBoolean("onboarded", true) }
     }
 
+    fun isDarkMode() = prefs.getBoolean("dark_mode", false)
+
+    fun setDarkMode(enabled: Boolean) {
+        prefs.edit { putBoolean("dark_mode", enabled) }
+    }
+
+    fun nameCardStyle(): String =
+        prefs.getString("name_card_style", "solid") ?: "solid"
+
+    fun setNameCardStyle(value: String) {
+        prefs.edit { putString("name_card_style", value) }
+    }
+
+    fun lastCheckInDate(userId: Long): String? =
+        prefs.getString("checkin_date_$userId", null)
+
+    fun checkInStreak(userId: Long): Int =
+        prefs.getInt("checkin_streak_$userId", 0)
+
+    fun saveCheckIn(userId: Long, date: String, streak: Int) {
+        prefs.edit {
+            putString("checkin_date_$userId", date)
+            putInt("checkin_streak_$userId", streak.coerceAtLeast(0))
+        }
+    }
+
+    fun readNotificationKeys(): Set<String> =
+        prefs.getStringSet("read_notification_keys", emptySet()).orEmpty()
+
+    fun markNotificationsRead(keys: Set<String>) {
+        prefs.edit {
+            putStringSet(
+                "read_notification_keys",
+                (readNotificationKeys() + keys).toSet(),
+            )
+        }
+    }
+
+    fun deliveredNotificationKeys(): Set<String> =
+        prefs.getStringSet("delivered_notification_keys", emptySet()).orEmpty()
+
+    fun markNotificationDelivered(key: String) {
+        prefs.edit {
+            putStringSet(
+                "delivered_notification_keys",
+                (deliveredNotificationKeys() + key).toSet(),
+            )
+        }
+    }
+
+    fun readAnnouncementIds(): Set<String> =
+        prefs.getStringSet("read_announcement_ids", emptySet()).orEmpty()
+
+    fun markAnnouncementsRead(ids: Set<String>) {
+        if (ids.isEmpty()) return
+        prefs.edit {
+            putStringSet(
+                "read_announcement_ids",
+                (readAnnouncementIds() + ids).toSet(),
+            )
+        }
+    }
+
     /** -1 关闭，0 截止当天，1–30 为提前天数。 */
     fun reminderLeadDays(): Int = prefs.getInt("reminder_lead_days", 1).coerceIn(-1, 30)
 

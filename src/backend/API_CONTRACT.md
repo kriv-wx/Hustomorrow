@@ -24,6 +24,7 @@
 | 方法 | 路径 | 权限 | 说明 |
 |---|---|---|---|
 | POST | `/auth/guest` | 公开 | 游客登入（无注册），返回 access + refresh + device_id |
+| POST | `/auth/exchange` | 公开或游客 | 用 Supabase 邮箱 Token 换取 Hustomorrow Token；带游客 Token 时绑定当前游客 |
 | POST | `/auth/refresh` | 公开 | refresh_token 换新会话 |
 | POST | `/auth/logout` | 登录 | 结束会话（204，无 body） |
 | POST | `/auth/dev-login` | 仅开发 | 开发环境联调登录（团队自用，配 `DEV_LOGIN_SECRET`） |
@@ -50,6 +51,14 @@
 ### POST /auth/refresh
 - 请求：`{"refresh_token": "..."}`；响应结构与 guest 相同（`is_new_user=false`）。
 - 错误：`INVALID_SESSION`(401，过期/无效)、`ACCOUNT_DISABLED`(403)。
+
+### POST /auth/exchange
+- 请求：`{"supabase_access_token":"Supabase access token"}`。
+- 如果携带当前游客的 Hustomorrow `Authorization`，已核验邮箱会绑定到当前游客，原有订阅和关注保持不变。
+- 如果未携带本地 Token，后端按 Supabase 身份查找原账号，首次使用时创建本地学生账号。
+- 邮箱已被其他本地账号绑定时返回 `EMAIL_ALREADY_LINKED`(409)。
+- Supabase 登录只能得到学生账号；管理员邮箱返回 `ADMIN_EMAIL_RESERVED`(403)，仍须使用 `dev-login`。
+- 响应结构同游客登录，但返回的是 Hustomorrow Token，后续接口不再使用 Supabase Token。
 
 ### POST /auth/logout
 - 登录态调用，返回 204；客户端本地丢弃令牌即可（服务端无状态）。
@@ -156,6 +165,56 @@
 - 响应项 `ClubOut`：`{id, slug, name, category, college, summary, description, official_url, logo_url, sort_order}`。
 - draft/hidden 社团对学生不可见（由管理端发布，见 §7）。
 
+### 组队邀请（App）
+
+所有组队接口需登录；游客会话也可使用。
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/team-recruitments` | 列表，支持 `competition_id`、`status`、`q`、分页 |
+| POST | `/team-recruitments` | 发布组队邀请 |
+| GET | `/team-recruitments/{id}` | 邀请详情及当前用户回应状态 |
+| PATCH | `/team-recruitments/{id}` | 发布者编辑邀请 |
+| DELETE | `/team-recruitments/{id}` | 发布者删除邀请及关联回应 |
+| POST | `/team-recruitments/{id}/responses` | 回应邀请 |
+| PATCH | `/team-recruitments/{id}/responses/mine` | 回应人在待处理阶段修改岗位和简历 |
+| GET | `/team-recruitments/{id}/responses` | 发布者查看回应人列表 |
+| POST | `/team-recruitments/{id}/responses/{response_id}/accept` | 邀请回应人入队 |
+| POST | `/team-recruitments/{id}/responses/{response_id}/reject` | 暂不邀请 |
+| DELETE | `/team-recruitments/responses/{response_id}` | 回应人撤回待处理申请 |
+
+- 邀请只能关联 `event_type=competition` 且 `visibility_status=published` 的赛事。
+- 邀请字段：`competition_id`、`team_name`、`contact_type`（默认 `qq`）、`contact_value`、`existing_members`（已有成员）、`roles`（自定义岗位及需求人数）、`recruitment_deadline`、`self_intro`、`commitment_hours`（可空）、`collaboration_mode`（可空）。`expected_recruits` 和 `team_size` 由岗位需求自动合计。
+- 岗位字段：`key`（编辑时保留）、`name`、`required_count`；响应额外返回 `accepted_count` 和 `is_full`。
+- 响应同时包含 `competition_category`，供 App 按赛事类别筛选。
+- 回应字段：`role_key`（申请岗位），以及 `resume_id` 或 `resume` 二选一。`resume_id` 必须是本人发布、状态为 `open` 且意愿赛事与队伍一致的简历；`resume` 用于申请时直接新建简历。
+- 新建简历载荷：`personal_info`、`contact_type`、`contact_value`、`self_intro`、`available_time`、`skills`。简历创建与回应提交在同一事务内完成。
+- 新建内联简历默认 `publish_resume=false`，保存为私有 `draft`；设置 `publish_resume=true` 才会同步进入队友自荐。回应人在 `pending` 阶段可修改申请，已处理的申请不可再编辑。
+- 发布者回应列表包含完整的 `resume` 快照、联系方式和个人信息；简历之后被删除也不会影响已经提交的申请快照。普通用户只能看到自己的回应状态，不能读取回应人列表。
+- 组队与简历创建/更新均可传 `save_as_draft=true`。草稿只在发布者自己的列表、我的内容和管理端可见，不进入公开广场，也不能被回应。
+- 队伍详情中的 `my_response_role_key`、`my_response_role_name`、`my_response_resume` 和 `my_response_resume_status` 用于 App 展示和编辑本人申请。
+- 每个岗位独立计算已接受人数；岗位满时 `ROLE_FULL`(409)。所有岗位合计达到预计招募人数时队伍为满员，后续回应和邀请均返回 `TEAM_FULL`(409)。
+- 超过 `recruitment_deadline` 后，新回应和邀请入队均返回 `RECRUITMENT_CLOSED`(409)。
+
+### 个人简历与队伍邀请（App）
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/player-resumes` | 公开简历列表，需登录，支持 `competition_id`、`q`、分页 |
+| GET | `/player-resumes/mine` | 当前用户发布的简历 |
+| POST | `/player-resumes` | 发布个人简历 |
+| GET/PATCH/DELETE | `/player-resumes/{id}` | 简历详情、编辑或删除；PATCH/DELETE 仅本人可用 |
+| POST | `/player-resumes/{id}/invitations` | 队伍发布者向简历作者发邀请 |
+| GET | `/resume-invitations/mine` | 当前用户简历收到的队伍邀请 |
+| POST | `/resume-invitations/{id}/accept` | 接受邀请并直接成为队伍成员 |
+| POST | `/resume-invitations/{id}/reject` | 拒绝邀请 |
+
+- 简历字段：`competition_id`、`personal_info`、`contact_type`、`contact_value`、`self_intro`、`available_time`、`skills`。
+- 简历响应包含 `competition_category`，供 App 的类别筛选使用。
+- 邀请绑定 `team_id` 和 `role_key`；队伍发布者、简历作者、赛事和岗位必须合法。
+- 简历作者接受邀请时，后端重新检查招募截止时间、队伍容量和岗位容量，并写入一条 `accepted` 队伍回应。
+- 同一用户对同一邀请只保留一条回应；撤回后可重新回应。
+
 ---
 
 ## 6. 纠错反馈（App）
@@ -227,6 +286,39 @@ closed（终态，不可再变）
 - 校验：`category` ∈ `CLUB_CATEGORIES`（学术科技/文艺/体育/公益/创新创业/其他）；`status` ∈ `{draft, published, hidden}`；`official_url` 必须 `https://` 开头（`INVALID_URL`）。
 - 新建 slug 冲突 → `SLUG_EXISTS`(409)。PATCH 空字段 → `EMPTY_UPDATE`(400)。
 - 删除后管理端和学生端都无法查询到该条目，后台保留删除审计记录。重新导入默认社团种子时会跳过已删除的示例。
+
+### 7.4 用户监测
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/admin/users/stats?days=14` | 从 `users` 表统计账号总量和近期注册 |
+
+- 返回 `total_users`、`registered_users`（有邮箱）、`guest_users`、`active_users_30d`、`new_today`、`new_last_7_days`、`daily_signups`。
+- `daily_signups` 按北京时间日期聚合，`days` 范围 7–90。
+
+### 7.5 学院配置
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/admin/college-options` | 全部学院选项（含停用） |
+| POST | `/admin/college-options` | 新增学院 |
+| PATCH | `/admin/college-options/{id}` | 修改名称、排序或启用状态 |
+
+- 公开 `GET /options` 的 `colleges` 来自 `college_options` 中 `active=true` 的记录，按排序值返回。
+- 用户资料 PATCH 的 `college` 必须是当前启用的学院；停用后不再允许新用户选择，但已有用户资料不删除。
+
+### 7.6 组队与简历管理
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/admin/team-recruitments` | 查看全部组队，包括开放、满员和关闭状态 |
+| DELETE | `/admin/team-recruitments/{id}` | 管理员永久删除任意组队及其申请、邀请 |
+| GET | `/admin/player-resumes` | 查看全部简历，包括开放和关闭状态 |
+| DELETE | `/admin/player-resumes/{id}` | 管理员永久删除任意简历及其关联邀请 |
+
+- 两类列表均支持 `page`、`page_size`、`query` 和 `status` 查询参数；`query` 可搜索发布者、联系方式、赛事及正文。
+- 管理员列表返回发布者的昵称、学院、学号和联系方式，供内容治理使用。
+- 删除成功返回 `204`，不存在返回 `NOT_FOUND`(404)；每次删除均写入 `admin_logs`。
 
 ---
 

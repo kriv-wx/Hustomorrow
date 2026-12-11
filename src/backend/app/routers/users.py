@@ -3,12 +3,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.constants import COLLEGES
 from app.deps import error, get_current_user
 from app.models import User
 from app.schemas.auth import SubscriptionsPayload, UserOut, UserUpdate
 from app.schemas.follow import FollowOut, FollowPayload
 from app.services.follow import get_follow_state, replace_follows
+from app.services.college import college_name_is_active
 from app.services.subscription import get_subscribed_ids, replace_subscriptions
 
 
@@ -32,9 +32,21 @@ def update_me(
     if "student_id" in fields:
         user.student_id = body.student_id
     if "college" in fields:
-        if body.college is not None and body.college not in COLLEGES:
+        if body.college is not None and not college_name_is_active(db, body.college):
             raise error(422, "INVALID_COLLEGE", "学院不在可选项中")
         user.college = body.college
+    if "avatar_data" in fields:
+        user.avatar_data = body.avatar_data
+    if "name_card_style" in fields and body.name_card_style is not None:
+        if body.name_card_style not in {
+            "solid",
+            "golden_orbit",
+            "sunburst",
+            "ginkgo_wave",
+            "hexagonal_vault",
+        }:
+            raise error(422, "INVALID_NAME_CARD_STYLE", "名片样式不合法")
+        user.name_card_style = body.name_card_style
     try:
         db.commit()
     except IntegrityError:

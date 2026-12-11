@@ -31,6 +31,8 @@ class Settings(BaseSettings):
 
     admin_emails: str = ""
     dev_login_secret: str = ""
+    supabase_url: str = ""
+    supabase_publishable_key: str = ""
 
     @property
     def admin_email_set(self) -> set[str]:

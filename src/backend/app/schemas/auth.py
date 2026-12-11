@@ -18,12 +18,18 @@ class DevLoginRequest(BaseModel):
     secret: str = Field(min_length=1)
 
 
+class ExchangeRequest(BaseModel):
+    supabase_access_token: str = Field(min_length=20, max_length=8192)
+
+
 class UserOut(ORMModel):
     id: int
     email: str | None = None
     nickname: str | None = None
     student_id: str | None = None
     college: str | None = None
+    avatar_data: str | None = None
+    name_card_style: str = "solid"
     role: str
     status: str
     created_at: datetime
@@ -49,6 +55,8 @@ class UserUpdate(BaseModel):
     nickname: str | None = Field(default=None, max_length=50)
     student_id: str | None = Field(default=None, max_length=50)
     college: str | None = Field(default=None, max_length=100)
+    avatar_data: str | None = Field(default=None, max_length=400_000)
+    name_card_style: str | None = Field(default=None, max_length=40)
 
 
 class SubscriptionsPayload(BaseModel):

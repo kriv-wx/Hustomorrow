@@ -1,0 +1,547 @@
+package com.hustomorrow.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hustomorrow.app.data.TeamContact
+import com.hustomorrow.app.data.TeamMember
+import com.hustomorrow.app.data.TeamUpdateRequest
+import com.hustomorrow.app.ui.theme.*
+import com.hustomorrow.app.ui.viewmodel.TeamBoardViewModel
+
+@Composable
+fun TeamDashboardScreen(
+    vm: TeamBoardViewModel,
+    teamId: Long,
+    back: () -> Unit,
+    createRecruitment: (Long) -> Unit,
+    openRecruitment: (Long) -> Unit,
+) {
+    val board by vm.state.collectAsStateWithLifecycle()
+    var editingDeclaration by rememberSaveable(teamId) { mutableStateOf(false) }
+    var editingGroup by rememberSaveable(teamId) { mutableStateOf(false) }
+    var showManageMenu by rememberSaveable(teamId) { mutableStateOf(false) }
+    var showMemberManagement by rememberSaveable(teamId) { mutableStateOf(false) }
+    var confirmDissolve by rememberSaveable(teamId) { mutableStateOf(false) }
+    var confirmLeave by rememberSaveable(teamId) { mutableStateOf(false) }
+    var memberToRemove by remember(teamId) { mutableStateOf<TeamMember?>(null) }
+    LaunchedEffect(teamId) { vm.loadTeamDashboard(teamId) }
+    val team = board.teamDashboard?.takeIf { it.id == teamId }
+        ?: board.teams.firstOrNull { it.id == teamId }
+
+    Column(Modifier.fillMaxSize().background(Cream)) {
+        DetailBar("队伍看板", back)
+        when {
+            team == null && board.teamDashboardLoading -> {
+                Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                    Loading()
+                }
+            }
+            team == null && board.teamDashboardError != null -> {
+                InlineState(board.teamDashboardError!!) { vm.loadTeamDashboard(teamId) }
+            }
+            team == null -> InlineState("队伍不存在或已被删除")
+            else -> {
+                Column(
+                    Modifier.weight(1f).verticalScroll(rememberScrollState())
+                        .padding(horizontal = ScreenPadding).padding(top = 6.dp, bottom = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(13.dp),
+                ) {
+                    Text(
+                        team.competition_title,
+                        color = Ink,
+                        fontSize = 25.sp,
+                        lineHeight = 33.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            team.name,
+                            Modifier.weight(1f),
+                            color = Ink,
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        if (team.is_owner) {
+                            OutlinedButton(onClick = { showManageMenu = true }) {
+                                Text("管理")
+                            }
+                        }
+                    }
+                    Surface(
+                        color = PaleGold,
+                        shape = RoundedCornerShape(10.dp),
+                    ) {
+                        Row(
+                            Modifier.padding(horizontal = 9.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            Icon(
+                                Icons.Rounded.CalendarMonth,
+                                null,
+                                Modifier.size(15.dp),
+                                tint = Brown,
+                            )
+                            Text(
+                                competitionCountdown(team.competition_deadline),
+                                color = Brown,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                    val myRole = team.my_role_name
+                    if (!myRole.isNullOrBlank()) {
+                        Text(
+                            "我的岗位 · $myRole",
+                            Modifier.background(
+                                if (team.is_owner) Gold else PaleGold,
+                                RoundedCornerShape(9.dp),
+                            ).padding(horizontal = 10.dp, vertical = 5.dp),
+                            color = if (team.is_owner) OnGold else Brown,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    DashboardSection(
+                        title = "队伍宣言",
+                        subtitle = if (team.is_owner) "仅队长可编辑" else null,
+                        action = null,
+                    ) {
+                        Text(
+                            team.declaration.ifBlank { "队长还没有填写队伍宣言" },
+                            color = Ink,
+                            fontSize = 14.sp,
+                            lineHeight = 22.sp,
+                        )
+                    }
+                    DashboardSection(
+                        title = "队群",
+                        subtitle = if (team.is_owner) "队长可管理队伍联系方式" else null,
+                        action = null,
+                    ) {
+                        if (team.contacts.isEmpty()) {
+                            Text("队长暂未填写队群信息", color = Muted, fontSize = 12.sp)
+                        } else {
+                            ContactCapsules(
+                                values = team.contacts,
+                                fallbackType = "qq",
+                                fallbackValue = "",
+                            )
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        SectionTitle("队伍成员")
+                        Spacer(Modifier.weight(1f))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Icon(Icons.Rounded.Groups, null, Modifier.size(16.dp), tint = Muted)
+                            Text(
+                                "${team.members.size} 人",
+                                color = Muted,
+                                fontSize = 11.sp,
+                            )
+                        }
+                    }
+                    team.members.ifEmpty {
+                        listOf(
+                            TeamMember(
+                                id = team.owner.id,
+                                nickname = team.owner.nickname,
+                                college = team.owner.college,
+                                student_id = team.owner.student_id,
+                                avatar_data = team.owner.avatar_data,
+                                name_card_style = team.owner.name_card_style,
+                                role_name = "队长",
+                                is_leader = true,
+                            )
+                        )
+                    }.forEach { member ->
+                        TeamMemberRow(
+                            member = member,
+                            isLeader = member.id == team.owner.id,
+                            canRemove = false,
+                            removeBusy = board.teamActionBusy,
+                            onRemove = null,
+                        )
+                    }
+                }
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(9.dp),
+                ) {
+                    val recruitmentId = team.recruitment_id
+                    if (recruitmentId != null) {
+                        ActionButton(
+                            "查看招募详情",
+                            { openRecruitment(recruitmentId) },
+                            Modifier.weight(1f),
+                            arrow = true,
+                        )
+                    } else if (team.is_owner) {
+                        ActionButton(
+                            "发布招募",
+                            { createRecruitment(team.id) },
+                            Modifier.weight(1f),
+                            arrow = true,
+                        )
+                    }
+                    if (team.is_owner) {
+                        OutlinedButton(
+                            onClick = { confirmDissolve = true },
+                            modifier = Modifier.weight(0.8f),
+                        ) {
+                            Text(
+                                "解散队伍",
+                                color = MaterialTheme.colorScheme.error,
+                                maxLines = 1,
+                            )
+                        }
+                    } else {
+                        OutlinedButton(
+                            onClick = { confirmLeave = true },
+                            modifier = Modifier.weight(if (recruitmentId == null) 1f else 0.8f),
+                        ) {
+                            Text("退出队伍", color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (team != null && showManageMenu) {
+        AlertDialog(
+            onDismissRequest = { showManageMenu = false },
+            title = { Text("管理队伍") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ActionButton(
+                        "编辑队伍宣言",
+                        {
+                            showManageMenu = false
+                            editingDeclaration = true
+                        },
+                        Modifier.fillMaxWidth(),
+                        arrow = true,
+                    )
+                    ActionButton(
+                        "管理队群",
+                        {
+                            showManageMenu = false
+                            editingGroup = true
+                        },
+                        Modifier.fillMaxWidth(),
+                        primary = false,
+                        arrow = true,
+                    )
+                    ActionButton(
+                        "管理队员",
+                        {
+                            showManageMenu = false
+                            showMemberManagement = true
+                        },
+                        Modifier.fillMaxWidth(),
+                        primary = false,
+                        arrow = true,
+                    )
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { showManageMenu = false }) { Text("关闭") }
+            },
+        )
+    }
+
+    if (team != null && showMemberManagement) {
+        val removable = team.members.filterNot { it.id == team.owner.id }
+        AlertDialog(
+            onDismissRequest = { showMemberManagement = false },
+            title = { Text("管理队员") },
+            text = {
+                Column(
+                    Modifier.fillMaxWidth().heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (removable.isEmpty()) {
+                        Text("队伍里暂时没有其他成员", color = Muted, fontSize = 12.sp)
+                    } else {
+                        removable.forEach { member ->
+                            TeamMemberRow(
+                                member = member,
+                                isLeader = false,
+                                canRemove = true,
+                                removeBusy = board.teamActionBusy,
+                                onRemove = {
+                                    showMemberManagement = false
+                                    memberToRemove = member
+                                },
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { showMemberManagement = false }) { Text("关闭") }
+            },
+        )
+    }
+
+    if (team != null && editingDeclaration) {
+        var draft by remember(team.id) { mutableStateOf(team.declaration) }
+        var error by remember(team.id) { mutableStateOf<String?>(null) }
+        AlertDialog(
+            onDismissRequest = { editingDeclaration = false },
+            title = { Text("编辑队伍宣言") },
+            text = {
+                OutlinedTextField(
+                    draft,
+                    { draft = it.take(1000) },
+                    Modifier.fillMaxWidth(),
+                    minLines = 5,
+                    label = { Text("队伍宣言") },
+                    supportingText = error?.let { message -> { Text(message) } },
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        error = if (draft.trim().length < 2) "队伍宣言至少填写 2 个字" else null
+                        if (error == null) {
+                            vm.updateTeamWorkspace(
+                                team.id,
+                                TeamUpdateRequest(declaration = draft.trim()),
+                            )
+                            editingDeclaration = false
+                        }
+                    },
+                    enabled = !board.teamActionBusy,
+                ) { Text("保存") }
+            },
+            dismissButton = {
+                TextButton(onClick = { editingDeclaration = false }) { Text("取消") }
+            },
+        )
+    }
+
+    if (team != null && editingGroup) {
+        val contacts = remember(team.id, editingGroup) {
+            mutableStateListOf<TeamContact>().apply {
+                addAll(team.contacts)
+            }
+        }
+        var error by remember(team.id, editingGroup) { mutableStateOf<String?>(null) }
+        AlertDialog(
+            onDismissRequest = { editingGroup = false },
+            title = { Text("管理队群") },
+            text = {
+                Column(
+                    Modifier.fillMaxWidth().heightIn(max = 460.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(9.dp),
+                ) {
+                    Text("填写队伍群号、账号或其他联系入口。", color = Muted, fontSize = 12.sp)
+                    contacts.forEachIndexed { index, contact ->
+                        Surface(color = PaleGold, shape = RoundedCornerShape(12.dp)) {
+                            Column(
+                                Modifier.fillMaxWidth().padding(9.dp),
+                                verticalArrangement = Arrangement.spacedBy(7.dp),
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Row(
+                                        Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        listOf("qq" to "QQ", "wechat" to "微信", "other" to "其他")
+                                            .forEach { (type, label) ->
+                                                Chip(label, contact.type == type) {
+                                                    contacts[index] = contact.copy(type = type)
+                                                }
+                                            }
+                                    }
+                                    if (contacts.size > 1) {
+                                        IconButton(onClick = { contacts.removeAt(index) }) {
+                                            Icon(
+                                                Icons.Rounded.Remove,
+                                                "删除队群联系方式",
+                                                tint = MaterialTheme.colorScheme.error,
+                                            )
+                                        }
+                                    }
+                                }
+                                OutlinedTextField(
+                                    contact.value,
+                                    { contacts[index] = contact.copy(value = it.take(100)) },
+                                    Modifier.fillMaxWidth(),
+                                    label = { Text("群号或账号") },
+                                    singleLine = true,
+                                )
+                            }
+                        }
+                    }
+                    TextButton(
+                        onClick = {
+                            if (contacts.size < 8) contacts.add(TeamContact("qq", ""))
+                        },
+                        enabled = contacts.size < 8,
+                    ) {
+                        Icon(Icons.Rounded.Add, null, Modifier.size(16.dp))
+                        Text("添加队群联系")
+                    }
+                    error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        error = when {
+                            contacts.isEmpty() -> "至少填写一种队群联系"
+                            contacts.any { it.value.isBlank() } -> "请填写完整的队群联系方式"
+                            else -> null
+                        }
+                        if (error == null) {
+                            vm.updateTeamWorkspace(
+                                team.id,
+                                TeamUpdateRequest(
+                                    contacts = contacts.map { it.copy(value = it.value.trim()) },
+                                ),
+                            )
+                            editingGroup = false
+                        }
+                    },
+                    enabled = !board.teamActionBusy,
+                ) { Text("保存") }
+            },
+            dismissButton = {
+                TextButton(onClick = { editingGroup = false }) { Text("取消") }
+            },
+        )
+    }
+
+    if (team != null && memberToRemove != null) {
+        val member = memberToRemove!!
+        AlertDialog(
+            onDismissRequest = { memberToRemove = null },
+            title = { Text("移出 ${member.nickname ?: "该队员"}？") },
+            text = {
+                Text("移出后，其岗位名额会释放；如果队伍原本已满员，会恢复为招募中。")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        vm.removeWorkspaceMember(team.id, member.id)
+                        memberToRemove = null
+                    },
+                    enabled = !board.teamActionBusy,
+                ) {
+                    Text("移出队伍", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { memberToRemove = null }) { Text("取消") }
+            },
+        )
+    }
+
+    if (team != null && confirmDissolve) {
+        AlertDialog(
+            onDismissRequest = { confirmDissolve = false },
+            title = { Text("解散“${team.name}”？") },
+            text = { Text("解散后队伍、成员关系以及绑定的招募都会永久删除。") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmDissolve = false
+                        vm.dissolveTeam(team.id) { back() }
+                    },
+                    enabled = !board.teamActionBusy,
+                ) {
+                    Text("确认解散", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDissolve = false }) { Text("取消") }
+            },
+        )
+    }
+
+    if (team != null && confirmLeave) {
+        AlertDialog(
+            onDismissRequest = { confirmLeave = false },
+            title = { Text("退出“${team.name}”？") },
+            text = { Text("退出后你的岗位名额会释放，需要时可重新申请加入。") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmLeave = false
+                        vm.leaveTeam(team.id) { back() }
+                    },
+                    enabled = !board.teamActionBusy,
+                ) {
+                    Text("确认退出", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmLeave = false }) { Text("取消") }
+            },
+        )
+    }
+}
+
+@Composable
+private fun DashboardSection(
+    title: String,
+    subtitle: String?,
+    action: (@Composable () -> Unit)?,
+    content: @Composable () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = Paper,
+        shape = RoundedCornerShape(16.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Edge),
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(13.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(title, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    subtitle?.let { Text(it, color = Muted, fontSize = 10.sp) }
+                }
+                action?.invoke()
+            }
+            content()
+        }
+    }
+}

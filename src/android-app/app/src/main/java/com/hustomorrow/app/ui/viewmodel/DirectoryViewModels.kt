@@ -18,10 +18,13 @@ class MentorViewModel(private val repository: AppRepository) : ViewModel() {
     val mentors = listLoader.state
     private val detailLoader = DetailLoader(viewModelScope, repository::mentor)
     val detail = detailLoader.state
+    private val mutableScroll = MutableStateFlow(0 to 0)
+    val scroll = mutableScroll.asStateFlow()
 
     fun ensureList() = listLoader.ensure()
-    fun refreshList() = listLoader.reload(keep = mentors.value.items.isNotEmpty())
+    fun refreshList() = listLoader.refresh()
     fun more() = listLoader.more()
+    fun saveScroll(index: Int, offset: Int) { mutableScroll.value = index to offset }
 
     fun search(query: String = filter.value.query, college: String? = filter.value.college) {
         val queryOnly = query != filter.value.query && college == filter.value.college
@@ -41,10 +44,13 @@ class ClubViewModel(private val repository: AppRepository) : ViewModel() {
         repository.clubs(it, current.query, current.category)
     }
     val clubs = listLoader.state
+    private val mutableScroll = MutableStateFlow(0 to 0)
+    val scroll = mutableScroll.asStateFlow()
 
     fun ensureList() = listLoader.ensure()
-    fun refreshList() = listLoader.reload(keep = clubs.value.items.isNotEmpty())
+    fun refreshList() = listLoader.refresh()
     fun more() = listLoader.more()
+    fun saveScroll(index: Int, offset: Int) { mutableScroll.value = index to offset }
 
     fun updateFilter(value: ClubFilter) {
         val queryOnly = value.query != filter.value.query && value.category == filter.value.category

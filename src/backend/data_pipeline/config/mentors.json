@@ -16,5 +16,45 @@
     "list_selector": "a[href*='/info/']",
     "link_prefix": "/info/",
     "profile_selectors": [".jsnr", ".main", "body"]
+  },
+  {
+    "id": "hust_oei",
+    "college": "光电与集成学院",
+    "source": "光电学院师资队伍",
+    "list_url": "https://oei.hust.edu.cn/szdw/gdgcx.htm",
+    "list_selector": "a[href*='info/'], a[href*='faculty.hust.edu.cn']",
+    "profile_selectors": [".v_news_content", ".main", ".content", "body"]
+  },
+  {
+    "id": "hust_electrical",
+    "college": "电气自动化学院",
+    "source": "电气学院教师名录",
+    "list_url": "https://ceee.hust.edu.cn/szdw/jsml.htm",
+    "list_selector": "a[href*='info/'], a[href*='faculty.hust.edu.cn']",
+    "profile_selectors": [".v_news_content", ".main", ".content", "body"]
+  },
+  {
+    "id": "hust_aia",
+    "college": "人工智能与自动化学院",
+    "source": "人工智能与自动化学院师资队伍",
+    "list_url": "https://aia.hust.edu.cn/szdw/xysz/axmpyszmlb.htm",
+    "list_selector": "a[href*='info/'], a[href*='faculty.hust.edu.cn']",
+    "profile_selectors": [".v_news_content", ".main", ".content", "body"]
+  },
+  {
+    "id": "hust_energy",
+    "college": "能源与动力学院",
+    "source": "能源学院专任教师",
+    "list_url": "https://energy.hust.edu.cn/szdw/zrjs.htm",
+    "list_selector": "a[href*='info/'], a[href*='faculty.hust.edu.cn']",
+    "profile_selectors": [".v_news_content", ".main", ".content", "body"]
+  },
+  {
+    "id": "hust_tjmu",
+    "college": "同济医学院",
+    "source": "同济医学院师资队伍",
+    "list_url": "https://www.tjmu.edu.cn/szdw/jsml.htm",
+    "list_selector": "a[href*='info/'], a[href*='faculty.hust.edu.cn']",
+    "profile_selectors": [".v_news_content", ".main", ".content", "body"]
   }
 ]

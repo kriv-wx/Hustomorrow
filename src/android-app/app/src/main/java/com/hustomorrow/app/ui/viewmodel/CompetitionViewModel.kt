@@ -21,16 +21,25 @@ class CompetitionViewModel(
     val homeEvents = homeLoader.state
     private val discoveryLoader = PageLoader(viewModelScope) { repository.events(it, filter.value) }
     val discovery = discoveryLoader.state
+    private val competitionLibraryLoader = PageLoader(viewModelScope) {
+        repository.events(it, EventFilter())
+    }
+    val competitionLibrary = competitionLibraryLoader.state
     private val detailLoader = DetailLoader(viewModelScope, repository::event)
     val detail = detailLoader.state
+    private val mutableHomeScroll = MutableStateFlow(0 to 0)
+    val homeScroll = mutableHomeScroll.asStateFlow()
+    private val mutableDiscoveryScroll = MutableStateFlow(0 to 0)
+    val discoveryScroll = mutableDiscoveryScroll.asStateFlow()
 
     private val mutableFeedbackBusy = MutableStateFlow(false)
     val feedbackBusy = mutableFeedbackBusy.asStateFlow()
 
     fun ensureHome() = homeLoader.ensure()
-    fun refreshHome() = homeLoader.reload(keep = homeEvents.value.items.isNotEmpty())
+    fun refreshHome() = homeLoader.refresh()
     fun dropHome(id: Long) = homeLoader.drop { it.id == id }
     fun moreHome() = homeLoader.more()
+    fun saveHomeScroll(index: Int, offset: Int) { mutableHomeScroll.value = index to offset }
 
     suspend fun upcomingSubscribed(): List<Competition> {
         val all = mutableListOf<Competition>()
@@ -45,8 +54,12 @@ class CompetitionViewModel(
     }
 
     fun ensureDiscovery() = discoveryLoader.ensure()
-    fun refreshDiscovery() = discoveryLoader.reload(keep = discovery.value.items.isNotEmpty())
+    fun refreshDiscovery() = discoveryLoader.refresh()
     fun moreDiscovery() = discoveryLoader.more()
+    fun saveDiscoveryScroll(index: Int, offset: Int) { mutableDiscoveryScroll.value = index to offset }
+    fun ensureCompetitionLibrary() = competitionLibraryLoader.ensure()
+    fun refreshCompetitionLibrary() = competitionLibraryLoader.refresh()
+    fun moreCompetitionLibrary() = competitionLibraryLoader.more()
 
     fun updateFilter(value: EventFilter) {
         val queryOnly = value.query != filter.value.query &&

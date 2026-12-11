@@ -12,6 +12,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -20,16 +21,25 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.Assignment
+import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
@@ -54,26 +64,27 @@ import com.hustomorrow.app.ui.navigation.Screen
 import com.hustomorrow.app.ui.navigation.Tab
 import com.hustomorrow.app.ui.viewmodel.*
 import com.hustomorrow.app.ui.theme.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import java.time.LocalDate
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+import java.util.Locale
 
 @Composable
 fun AppNavigation(tab: Tab, onSelect: (Tab) -> Unit) {
-    val icons = listOf(
-        Icons.Rounded.EmojiEvents,
-        Icons.Rounded.School,
-        Icons.Rounded.Home,
-        Icons.Rounded.Groups,
-        Icons.Rounded.Person,
-    )
     Column {
         HorizontalDivider(color = Edge)
-        Surface(color = Color.White, shadowElevation = 10.dp) {
+        Surface(color = Paper, shadowElevation = 10.dp) {
             Row(
                 Modifier.fillMaxWidth().navigationBarsPadding().height(64.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Tab.entries.forEachIndexed { index, target ->
-                    if (target == Tab.Home) {
-                        CenterHomeItem(
+                Tab.entries.forEach { target ->
+                    if (target == Tab.Explore) {
+                        CenterPrimaryItem(
                             selected = tab == target,
                             onClick = { onSelect(target) },
                             modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -81,7 +92,13 @@ fun AppNavigation(tab: Tab, onSelect: (Tab) -> Unit) {
                     } else {
                         StandardTabItem(
                             target = target,
-                            icon = icons[index],
+                            icon = when (target) {
+                                Tab.Discover -> if (tab == target) Icons.Rounded.EmojiEvents else Icons.Outlined.EmojiEvents
+                                Tab.Mentors -> if (tab == target) Icons.Rounded.School else Icons.Outlined.School
+                                Tab.Clubs -> if (tab == target) Icons.Rounded.Groups else Icons.Outlined.Groups
+                                Tab.Explore -> if (tab == target) Icons.Rounded.Explore else Icons.Outlined.Explore
+                                Tab.Home -> if (tab == target) Icons.Rounded.Home else Icons.Outlined.Home
+                            },
                             selected = tab == target,
                             onClick = { onSelect(target) },
                             modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -133,11 +150,13 @@ private fun StandardTabItem(
 }
 
 @Composable
-private fun CenterHomeItem(
+private fun CenterPrimaryItem(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val gold = Gold
+    val heroGold = HeroGold
     val breathing = remember { Animatable(1f) }
     LaunchedEffect(selected) {
         if (!selected) {
@@ -176,7 +195,7 @@ private fun CenterHomeItem(
                     if (selected) {
                         Brush.radialGradient(listOf(Color(0xFFFFF6D0), Gold, Color(0xFFF0BE3A)))
                     } else {
-                        Brush.radialGradient(listOf(Color.White, PaleGold))
+                        Brush.radialGradient(listOf(Paper, PaleGold))
                     },
                     CircleShape,
                 ),
@@ -185,18 +204,18 @@ private fun CenterHomeItem(
             Canvas(Modifier.fillMaxSize().padding(2.dp)) {
                 val stroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
                 drawArc(
-                    if (selected) Color.White.copy(alpha = 0.55f) else Gold.copy(alpha = 0.45f),
+                    if (selected) Color.White.copy(alpha = 0.55f) else gold.copy(alpha = 0.45f),
                     0f,
                     360f,
                     false,
                     style = stroke,
                 )
                 rotate(angle) {
-                    drawArc(if (selected) Color.White else Gold, -8f, 64f, false, style = stroke)
+                    drawArc(if (selected) Color.White else gold, -8f, 64f, false, style = stroke)
                 }
                 rotate(-angle * 1.25f) {
                     drawArc(
-                        if (selected) Color(0xFFFFF8DE) else HeroGold,
+                        if (selected) Color(0xFFFFF8DE) else heroGold,
                         120f,
                         28f,
                         false,
@@ -206,13 +225,13 @@ private fun CenterHomeItem(
             }
             Icon(
                 painterResource(R.drawable.ic_stat_ginkgo),
-                "首页",
+                "发现",
                 Modifier.size(20.dp),
-                tint = if (selected) Ink else Brown,
+                tint = if (selected) OnGold else Brown,
             )
         }
         Text(
-            "首页",
+            "发现",
             Modifier.padding(top = 1.dp),
             color = Ink,
             fontSize = 10.sp,
@@ -229,56 +248,109 @@ fun MainScreen(
     competitions: CompetitionViewModel,
     mentors: MentorViewModel,
     clubs: ClubViewModel,
+    teamBoard: TeamBoardViewModel,
     onTab: (Tab) -> Unit,
     onOpen: (Screen) -> Unit,
-    onManageSubscriptions: () -> Unit,
+    onCreateTeam: () -> Unit,
+    onCreateResume: () -> Unit,
+    onEditTeam: (Long) -> Unit,
+    onOpenTeamDashboard: (Long) -> Unit,
+    onOpenTeamDetail: (Long) -> Unit,
+    onOpenResumeDetail: (Long) -> Unit,
+    onOpenDiscoveryMine: () -> Unit,
+    onWriteExperience: (Long?) -> Unit,
+    openProfile: () -> Unit,
     onToggleSubscription: (Long) -> Unit,
     onToggleMentorFollow: (Long) -> Unit,
     onToggleClubFollow: (Long) -> Unit,
-    onLogout: () -> Unit,
-    onReminderDays: (Int) -> Unit,
+    onCheckIn: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier) {
-        AnimatedContent(
-            targetState = tab,
-            modifier = Modifier.weight(1f).fillMaxWidth().imePadding(),
-            transitionSpec = { pageTransition(targetState.ordinal > initialState.ordinal, tab = true) },
-            label = "Bottom navigation",
-        ) { page ->
-            Box(Modifier.fillMaxSize().activePage(page == tab)) {
-                when (page) {
-                    Tab.Home -> HomeScreen(
-                        vm = competitions,
-                        account = account,
-                        discover = { onTab(Tab.Discover) },
-                        openEvent = { onOpen(Screen.Event(it)) },
-                        openClub = { onOpen(Screen.ClubInfo(it)) },
-                        openMentor = { onOpen(Screen.MentorInfo(it.id)) },
-                        manageTeams = { onTab(Tab.Clubs) },
-                        manageMentors = { onTab(Tab.Mentors) },
-                        toggleClubFollow = onToggleClubFollow,
-                        toggleMentorFollow = onToggleMentorFollow,
-                    )
-                    Tab.Discover -> DiscoverScreen(competitions, account, { onOpen(Screen.Event(it)) }, onToggleSubscription)
-                    Tab.Mentors -> MentorSearchScreen(mentors, account, onToggleMentorFollow) { onOpen(Screen.MentorInfo(it)) }
-                    Tab.Clubs -> ClubsScreen(clubs, account, onToggleClubFollow) { onOpen(Screen.ClubInfo(it)) }
-                    Tab.Profile -> ProfileScreen(
-                        account,
-                        { onOpen(Screen.ProfileEdit) },
-                        onManageSubscriptions,
-                        onLogout,
-                        onReminderDays,
-                    )
+    Box(modifier.fillMaxSize()) {
+        Box(
+            Modifier.fillMaxWidth().height(232.dp).background(
+                Brush.verticalGradient(
+                    0f to SoftGold,
+                    0.72f to SoftGold,
+                    1f to Cream,
+                ),
+            ),
+        ) {
+            DotRippleBackground(Modifier.matchParentSize())
+        }
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            AnimatedContent(
+                targetState = tab,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                transitionSpec = { pageTransition(targetState.ordinal > initialState.ordinal, tab = true) },
+                label = "Bottom navigation",
+            ) { page ->
+                Box(Modifier.fillMaxSize().activePage(page == tab)) {
+                    when (page) {
+                        Tab.Home -> HomeScreen(
+                            vm = competitions,
+                            account = account,
+                            discover = { onTab(Tab.Discover) },
+                            openEvent = { onOpen(Screen.Event(it)) },
+                            openClub = { onOpen(Screen.ClubInfo(it)) },
+                            openMentor = { onOpen(Screen.MentorInfo(it.id)) },
+                            manageTeams = { onTab(Tab.Clubs) },
+                            browseTeams = { onTab(Tab.Explore) },
+                            manageMentors = { onTab(Tab.Mentors) },
+                            toggleClubFollow = onToggleClubFollow,
+                            toggleMentorFollow = onToggleMentorFollow,
+                            openProfile = openProfile,
+                            checkIn = onCheckIn,
+                            teamBoard = teamBoard,
+                            openTeam = onOpenTeamDashboard,
+                            openPendingTasks = {
+                                teamBoard.selectMineSection("incoming")
+                                onOpenDiscoveryMine()
+                            },
+                        )
+                        Tab.Discover -> DiscoverScreen(
+                            competitions,
+                            account,
+                            openProfile,
+                            { onOpen(Screen.Event(it)) },
+                            onToggleSubscription,
+                        )
+                        Tab.Mentors -> MentorSearchScreen(
+                            mentors,
+                            account,
+                            onToggleMentorFollow,
+                            openProfile,
+                        ) { onOpen(Screen.MentorInfo(it)) }
+                        Tab.Clubs -> ClubsScreen(
+                            clubs,
+                            account,
+                            onToggleClubFollow,
+                            openProfile,
+                        ) { onOpen(Screen.ClubInfo(it)) }
+                        Tab.Explore -> TeamBoardScreen(
+                            vm = teamBoard,
+                            account = account,
+                            openProfile = openProfile,
+                            createTeam = onCreateTeam,
+                            createResume = onCreateResume,
+                            editTeam = onEditTeam,
+                            openTeamDetail = onOpenTeamDetail,
+                            openResumeDetail = onOpenResumeDetail,
+                            openMine = onOpenDiscoveryMine,
+                            openExperience = { onOpen(Screen.ExperienceDetail(it)) },
+                            writeExperience = onWriteExperience,
+                        )
+                    }
                 }
             }
+            AppNavigation(tab, onTab)
         }
-        AppNavigation(tab, onTab)
     }
 }
 
 private val ListPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, top = 24.dp, bottom = 18.dp)
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeScreen(
     vm: CompetitionViewModel,
@@ -288,26 +360,69 @@ private fun HomeScreen(
     openClub: (com.hustomorrow.app.data.Club) -> Unit,
     openMentor: (com.hustomorrow.app.data.Mentor) -> Unit,
     manageTeams: () -> Unit,
+    browseTeams: () -> Unit,
     manageMentors: () -> Unit,
     toggleClubFollow: (Long) -> Unit,
     toggleMentorFollow: (Long) -> Unit,
+    openProfile: () -> Unit,
+    checkIn: () -> Unit,
+    teamBoard: TeamBoardViewModel,
+    openTeam: (Long) -> Unit,
+    openPendingTasks: () -> Unit,
 ) {
     val list by vm.homeEvents.collectAsStateWithLifecycle()
-    val listState = rememberLazyListState()
+    val savedScroll by vm.homeScroll.collectAsStateWithLifecycle()
+    val teamBoardState by teamBoard.state.collectAsStateWithLifecycle()
+    val myTeams = teamBoardState.teams
+    val profileName = account.user?.nickname?.takeIf { it.isNotBlank() }
+        ?: account.user?.email?.substringBefore("@")?.takeIf { it.isNotBlank() }
+        ?: "Hustomorrow 用户"
+    val listState = rememberLazyListState(savedScroll.first, savedScroll.second)
+    LaunchedEffect(Unit) {
+        teamBoard.refresh()
+        teamBoard.refreshMine()
+        teamBoard.refreshTeams()
+    }
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
+        }.distinctUntilChanged().collect { (index, offset) -> vm.saveHomeScroll(index, offset) }
+    }
     val featured = list.items.firstOrNull { it.deadline_status == "upcoming" && it.deadlineDate() != null }
     val showEmpty = list.items.isEmpty() && !list.loading && list.error == null
     Box(Modifier.fillMaxSize()) {
-        LazyColumn(
-            Modifier.fillMaxSize(),
-            state = listState,
-            contentPadding = ListPadding,
-            verticalArrangement = Arrangement.spacedBy(13.dp),
+        PullToRefreshBox(
+            isRefreshing = list.refreshing || teamBoardState.mineLoading,
+            onRefresh = {
+                vm.refreshHome()
+                teamBoard.refresh()
+                teamBoard.refreshMine()
+                teamBoard.refreshTeams()
+            },
+            modifier = Modifier.fillMaxSize(),
         ) {
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                state = listState,
+                contentPadding = ListPadding,
+                verticalArrangement = Arrangement.spacedBy(13.dp),
+            ) {
         item {
-            Header(
-                "我的关注",
-                "${account.subscriptions.size} 个赛事 · ${account.followedClubs.size} 个团队 · ${account.followedMentors.size} 位导师",
-            )
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                ProfileAvatarButton(account, openProfile, size = 58.dp)
+                Column(Modifier.weight(1f)) {
+                    Header(
+                        profileName,
+                        "${account.subscriptions.size} 个赛事 · ${account.followedClubs.size} 个组织 · ${account.followedMentors.size} 位导师",
+                    )
+                }
+            }
+            DailyCheckInCard(account, checkIn, Modifier.padding(top = 14.dp))
+            HomePendingTasksCard(teamBoardState, openPendingTasks)
             if (account.subscriptions.isNotEmpty() && account.reminderLeadDays >= 0) {
                 Text(
                     reminderLeadLabel(account.reminderLeadDays),
@@ -315,6 +430,31 @@ private fun HomeScreen(
                     color = Brown,
                     fontSize = 12.sp,
                     lineHeight = 17.sp,
+                )
+            }
+        }
+        item { SectionTitle("我的队伍") }
+        if (teamBoardState.teamsLoading && teamBoardState.teams.isEmpty()) {
+            item { Loading() }
+        } else if (teamBoardState.teamsError != null && teamBoardState.teams.isEmpty()) {
+            item { InlineState(teamBoardState.teamsError!!, teamBoard::refreshTeams) }
+        } else if (myTeams.isEmpty()) {
+            item {
+                Panel(Modifier.reveal()) {
+                    HomeEmpty(
+                        "暂无队伍",
+                        "申请加入或被邀请加入队伍后，会在这里显示。",
+                        "去发现队伍",
+                        browseTeams,
+                    )
+                }
+            }
+        } else {
+            items(myTeams, key = { "my-team-${it.id}" }) { team ->
+                HomeTeamSummaryCard(
+                    team = team,
+                    onOpen = { openTeam(team.id) },
+                    modifier = Modifier.animateItem(),
                 )
             }
         }
@@ -330,13 +470,13 @@ private fun HomeScreen(
         items(list.items.filter { it.id != featured?.id }, key = { "subscribed-${it.id}" }) {
             EventRow(it, it.deadlineLabel(), Modifier.animateItem()) { openEvent(it.id) }
         }
-        pageFooter(list, "", listState, vm::moreHome)
+        pageFooter(list, "", listState, vm::moreHome, showEndHint = false)
         item {
-            SectionHeaderAction("关注的团队", "查看全部", manageTeams)
+            SectionHeaderAction("关注的组织", "查看全部", manageTeams)
         }
         if (account.followedClubs.isEmpty()) item {
             Panel(Modifier.reveal()) {
-                HomeEmpty("还没有关注团队", "到团队页查看创新团队和研究方向。", "浏览团队", manageTeams)
+                HomeEmpty("还没有关注组织", "到组织页查看校园创新组织和研究方向。", "浏览组织", manageTeams)
             }
         } else {
             items(account.followedClubs.take(3), key = { "followed-club-${it.id}" }) { club ->
@@ -400,11 +540,286 @@ private fun HomeScreen(
                 textAlign = TextAlign.Center,
             )
         }
+            }
         }
         ScrollToTopButton(
             state = listState,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
         )
+    }
+}
+
+@Composable
+private fun HomeTeamSummaryCard(
+    team: com.hustomorrow.app.data.TeamInfo,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val countdown = competitionCountdown(team.competition_deadline)
+    Surface(
+        onClick = onOpen,
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        color = Paper,
+        border = androidx.compose.foundation.BorderStroke(1.dp, Edge),
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                team.competition_title,
+                color = Brown,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                team.name,
+                color = Ink,
+                fontSize = 19.sp,
+                lineHeight = 24.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(13.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    Icon(Icons.Rounded.Groups, null, Modifier.size(16.dp), tint = Muted)
+                    Text(
+                        "${team.members.size} 名成员",
+                        color = Muted,
+                        fontSize = 11.sp,
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    Icon(Icons.Rounded.CalendarMonth, null, Modifier.size(16.dp), tint = Muted)
+                    Text(
+                        countdown,
+                        color = if (countdown == "赛事已截止") {
+                            Muted
+                        } else {
+                            Brown
+                        },
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                Icon(
+                    Icons.AutoMirrored.Rounded.ArrowForward,
+                    "查看队伍",
+                    Modifier.size(17.dp),
+                    tint = Brown,
+                )
+            }
+        }
+    }
+}
+
+internal fun competitionCountdown(raw: String?): String {
+    if (raw.isNullOrBlank()) return "赛事时间待确认"
+    val deadline = runCatching { OffsetDateTime.parse(raw) }.getOrNull()
+        ?: return "赛事时间待确认"
+    val now = java.time.ZonedDateTime.now(ZoneId.of("Asia/Shanghai"))
+    val target = deadline.atZoneSameInstant(now.zone)
+    if (!target.isAfter(now)) return "赛事已截止"
+    val days = ChronoUnit.DAYS.between(now.toLocalDate(), target.toLocalDate())
+    return when {
+        days == 0L -> "赛事今天截止"
+        days == 1L -> "赛事还剩 1 天"
+        else -> "赛事还剩 $days 天"
+    }
+}
+
+/*
+From Uiverse.io by joe-watson-sbf - https://uiverse.io/joe-watson-sbf/little-goat-24
+MIT License, Copyright (c) joe-watson-sbf (Joseph Watzson)
+*/
+@Composable
+private fun DailyCheckInCard(
+    account: AccountState,
+    onCheckIn: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val zone = remember { ZoneId.of("Asia/Shanghai") }
+    var today by remember { mutableStateOf(LocalDate.now(zone)) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000)
+            today = LocalDate.now(zone)
+        }
+    }
+    val checkedIn = account.lastCheckInDate == today.toString()
+    val rotation by animateFloatAsState(
+        targetValue = if (checkedIn) 180f else 0f,
+        animationSpec = tween(durationMillis = 800),
+        label = "Daily check-in flip",
+    )
+    val dateText = remember(today) {
+        today.format(DateTimeFormatter.ofPattern("M月d日 EEEE", Locale.SIMPLIFIED_CHINESE))
+    }
+    val shape = RoundedCornerShape(22.dp)
+    val coral = Color(0xFFE8896C)
+    val frontBrush = Brush.linearGradient(
+        listOf(PaleGold, Color(0xFFFFF3DF), Peach, SoftGold),
+    )
+    val backBrush = Brush.linearGradient(
+        listOf(Color(0xFFF6B18E), HeroGold, PaleGold, Color(0xFFFFDAA7)),
+    )
+
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(116.dp)
+            .clip(shape)
+            .clickable(enabled = !checkedIn && !account.busy, onClick = onCheckIn),
+    ) {
+        Box(
+            Modifier.fillMaxSize().graphicsLayer {
+                rotationY = rotation
+                cameraDistance = 16f * density
+            },
+        ) {
+            CheckInFace(
+                date = dateText,
+                title = "每日打卡",
+                action = "点击打卡",
+                brush = frontBrush,
+                shape = shape,
+                borderColor = coral,
+                icon = Icons.Rounded.CalendarMonth,
+                modifier = Modifier.matchParentSize().graphicsLayer {
+                    alpha = if (rotation < 90f) 1f else 0f
+                },
+            )
+            CheckInFace(
+                date = "今天 · $dateText",
+                title = "已连续打卡 ${account.checkInStreak} 天",
+                action = "明天再来续上",
+                brush = backBrush,
+                shape = shape,
+                borderColor = Color.White.copy(alpha = 0.55f),
+                icon = Icons.Rounded.CheckCircle,
+                modifier = Modifier.matchParentSize().graphicsLayer {
+                    rotationY = 180f
+                    alpha = if (rotation >= 90f) 1f else 0f
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun CheckInFace(
+    date: String,
+    title: String,
+    action: String,
+    brush: Brush,
+    shape: RoundedCornerShape,
+    borderColor: Color,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier
+            .shadow(10.dp, shape)
+            .background(brush, shape)
+            .border(1.dp, borderColor, shape)
+            .padding(horizontal = 19.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(
+            Modifier.size(54.dp).background(Color.White.copy(alpha = 0.52f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, null, Modifier.size(27.dp), tint = Brown)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(
+                date,
+                color = Brown,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                title,
+                color = Ink,
+                fontSize = 20.sp,
+                lineHeight = 25.sp,
+                fontWeight = FontWeight.Black,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                action,
+                color = Ink.copy(alpha = 0.72f),
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+            )
+        }
+        Icon(
+            Icons.AutoMirrored.Rounded.ArrowForward,
+            null,
+            Modifier.size(20.dp),
+            tint = Ink.copy(alpha = 0.72f),
+        )
+    }
+}
+
+@Composable
+private fun HomePendingTasksCard(
+    state: TeamBoardState,
+    onClick: () -> Unit,
+) {
+    val applicationCount = state.incomingApplications.count { it.status == "pending" }
+    val invitationCount = state.resumeInvitations.count { it.status == "pending" }
+    if (applicationCount == 0 && invitationCount == 0) return
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = Paper,
+        border = androidx.compose.foundation.BorderStroke(1.dp, Edge),
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconTile(Icons.Rounded.TaskAlt, PaleGold, 38.dp)
+                Spacer(Modifier.width(10.dp))
+                Text("待处理事务", Modifier.weight(1f), color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(18.dp), tint = Brown)
+            }
+            if (applicationCount > 0) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Box(Modifier.size(6.dp).background(Brown, CircleShape))
+                    Text("$applicationCount 份入队申请等待处理", color = Ink, fontSize = 13.sp)
+                }
+            }
+            if (invitationCount > 0) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Box(Modifier.size(6.dp).background(Brown, CircleShape))
+                    Text("$invitationCount 个队伍邀请等待回应", color = Ink, fontSize = 13.sp)
+                }
+            }
+        }
     }
 }
 
@@ -435,13 +850,14 @@ private fun HomeEmpty(title: String, subtitle: String, action: String, onClick: 
 @Composable
 private fun FeaturedEvent(event: Competition, onClick: () -> Unit) {
     val sweep = rememberGoldSweep(reverse = true)
-    Panel(Modifier.reveal(), color = Color(0xFFFFD75F), onClick = onClick) {
+    val brown = Brown
+    Panel(Modifier.reveal(), color = HeroGold, onClick = onClick) {
         Box {
             Canvas(Modifier.align(Alignment.TopEnd).size(142.dp, 102.dp).graphicsLayer { rotationZ = (sweep - 0.5f) * 28f }) {
                 val center = Offset(size.width * 0.56f, size.height * 0.45f)
                 repeat(7) { index ->
                     val radius = (17 + index * 6).dp.toPx()
-                    drawOval(Brown.copy(alpha = 0.20f), Offset(center.x - radius, center.y - radius / 2),
+                    drawOval(brown.copy(alpha = 0.20f), Offset(center.x - radius, center.y - radius / 2),
                         androidx.compose.ui.geometry.Size(radius * 2, radius), style = Stroke(1.dp.toPx()))
                 }
             }
@@ -502,34 +918,55 @@ private fun SubscribableEventRow(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DiscoverScreen(
     vm: CompetitionViewModel,
     account: AccountState,
+    openProfile: () -> Unit,
     open: (Long) -> Unit,
     toggleSubscription: (Long) -> Unit,
 ) {
     val filter by vm.filter.collectAsStateWithLifecycle()
     val discovery by vm.discovery.collectAsStateWithLifecycle()
-    val listState = rememberLazyListState()
+    val savedScroll by vm.discoveryScroll.collectAsStateWithLifecycle()
+    val listState = rememberLazyListState(savedScroll.first, savedScroll.second)
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
+        }.distinctUntilChanged().collect { (index, offset) -> vm.saveDiscoveryScroll(index, offset) }
+    }
     var showFilters by rememberSaveable { mutableStateOf(false) }
     val active = listOfNotNull(filter.type, filter.college, filter.category, filter.deadline).size +
         if (filter.sort == "latest") 1 else 0
     Box(Modifier.fillMaxSize()) {
-        LazyColumn(
-            Modifier.fillMaxSize(),
-            state = listState,
-            contentPadding = ListPadding,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+        PullToRefreshBox(
+            isRefreshing = discovery.refreshing,
+            onRefresh = vm::refreshDiscovery,
+            modifier = Modifier.fillMaxSize(),
         ) {
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                state = listState,
+                contentPadding = ListPadding,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
         item {
-            SearchFilterBar(
-                query = filter.query,
-                placeholder = "搜索赛事名称或摘要",
-                onQueryChange = { vm.updateFilter(filter.copy(query = it)) },
-                filterActive = active > 0,
-                onFilterClick = { showFilters = true },
-            )
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                ProfileAvatarButton(account, openProfile)
+                SearchFilterBar(
+                    query = filter.query,
+                    placeholder = "搜索赛事名称或摘要",
+                    onQueryChange = { vm.updateFilter(filter.copy(query = it)) },
+                    filterActive = active > 0,
+                    onFilterClick = { showFilters = true },
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
         items(discovery.items, key = { it.id }) { event ->
             SubscribableEventRow(
@@ -540,6 +977,7 @@ private fun DiscoverScreen(
             ) { open(event.id) }
         }
             pageFooter(discovery, "没有符合条件的赛事", listState, vm::moreDiscovery)
+            }
         }
         ScrollToTopButton(
             state = listState,

@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.models import ExternalIdentity, User
+from app.services.supabase_auth import SupabaseIdentity
 
 
 ACCESS_TYPE = "access"
@@ -141,6 +142,127 @@ def login_with_guest(db: Session, device_id: str) -> tuple[User, bool]:
 
 def login_with_dev(db: Session, email: str) -> tuple[User, bool]:
     return _find_or_create_user(db, "dev", email.strip().lower(), email)
+
+
+def login_with_supabase(
+    db: Session,
+    identity: SupabaseIdentity,
+    current_user: User | None,
+) -> tuple[User, bool]:
+    provider = "supabase"
+    linked = db.scalar(
+        select(ExternalIdentity).where(
+            ExternalIdentity.provider == provider,
+            ExternalIdentity.provider_subject == identity.subject,
+        )
+    )
+    now = datetime.now(timezone.utc)
+    if linked is not None:
+        user = db.get(User, linked.user_id)
+        if user is None:
+            raise AuthError("INVALID_SESSION", "关联账号不存在", 401)
+        if user.role != "student":
+            raise AuthError(
+                "ADMIN_EMAIL_RESERVED",
+                "管理员邮箱请使用开发登录",
+                403,
+            )
+        if current_user is not None and current_user.id != user.id:
+            raise AuthError(
+                "EMAIL_ALREADY_LINKED",
+                "该邮箱已经绑定其他账号",
+                409,
+            )
+        linked.email = identity.email
+        linked.last_login_at = now
+        user.email = identity.email
+        user.last_login_at = now
+        db.commit()
+        db.refresh(user)
+        return user, False
+
+    email_owner = db.scalar(
+        select(User).where(func.lower(User.email) == identity.email)
+    )
+    created = False
+    if current_user is not None:
+        if current_user.role != "student":
+            raise AuthError(
+                "ADMIN_EMAIL_RESERVED",
+                "管理员邮箱请使用开发登录",
+                403,
+            )
+        if email_owner is not None and email_owner.id != current_user.id:
+            raise AuthError(
+                "EMAIL_ALREADY_LINKED",
+                "该邮箱已经绑定其他账号",
+                409,
+            )
+        if current_user.email and current_user.email.lower() != identity.email:
+            raise AuthError(
+                "ACCOUNT_EMAIL_CONFLICT",
+                "当前账号已经绑定其他邮箱",
+                409,
+            )
+        user = current_user
+        user.email = identity.email
+    elif email_owner is not None:
+        if email_owner.role != "student":
+            raise AuthError(
+                "ADMIN_EMAIL_RESERVED",
+                "管理员邮箱请使用开发登录",
+                403,
+            )
+        user = email_owner
+    else:
+        user = User(
+            email=identity.email,
+            role="student",
+            status="active",
+        )
+        db.add(user)
+        db.flush()
+        created = True
+
+    db.add(
+        ExternalIdentity(
+            user_id=user.id,
+            provider=provider,
+            provider_subject=identity.subject,
+            email=identity.email,
+            last_login_at=now,
+        )
+    )
+    user.last_login_at = now
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        existing = db.scalar(
+            select(ExternalIdentity).where(
+                ExternalIdentity.provider == provider,
+                ExternalIdentity.provider_subject == identity.subject,
+            )
+        )
+        if existing is None:
+            raise AuthError(
+                "EMAIL_ALREADY_LINKED",
+                "该邮箱已经绑定其他账号",
+                409,
+            ) from None
+        user = db.get(User, existing.user_id)
+        if user is None:
+            raise AuthError("INVALID_SESSION", "关联账号不存在", 401) from None
+        if user.role != "student":
+            raise AuthError(
+                "ADMIN_EMAIL_RESERVED",
+                "管理员邮箱请使用开发登录",
+                403,
+            ) from None
+        db.refresh(user)
+        return user, False
+    db.refresh(user)
+    return user, created
 
 
 def ensure_admin(db: Session, email: str) -> User:

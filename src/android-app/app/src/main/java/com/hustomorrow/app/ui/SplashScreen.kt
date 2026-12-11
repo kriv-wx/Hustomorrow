@@ -51,6 +51,7 @@ fun SplashScreen() {
 
     val halo = rememberGoldSweep(reverse = true, millis = 2800)
     val orbit = rememberGoldSweep(millis = 5200)
+    val brown = Brown
     Box(
         Modifier.fillMaxSize().background(Cream).graphicsLayer { this.alpha = alpha },
         contentAlignment = Alignment.Center,
@@ -66,15 +67,15 @@ fun SplashScreen() {
                     scaleX = breathe
                     scaleY = breathe
                 }) {
-                    drawCircle(Brown, style = Stroke(width = 3.dp.toPx()))
-                    drawCircle(Brown.copy(alpha = 0.7f), radius = size.minDimension * 0.40f, style = Stroke(width = 2.dp.toPx()))
+                    drawCircle(brown, style = Stroke(width = 3.dp.toPx()))
+                    drawCircle(brown.copy(alpha = 0.7f), radius = size.minDimension * 0.40f, style = Stroke(width = 2.dp.toPx()))
                     val center = Offset(size.width / 2f, size.height / 2f)
                     val radius = size.minDimension / 2f - 1.5.dp.toPx()
                     val angle = orbit * (Math.PI * 2).toFloat()
                     repeat(3) { index ->
                         val theta = angle + index * (Math.PI * 2 / 3).toFloat()
                         drawCircle(
-                            Brown,
+                            brown,
                             radius = 5.dp.toPx(),
                             center = Offset(center.x + cos(theta) * radius, center.y + sin(theta) * radius),
                         )
@@ -90,7 +91,7 @@ fun SplashScreen() {
                 fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center,
             )
-            Text("赛事 · 导师 · 团队", color = Brown, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text("赛事 · 导师 · 组织", color = Brown, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Text("连接信息，也连接行动", color = Muted, fontSize = 12.sp)
         }
     }

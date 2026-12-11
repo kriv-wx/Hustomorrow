@@ -110,6 +110,11 @@ object SignupReminders {
     }
 
     fun show(context: Context, id: Int, title: String, body: String) {
+        if (
+            Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) return
         ensureChannel(context)
         val open = PendingIntent.getActivity(
             context,
@@ -125,7 +130,9 @@ object SignupReminders {
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()
-        NotificationManagerCompat.from(context).notify(id, notification)
+        runCatching {
+            NotificationManagerCompat.from(context).notify(id, notification)
+        }
     }
 
     fun markDelivered(context: Context, key: String) {

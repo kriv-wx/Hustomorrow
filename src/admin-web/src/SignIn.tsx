@@ -38,7 +38,7 @@ export function SignIn({ connectionError, onSignIn }: Props) {
         <div className="signin-grid" aria-hidden="true" />
         <div className="signin-intro">
           <h1>校园管理工作台</h1>
-          <p>管理校园社团资料，处理学生提交的赛事反馈。</p>
+          <p>管理校园组织资料，处理学生提交的赛事反馈。</p>
         </div>
       </aside>
       <section className="signin-content" aria-labelledby="signin-heading">

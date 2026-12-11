@@ -6,6 +6,14 @@
 | [`android-app/`](android-app/README.md) | Android 组 | 学生端工程，使用 Kotlin、Jetpack Compose 和 MVVM。 |
 | [`admin-web/`](admin-web/README.md) | Web 组 | 管理端工程，使用 React、TypeScript、Vite 和 Ant Design。 |
 
+## 当前三端能力
+
+- Android：赛事、导师、团队、发现/组队、订阅关注、邮箱登录、提醒、深色模式和“我的”侧边栏。
+- FastAPI：认证、个人资料、赛事、导师、社团、纠错、真实组队邀请与回应、管理员统计和动态学院选项。
+- Web 管理端：社团、反馈、用户注册监测、学院选项维护。
+
+三端数据流、职责边界和部署结构见 [项目架构图](../docs/ARCHITECTURE.md)。
+
 ## 当前代码
 
 `backend/data_pipeline/crawl_competitions.py` 是统一采集入口，可按 ID 选取来源。竞赛名单在 `backend/data_pipeline/config/competitions.json`，考试名单在 `backend/data_pipeline/config/exams.json`，固定快照来源在 `backend/data_pipeline/config/reference_sources.json`。HTML 公告用 BeautifulSoup 提取，PDF 附件用 pypdf 提取，Word（docx）附件用标准库解包读取正文，结果保存为 UTF-8 文件。

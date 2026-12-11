@@ -4,9 +4,11 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -62,15 +64,6 @@ fun EventDetailScreen(
                         ) {
                             Badge(if (event.event_type == "exam") "考试" else "竞赛", WelcomeCream)
                             if (event.category.isNotBlank()) Badge(event.category, WelcomeCream)
-                            Spacer(Modifier.weight(1f))
-                            BookmarkToggle(
-                                checked = subscribed,
-                                onCheckedChange = { toggleSubscription() },
-                                iconSize = 20.dp,
-                                touchSize = 38.dp,
-                                description = if (subscribed) "取消订阅赛事" else "订阅赛事",
-                                enabled = !busy,
-                            )
                         }
                         Title(event.title, 26)
                         HorizontalDivider(color = Brown.copy(alpha = 0.30f))
@@ -90,7 +83,7 @@ fun EventDetailScreen(
                     event.deadline_status != "upcoming" || event.deadlineDate() == null ->
                         Caption("这场还没有能用的截止时间，先不排闹钟。")
                     else -> {
-                        if (reminderFollowsDefault) Caption("正在用「我的」里的默认提前量。")
+                        if (reminderFollowsDefault) Caption("正在用设置里的默认提前量。")
                         ReminderLeadPicker(
                             days = reminderDays,
                             onChange = onReminderDays,
@@ -106,11 +99,6 @@ fun EventDetailScreen(
                     }
                 }
                 Caption("适用学院 · ${event.audience()}")
-                if (event.source_url.isNotBlank()) {
-                    RowCard(
-                        event.source_title.ifBlank { "赛事官网" }, "查看官方通知", { IconTile(Icons.Rounded.Link) }, openSource, 69.dp,
-                    )
-                }
                 event.attachment_url?.takeIf { it.isNotBlank() }?.let { url ->
                     RowCard("赛事附件", "在浏览器查看附件", { IconTile(Icons.Rounded.AttachFile) },
                         { openLink(context, url, notify) }, 64.dp)
@@ -125,9 +113,14 @@ fun EventDetailScreen(
             }
         }
         if (event != null) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ActionButton("打开官网原文", openSource, Modifier.weight(1f), enabled = event.source_url.isNotBlank())
-            }
+            DetailSubscriptionBar(
+                linkDescription = "打开赛事官方原文",
+                linkEnabled = event.source_url.isNotBlank(),
+                onOpenLink = openSource,
+                actionText = if (subscribed) "取消订阅" else "订阅赛事",
+                actionEnabled = !busy,
+                onAction = toggleSubscription,
+            )
         }
     }
 }
@@ -161,32 +154,21 @@ fun MentorDetailScreen(
                             Caption(mentor.college)
                             Badge("学院官方资料", WelcomeCream)
                         }
-                        BookmarkToggle(
-                            checked = followed,
-                            onCheckedChange = { toggleFollow() },
-                            modifier = Modifier.align(Alignment.TopEnd),
-                            iconSize = 20.dp,
-                            touchSize = 38.dp,
-                            description = if (followed) "取消关注导师" else "关注导师",
-                            enabled = !busy,
-                        )
                     }
                 }
                 SectionTitle("研究方向")
                 Caption(mentor.research_direction?.takeIf { it.isNotBlank() } ?: "研究方向暂未公开")
                 if (mentor.source.isNotBlank()) Caption("资料来源 · ${mentor.source}")
-                if (mentor.profile_url.isNotBlank()) {
-                    RowCard("学院师资主页", "打开浏览器查看完整资料", { IconTile(Icons.Rounded.Link) }, openProfile)
-                }
             }
         }
-        if (!mentor?.profile_url.isNullOrBlank()) {
-            ActionButton(
-                "打开官方主页",
-                openProfile,
-                Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp),
-                enabled = !busy,
-                arrow = true,
+        mentor?.let {
+            DetailSubscriptionBar(
+                linkDescription = "打开导师官方主页",
+                linkEnabled = it.profile_url.isNotBlank(),
+                onOpenLink = openProfile,
+                actionText = if (followed) "取消订阅" else "订阅导师",
+                actionEnabled = !busy,
+                onAction = toggleFollow,
             )
         }
     }
@@ -205,49 +187,90 @@ fun ClubDetailScreen(
     val context = LocalContext.current
     val openClubSite = { openLink(context, club.official_url, notify) }
     Column(Modifier.fillMaxSize()) {
-        DetailBar("团队详情", back)
+        DetailBar("组织详情", back)
         DetailContent(Modifier.weight(1f)) {
             Panel(color = HeroGold) {
                 Column(
                     Modifier.fillMaxWidth().heightIn(min = 205.dp).padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
+                    verticalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Badge(club.category, WelcomeCream)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            BookmarkToggle(
-                                checked = followed,
-                                onCheckedChange = { toggleFollow() },
-                                iconSize = 20.dp,
-                                touchSize = 38.dp,
-                                description = if (followed) "取消关注团队" else "关注团队",
-                                enabled = !busy,
-                            )
-                            ClubLogo(club, 55.dp, loadLogo)
-                        }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                        ClubLogo(club, 55.dp, loadLogo)
                     }
-                    Title(club.name, 28)
-                    Caption(club.college)
-                    if (club.summary.isNotBlank()) Caption(club.summary)
+                    Column(
+                        Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(7.dp),
+                    ) {
+                        Title(club.name, 28)
+                        Caption(club.college)
+                        if (club.summary.isNotBlank()) Caption(club.summary)
+                    }
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Badge(club.category, WelcomeCream)
+                    }
                 }
             }
             club.description?.takeIf { it.isNotBlank() }?.let {
-                SectionTitle("团队介绍")
+                SectionTitle("组织介绍")
                 Caption(it)
             }
-            if (club.official_url.isNotBlank()) {
-                SectionTitle("团队资料")
-                RowCard("公开资料页面", "查看团队介绍与最新动态", { IconTile(Icons.Rounded.Link) }, openClubSite, 76.dp)
-            }
         }
-        if (club.official_url.isNotBlank()) {
-            ActionButton(
-                "查看资料原文",
-                openClubSite,
-                Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp),
-                enabled = !busy,
-                arrow = true,
-            )
+        DetailSubscriptionBar(
+            linkDescription = "打开组织公开资料",
+            linkEnabled = club.official_url.isNotBlank(),
+            onOpenLink = openClubSite,
+            actionText = if (followed) "取消订阅" else "订阅组织",
+            actionEnabled = !busy,
+            onAction = toggleFollow,
+        )
+    }
+}
+
+@Composable
+private fun DetailSubscriptionBar(
+    linkDescription: String,
+    linkEnabled: Boolean,
+    onOpenLink: () -> Unit,
+    actionText: String,
+    actionEnabled: Boolean,
+    onAction: () -> Unit,
+) {
+    Surface(color = Paper, shadowElevation = 10.dp) {
+        Column {
+            HorizontalDivider(color = Edge)
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                IconButton(
+                    onClick = onOpenLink,
+                    enabled = linkEnabled,
+                    modifier = Modifier
+                        .size(52.dp)
+                        .background(
+                            if (linkEnabled) PaleGold else Edge,
+                            CircleShape,
+                        ),
+                ) {
+                    Icon(
+                        Icons.Rounded.Link,
+                        linkDescription,
+                        Modifier.size(23.dp),
+                        tint = if (linkEnabled) Brown else Muted,
+                    )
+                }
+                ActionButton(
+                    actionText,
+                    onAction,
+                    Modifier.weight(1f),
+                    enabled = actionEnabled,
+                )
+            }
         }
     }
 }

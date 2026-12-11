@@ -69,7 +69,7 @@ export default function ClubWorkspace({ token }: { token: string }) {
     setEditor(null)
     setQuery('')
     setFilter('all')
-    void messageApi.success(created ? '社团草稿已保存' : '社团信息已更新')
+    void messageApi.success(created ? '组织草稿已保存' : '组织信息已更新')
     reload()
   }
 
@@ -81,10 +81,10 @@ export default function ClubWorkspace({ token }: { token: string }) {
     setDeleteError(null)
     try {
       await deleteClub(token, id)
-      void messageApi.success('社团已删除')
+    void messageApi.success('组织已删除')
     } catch (error) {
       if (error instanceof ApiError && error.status === 404 && error.code === 'NOT_FOUND') {
-        void messageApi.info('该社团已不存在，列表已刷新')
+        void messageApi.info('该组织已不存在，列表已刷新')
       } else {
         setDeleteError(errorMessage(error))
         return
@@ -109,14 +109,14 @@ export default function ClubWorkspace({ token }: { token: string }) {
   )
 
   const metrics = [
-    { key: 'all', label: '全部社团', value: clubs.length, icon: <TeamOutlined />, tone: 'gold' },
+    { key: 'all', label: '全部组织', value: clubs.length, icon: <TeamOutlined />, tone: 'gold' },
     { key: 'draft', label: '草稿', value: counts.draft, icon: <FileTextOutlined />, tone: 'amber' },
     { key: 'published', label: '已发布', value: counts.published, icon: <CheckCircleOutlined />, tone: 'ochre' },
   ] as const
 
   const columns: TableColumnsType<Club> = [
     {
-      title: '社团名称',
+      title: '组织名称',
       dataIndex: 'name',
       width: '32%',
       render: (name: string, club) => (
@@ -178,11 +178,11 @@ export default function ClubWorkspace({ token }: { token: string }) {
       {messageHolder}
       <div className="page-heading">
         <div>
-          <h1>社团管理</h1>
-          <p>录入校园社团资料，管理草稿和发布状态。</p>
+          <h1>组织管理</h1>
+          <p>录入校园组织资料，管理草稿和发布状态。</p>
         </div>
         <Button type="primary" size="large" icon={<PlusOutlined />} disabled={!options} onClick={() => setEditor({ club: null })}>
-          新建社团
+          新建组织
         </Button>
       </div>
 
@@ -216,12 +216,12 @@ export default function ClubWorkspace({ token }: { token: string }) {
       <section className="club-panel" aria-labelledby="list-heading">
         <div className="club-panel-heading">
           <div className="list-title">
-            <h2 id="list-heading">社团列表</h2>
+            <h2 id="list-heading">组织列表</h2>
             {options && <span className="list-count">{filtered.length} 条</span>}
           </div>
           <div className="list-tools">
             <Input
-              aria-label="搜索社团"
+              aria-label="搜索组织"
               placeholder="搜索名称、标识或学院"
               prefix={<SearchOutlined />}
               value={query}
@@ -250,14 +250,14 @@ export default function ClubWorkspace({ token }: { token: string }) {
           scroll={{ x: 770 }}
           pagination={{ pageSize: 10, hideOnSinglePage: true, showSizeChanger: false }}
           locale={{
-            emptyText: loading ? '正在加载社团…' : loadError ? '暂时无法读取社团' : options && (
-              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={clubs.length ? '未找到符合条件的社团' : '还没有社团记录'} />
+            emptyText: loading ? '正在加载组织…' : loadError ? '暂时无法读取组织' : options && (
+              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={clubs.length ? '未找到符合条件的组织' : '还没有组织记录'} />
             ),
           }}
         />
       </section>
       {editor && options && (
-        <Suspense fallback={<Spin fullscreen description="正在打开社团表单" />}>
+        <Suspense fallback={<Spin fullscreen description="正在打开组织表单" />}>
           <ClubEditor
             key={editor.club?.id ?? 'create'}
             club={editor.club}
@@ -269,7 +269,7 @@ export default function ClubWorkspace({ token }: { token: string }) {
         </Suspense>
       )}
       <Modal
-        title="删除社团？"
+        title="删除组织？"
         open={deleteTarget !== null}
         okText="确认删除"
         cancelText="取消"
