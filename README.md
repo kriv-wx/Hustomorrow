@@ -44,9 +44,6 @@ flowchart LR
 git clone https://github.com/kriv-wx/Hustomorrow.git
 Set-Location Hustomorrow
 
-# 联调当前功能分支时运行
-git switch feat/team-workspace-ui-v2
-
 if (-not (Test-Path src/backend/.env)) {
     Copy-Item src/backend/.env.example src/backend/.env
 }
