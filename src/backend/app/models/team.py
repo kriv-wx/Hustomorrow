@@ -1,8 +1,9 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     Identity,
@@ -34,6 +35,7 @@ class Team(Base):
     )
     name: Mapped[str] = mapped_column(Text, nullable=False)
     declaration: Mapped[str] = mapped_column(Text, nullable=False, server_default="")
+    competition_end_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     contacts: Mapped[list[dict[str, object]]] = mapped_column(
         JSONB, nullable=False, server_default=text("'[]'::jsonb")
     )

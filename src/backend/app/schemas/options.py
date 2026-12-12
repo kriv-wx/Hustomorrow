@@ -10,6 +10,7 @@ class OptionsResponse(BaseModel):
     colleges: list[str]
     competition_categories: list[str]
     club_categories: list[str]
+    club_colleges: list[str]
     feedback_reasons: list[dict[str, str]]
 
 
@@ -39,6 +40,7 @@ def build_options(colleges: list[str]) -> OptionsResponse:
         colleges=colleges,
         competition_categories=COMPETITION_CATEGORIES,
         club_categories=CLUB_CATEGORIES,
+        club_colleges=list(dict.fromkeys(["校级组织", *colleges, "启明学院"])),
         feedback_reasons=[
             {"code": code, "label": label}
             for code, label in FEEDBACK_REASONS.items()

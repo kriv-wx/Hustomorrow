@@ -4,6 +4,7 @@
     "name": "全国大学英语四、六级考试（湖北考区）",
     "official": "https://www.hbea.edu.cn/html/cet/index.html",
     "type": "exam",
+    "category": "考试",
     "terms": [
       "四、六级"
     ],
@@ -33,6 +34,7 @@
     "name": "全国计算机技术与软件专业技术资格（水平）考试",
     "official": "https://bm.ruankao.org.cn/sign/welcome",
     "type": "exam",
+    "category": "考试",
     "terms": [
       "计算机技术与软件",
       "资格"

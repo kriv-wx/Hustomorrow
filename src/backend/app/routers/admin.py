@@ -15,6 +15,7 @@ from app.models import (
     CollegeOption,
     Competition,
     CompetitionFeedback,
+    ExternalIdentity,
     PlayerResume,
     TeamRecruitment,
     User,
@@ -86,6 +87,11 @@ def admin_user_stats(
     registered = db.scalar(
         select(func.count()).select_from(User).where(User.email.is_not(None))
     ) or 0
+    email_registered = db.scalar(
+        select(func.count(func.distinct(ExternalIdentity.user_id))).where(
+            ExternalIdentity.provider == "supabase", ExternalIdentity.email.is_not(None),
+        )
+    ) or 0
     active_30d = db.scalar(
         select(func.count())
         .select_from(User)
@@ -110,6 +116,7 @@ def admin_user_stats(
     return UserStatsOut(
         total_users=total,
         registered_users=registered,
+        email_registered_users=email_registered,
         guest_users=total - registered,
         active_users_30d=active_30d,
         new_today=counts.get(today, 0),

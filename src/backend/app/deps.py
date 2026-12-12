@@ -1,6 +1,6 @@
 from app.core.database import SessionLocal, get_db
 from app.models import User
-from app.services.auth import AuthError, decode_token
+from app.services.auth import AuthError, decode_token, session_auth_method
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
@@ -35,12 +35,22 @@ def get_current_user(
         raise error(status.HTTP_401_UNAUTHORIZED, "INVALID_SESSION", "登录状态无效")
     if user.status != "active":
         raise error(status.HTTP_403_FORBIDDEN, "ACCOUNT_DISABLED", "账号已被禁用")
+    try:
+        session_auth_method(user, payload)
+    except AuthError as exc:
+        raise error(exc.status_code, exc.code, exc.message) from None
     return user
 
 
 def require_admin(user: User = Depends(get_current_user)) -> User:
     if user.role != "admin":
         raise error(status.HTTP_403_FORBIDDEN, "ADMIN_REQUIRED", "需要管理员权限")
+    return user
+
+
+def require_email_account(user: User = Depends(get_current_user)) -> User:
+    if not user.email:
+        raise error(status.HTTP_403_FORBIDDEN, "EMAIL_REQUIRED", "请注册邮箱并完成验证后使用组队功能")
     return user
 
 
@@ -57,5 +67,9 @@ def get_optional_user(
         return None
     user = db.get(User, user_id)
     if user is None or user.status != "active":
+        return None
+    try:
+        session_auth_method(user, payload)
+    except AuthError:
         return None
     return user

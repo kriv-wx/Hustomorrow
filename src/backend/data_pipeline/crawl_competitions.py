@@ -138,7 +138,12 @@ def find_candidates_on_page(index, page):
         raise ValueError("公告栏跳转到了未登记的域名")
 
     def eligible(title):
-        return re.search(index["title_pattern"], title, re.IGNORECASE) and not RESULT_HEADLINE.search(title)
+        excluded = index.get("title_exclude")
+        return (
+            re.search(index["title_pattern"], title, re.IGNORECASE)
+            and not RESULT_HEADLINE.search(title)
+            and not (excluded and re.search(excluded, title, re.IGNORECASE))
+        )
 
     candidates = {}
     if index.get("feed") == "lanqiao":
@@ -276,13 +281,35 @@ def jcyxds_candidates(index):
 
 
 def collect_latest(source):
+    return next(collect_notices(source))
+
+
+def collect_notices(source):
     errors = []
-    for entry in find_candidates(source["index"]):
+    try:
+        candidates = find_candidates(source["index"])
+    except (OSError, ValueError) as exc:
+        candidates = []
+        errors.append(str(exc))
+    candidates.extend(
+        {"rank": 0, "rank_basis": "fallback", "require_schedule": False, **entry}
+        for entry in source.get("poll_fallback", [])
+    )
+    seen = set()
+    yielded = False
+    for entry in candidates:
+        if entry["url"] in seen:
+            continue
+        seen.add(entry["url"])
         try:
-            return entry, collect(source, entry)
+            collected = collect(source, entry)
         except (OSError, ValueError, KeyError, PdfReadError) as exc:
             errors.append(f"{entry['url']}：{exc}")
-    raise ValueError("候选通知未取得可核对的时间：" + " · ".join(errors))
+            continue
+        yielded = True
+        yield entry, collected
+    if not yielded:
+        raise ValueError("没有取得可核验的赛务公告：" + " · ".join(errors))
 
 
 def download(url):
@@ -495,7 +522,7 @@ def run_one(source, data, latest_only):
         try:
             entries = [*find_candidates(index), *entries]
         except (OSError, ValueError) as exc:
-            result["attempts"].append({"url": index["url"], "error": str(exc)})
+            result["attempts"].append({"url": index.get("url") or index["urls"][0], "error": str(exc)})
     for entry in entries:
         try:
             title, body, url, attachment, method = collect(source, entry)

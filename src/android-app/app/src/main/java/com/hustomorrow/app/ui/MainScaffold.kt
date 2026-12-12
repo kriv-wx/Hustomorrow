@@ -260,6 +260,7 @@ fun MainScreen(
     onOpenTeamDetail: (Long) -> Unit,
     onOpenResumeDetail: (Long) -> Unit,
     onOpenDiscoveryMine: () -> Unit,
+    onTeamEmailRequired: () -> Unit,
     onWriteExperience: (Long?) -> Unit,
     openProfile: () -> Unit,
     onToggleSubscription: (Long) -> Unit,
@@ -340,6 +341,7 @@ fun MainScreen(
                             openTeamDetail = onOpenTeamDetail,
                             openResumeDetail = onOpenResumeDetail,
                             openMine = onOpenDiscoveryMine,
+                            onEmailRequired = onTeamEmailRequired,
                             openExperience = { onOpen(Screen.ExperienceDetail(it)) },
                             writeExperience = onWriteExperience,
                         )

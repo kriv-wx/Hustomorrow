@@ -1,102 +1,55 @@
-# Hustomorrow 三端架构
+# 业务数据流
 
-## 总体结构
+各模块入口见[源代码说明](../src/README.md)，服务连接方式、端口和代理配置见[项目部署说明](../README.md#网络层)。
+
+## 公告采集与发布
 
 ```mermaid
 flowchart LR
-    Student["Android App\nKotlin + Compose"] -->|HTTPS / JSON| API["FastAPI\n/api/v1"]
-    Admin["Web 管理端\nReact + Vite"] -->|管理员 Token + JSON| API
-    API --> PG[("PostgreSQL\n业务数据与配置")]
-    API --> Redis[("Redis\n健康检查/缓存预留")]
-    Worker["数据采集 Worker\n赛事/考试/导师"] --> PG
-    AppAuth["Supabase Auth\n邮箱验证码"] --> Student
-    Student -->|OTP / access token| AppAuth
-    API -->|验证 Supabase access token| AppAuth
+    Sources["赛事官网与报名门户"] --> Worker["赛事和考试 Worker"]
+    Worker --> State[("competition_crawl_state")]
+    Worker --> Published[("competitions")]
+    Web["Web 管理端"] -->|纠错、发布或下架| API["FastAPI"]
+    API <-->|查询和更新| Published
+    API -->|已发布列表和详情| App["Android App"]
+    App -->|纠错反馈| API
 ```
 
-## 三端职责
+Worker 根据来源配置选择公告，校验模型结果并在同一数据库事务更新赛事和采集状态。学生端仅通过 API 获取已发布记录。管理员的更正记录保存在 `admin_logs`。导师目录走单独的分学院快照和种子导入流程，详见[采集管线](../src/backend/data_pipeline/README.md)。
 
-| 端 | 入口 | 职责 |
-|---|---|---|
-| Android | `src/android-app/` | 学生浏览、订阅、关注、纠错、邮箱登录、提醒、组队发布/回应/入队；“我的”使用侧边栏 |
-| FastAPI | `src/backend/` | 认证、数据校验、权限、组队状态机、事务、学院配置、统计和公开 API |
-| Web 管理端 | `src/admin-web/` | 社团维护、赛事反馈处理、用户注册监测、学院选项配置 |
-| 数据采集 | `src/backend/data_pipeline/` | 抓取赛事/考试公告和导师公开资料，校验后写入 PostgreSQL |
-
-## 关键业务链路
-
-### 组队
+## 邮箱会话与组队
 
 ```mermaid
 sequenceDiagram
-    participant O as 组队发布者
-    participant A as App
-    participant B as FastAPI
-    participant D as PostgreSQL
-    participant R as 回应者
+    participant App as Android App
+    participant Auth as Supabase Auth
+    participant API as FastAPI
+    participant DB as PostgreSQL
 
-    O->>A: 选择赛事库赛事并发布邀请
-    A->>B: POST /team-recruitments
-    B->>D: 校验赛事已发布，写入邀请
-    R->>A: 填写个人信息与 QQ/微信
-    A->>B: POST /team-recruitments/{id}/responses
-    B->>D: 行锁检查容量并写入 pending 回应
-    O->>A: 查看回应详情
-    A->>B: GET /team-recruitments/{id}/responses
-    O->>A: 线下 QQ 沟通后邀请入队
-    A->>B: POST .../responses/{response_id}/accept
-    B->>D: 事务内接受并检查满员
-    alt 达到目标人数
-        B->>D: 邀请状态改为 full
-    end
-    O->>A: 或浏览个人简历并发出队伍邀请
-    A->>B: POST /player-resumes/{id}/invitations
-    B->>D: 保存邀请并检查赛事、岗位和截止时间
+    App->>API: 设备 ID 创建游客会话
+    App->>Auth: 发出并验证邮箱验证码
+    App->>API: POST /auth/exchange
+    API->>Auth: 校验 access token
+    API->>DB: 查询或绑定已认证用户
+    API-->>App: 返回业务访问令牌与刷新令牌
+    App->>API: 创建队伍与发布招募
+    API->>DB: 校验权限和赛事后保存
+    App->>API: 发起或处理申请
+    API->>DB: 事务内核对截止时间、岗位与容量
 ```
 
-### 学院配置
+队伍实体存储成员和比赛结束日期，招募帖存储岗位、容量和招募截止时间。队长填写的赛后日期由 App 转换为本地提醒时间。详细字段见 [API 契约](../src/backend/API_CONTRACT.md)。
 
-```mermaid
-flowchart LR
-    Admin["管理员新增/启停学院"] --> DB[("college_options")]
-    DB --> Options["GET /api/v1/options"]
-    Options --> App["App 注册/资料学院选择"]
-    Options --> Mentor["App 导师学院选择入口"]
-    Mentor --> MentorAPI["GET /mentors?college=..."]
-```
+## 学院与用户统计
 
-### 用户监测
+学院选项来自 `college_options`，App 用于资料、导师和组织筛选，管理端也用于录入组织。组织使用 `GET /options` 的 `club_colleges`。管理员的邮箱注册统计由邮箱验证状态及 Supabase 身份映射得出，按用户去重。
 
-```mermaid
-flowchart LR
-    Users[("users")] --> Stats["GET /admin/users/stats"]
-    Stats --> Web["Web 用户监测页"]
-```
-
-## 数据表边界
-
-| 表 | 用途 |
-|---|---|
-| `users` / `external_identities` | 本地用户、Supabase/游客身份映射 |
-| `competitions` | 赛事/考试主数据 |
-| `mentors` / `clubs` | 导师与学生组织资料 |
-| `team_recruitments` | 组队邀请、联系方式、人数与状态 |
-| `team_responses` | 回应人个人信息、联系方式与审核状态 |
-| `college_options` | App 动态学院选项 |
-| `competition_subscriptions` / `user_follows` | 订阅与关注 |
-| `competition_feedback` / `admin_logs` | 纠错工单和管理审计 |
-
-## 组队状态
-
-```text
-邀请：open -> full
-回应：pending -> accepted / rejected / withdrawn
-```
-
-目标人数包含发布者本人。后端使用数据库行锁和事务，在回应与接受入队时再次检查容量，避免并发超员。
-
-## 部署建议
-
-- 开发：FastAPI `:8000`，Vite 管理端 `:5173`，Android 通过模拟器 `10.0.2.2` 或局域网 IP 连接。
-- 生产：FastAPI、PostgreSQL、Redis 和静态 Web 构建部署到可公网访问的服务器；Android 使用公网 HTTPS API 地址。
-- Supabase 只承载邮箱认证；Hustomorrow 用户资料、组队和业务数据保存在自己的 PostgreSQL。
+| 表 | 数据 |
+| --- | --- |
+| `users`、`external_identities` | 用户资料和 Supabase 或游客身份映射 |
+| `competitions`、`competition_crawl_state` | 赛事、考试及定时采集状态 |
+| `mentors`、`clubs`、`college_options` | 导师、组织及学院资料 |
+| `teams`、`team_memberships` | 队伍看板、赛后日期和成员 |
+| `team_recruitments`、`team_responses` | 招募帖和入队申请 |
+| `competition_subscriptions`、`user_follows` | 赛事订阅和资料关注 |
+| `competition_feedback`、`admin_logs` | 纠错工单与管理审计 |

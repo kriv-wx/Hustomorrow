@@ -12,11 +12,14 @@ def list_clubs(
     page: int,
     page_size: int,
     category: str | None = None,
+    college: str | None = None,
     q: str | None = None,
 ) -> Page[ClubOut]:
     conditions = [Club.status == "published"]
     if category:
         conditions.append(Club.category == category)
+    if college:
+        conditions.append(Club.college == college)
     if q and (keyword := q.strip()):
         pattern = f"%{keyword}%"
         conditions.append(

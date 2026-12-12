@@ -25,7 +25,8 @@ export default function UserStatsWorkspace({ token }: { token: string }) {
 
   const metrics = [
     { label: '全部账号', value: stats?.total_users, icon: <TeamOutlined />, tone: 'gold' },
-    { label: '注册用户', value: stats?.registered_users, icon: <UserOutlined />, tone: 'amber' },
+    { label: '邮箱认证用户', value: stats?.email_registered_users, icon: <UserOutlined />, tone: 'amber' },
+    { label: '有邮箱的账号', value: stats?.registered_users, icon: <UserOutlined />, tone: 'gold' },
     { label: '游客账号', value: stats?.guest_users, icon: <UserAddOutlined />, tone: 'ochre' },
     { label: '近 30 天活跃', value: stats?.active_users_30d, icon: <LineChartOutlined />, tone: 'gold' },
     { label: '近 7 天新增', value: stats?.new_last_7_days, icon: <UserAddOutlined />, tone: 'amber' },
@@ -37,7 +38,7 @@ export default function UserStatsWorkspace({ token }: { token: string }) {
       <div className="page-heading">
         <div>
           <h1>用户监测</h1>
-          <p>从后端数据库统计注册、游客和近期新增用户，不包含前端缓存估算。</p>
+          <p>邮箱认证用户按已通过验证的账号去重统计。新增账号趋势包含游客。</p>
         </div>
         <Button icon={<ReloadOutlined />} onClick={() => setRevision((value) => value + 1)} loading={loading}>
           刷新数据

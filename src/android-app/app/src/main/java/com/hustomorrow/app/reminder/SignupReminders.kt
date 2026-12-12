@@ -15,16 +15,28 @@ import androidx.core.content.ContextCompat
 import com.hustomorrow.app.MainActivity
 import com.hustomorrow.app.R
 import com.hustomorrow.app.data.Competition
+import com.hustomorrow.app.data.TeamInfo
 import com.hustomorrow.app.ui.deadlineDate
 import com.hustomorrow.app.ui.formattedDeadline
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.ZonedDateTime
+import java.time.LocalDate
+import java.time.ZoneId
 
 private const val CHANNEL_ID = "signup_reminders"
 private const val PREFS = "hustomorrow_reminders"
 private const val PLAN = "plan"
 private const val DELIVERED = "delivered"
+
+internal fun TeamInfo.dissolutionReminderAt(): Long? = competition_end_date?.let { date ->
+    runCatching {
+        LocalDate.parse(date).plusDays(1).atTime(9, 0)
+            .atZone(ZoneId.of("Asia/Shanghai")).toInstant().toEpochMilli()
+    }.getOrNull()
+}
+
+internal fun TeamInfo.dissolutionReminderKey() = "team-end:${owner.id}:$id:$competition_end_date"
 
 class SignupReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -48,8 +60,8 @@ object SignupReminders {
     fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(NotificationManager::class.java)
-        val channel = NotificationChannel(CHANNEL_ID, "报名提醒", NotificationManager.IMPORTANCE_DEFAULT).apply {
-            description = "订阅赛事在截止前提醒"
+        val channel = NotificationChannel(CHANNEL_ID, "赛事与组队提醒", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = "赛事报名截止与赛后队伍管理提醒"
         }
         manager.createNotificationChannel(channel)
     }
@@ -64,7 +76,14 @@ object SignupReminders {
         sync(context, emptyList(), -1, emptyMap())
     }
 
-    fun sync(context: Context, events: List<Competition>, leadDays: Int, overrides: Map<Long, Int>) {
+    fun sync(
+        context: Context,
+        events: List<Competition>,
+        leadDays: Int,
+        overrides: Map<Long, Int>,
+        teams: List<TeamInfo>? = emptyList(),
+        teamOwnerId: Long? = null,
+    ) {
         ensureChannel(context)
         val alarm = context.getSystemService(AlarmManager::class.java)
         val previous = readPlan(context)
@@ -88,6 +107,22 @@ object SignupReminders {
                 else -> "还有 $days 天。${event.formattedDeadline()?.let { "$it 截止。" } ?: ""}去官网看原文。"
             }
             next += Plan(code(event.id), whenMs, event.title, body, key)
+        }
+        if (teams == null && teamOwnerId != null) {
+            next += previous.filter {
+                it.key.startsWith("team-end:$teamOwnerId:") && it.key !in delivered && it.at > now
+            }
+        }
+        for (team in teams.orEmpty()) {
+            if (!team.is_owner) continue
+            val fire = team.dissolutionReminderAt() ?: continue
+            val key = team.dissolutionReminderKey()
+            if (key in delivered) continue
+            val at = if (fire > now) fire else previous.firstOrNull { it.key == key && it.at > now }?.at ?: now + 8_000
+            next += Plan(
+                "team-end:${team.id}".hashCode(), at, "赛后队伍管理提醒",
+                "「${team.name}」的比赛已结束。可在队伍看板确认是否解散。", key,
+            )
         }
         next.forEach { plan ->
             runCatching {
@@ -163,6 +198,7 @@ object SignupReminders {
 
     private fun pending(context: Context, plan: Plan): PendingIntent {
         val intent = Intent(context, SignupReminderReceiver::class.java).apply {
+            if (plan.key.startsWith("team-end:")) action = plan.key
             putExtra("nid", plan.id)
             putExtra("title", plan.title)
             putExtra("body", plan.body)

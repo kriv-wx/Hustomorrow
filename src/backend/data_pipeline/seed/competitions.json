@@ -186,5 +186,268 @@
     "attachment_url": null,
     "visibility_status": "published",
     "extraction_mode": "fixture"
+  },
+  {
+    "event_type": "competition",
+    "title": "中国国际大学生创新大赛（2026）",
+    "deadline": "2026-09-25T12:00:00+08:00",
+    "deadline_precision": "datetime",
+    "deadline_evidence": "报名截止时间为9月25日12时",
+    "target_colleges": [],
+    "category": "创业类",
+    "tags": [
+      "创新创业"
+    ],
+    "summary": "教育部发布的2026年大赛通知，涵盖高教主赛道、红旅、职教、产业和萌芽赛道。",
+    "source_title": "教育部关于举办中国国际大学生创新大赛（2026）的通知",
+    "source_url": "https://www.moe.gov.cn/srcsite/A08/s5672/202607/t20260731_1445670.html",
+    "attachment_url": null,
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
+  },
+  {
+    "event_type": "competition",
+    "title": "第十九届“挑战杯”全国大学生课外学术科技作品竞赛",
+    "deadline": null,
+    "deadline_precision": null,
+    "deadline_evidence": null,
+    "target_colleges": [],
+    "category": "学科竞赛",
+    "tags": [
+      "挑战杯",
+      "学术科技"
+    ],
+    "summary": "第十九届赛事官网公布的校级赛事组织实施细则，适用于课外学术科技作品竞赛。",
+    "source_title": "第十九届“挑战杯”全国大学生课外学术科技作品竞赛校级赛事组织得分实施细则（试行）",
+    "source_url": "https://www.tiaozhanbei.net/article/15780/",
+    "replaces_seed_url": "https://old.tiaozhanbei.net/article/15780/",
+    "attachment_url": null,
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
+  },
+  {
+    "event_type": "competition",
+    "title": "2026年ICPC国际大学生程序设计竞赛（亚洲区域赛南昌站）",
+    "deadline": null,
+    "deadline_precision": null,
+    "deadline_evidence": null,
+    "target_colleges": [],
+    "category": "学科竞赛",
+    "tags": [
+      "程序设计",
+      "ICPC"
+    ],
+    "summary": "ICPC北京总部发布南昌站邀请函及参赛指南，原文内附更新后的日程安排。",
+    "source_title": "2026年ICPC亚洲区域赛（南昌）邀请函和参赛指南 [2026-11-03]",
+    "source_url": "https://icpc.pku.edu.cn/tzgg/bd2cec641fa04d9884104c6509261186.htm",
+    "attachment_url": null,
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
+  },
+  {
+    "event_type": "competition",
+    "title": "2026年全国大学生计算机系统能力大赛（CPU设计赛·龙芯杯）",
+    "deadline": null,
+    "deadline_precision": null,
+    "deadline_evidence": null,
+    "target_colleges": [],
+    "category": "电子类",
+    "tags": [
+      "CPU设计",
+      "龙芯杯"
+    ],
+    "summary": "CPU设计赛全国总决赛包括团体赛和个人赛，公告载有比赛日程和参赛须知。",
+    "source_title": "2026年全国大学生计算机系统能力大赛CPU设计赛（龙芯杯）决赛预通知",
+    "source_url": "https://www.nscscc.com/?p=926",
+    "attachment_url": null,
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
+  },
+  {
+    "event_type": "competition",
+    "title": "第八届全球校园人工智能算法精英大赛",
+    "deadline": null,
+    "deadline_precision": null,
+    "deadline_evidence": null,
+    "target_colleges": [],
+    "category": "学科竞赛",
+    "tags": [
+      "人工智能",
+      "算法"
+    ],
+    "summary": "组委会发布的第八届大赛总通知，分赛道报名限制以对应赛题规则为准。",
+    "source_title": "关于举办第八届全球校园人工智能算法精英大赛的通知",
+    "source_url": "https://www.aicomp.cn/notice/notice-1/3618.html",
+    "attachment_url": null,
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
+  },
+  {
+    "event_type": "competition",
+    "title": "第二十六届全国大学生机器人大赛ROBOCON",
+    "deadline": null,
+    "deadline_precision": null,
+    "deadline_evidence": null,
+    "target_colleges": [],
+    "category": "电子类",
+    "tags": [
+      "机器人",
+      "ROBOCON"
+    ],
+    "summary": "组委会发布的第二十六届沙排之王比赛规则，参赛要求和比赛细则见原文附件。",
+    "source_title": "第二十六届全国大学生机器人大赛ROBOCON沙排之王比赛规则V1",
+    "source_url": "https://robocon.org.cn/sys-nd/138.html",
+    "attachment_url": null,
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
+  },
+  {
+    "event_type": "competition",
+    "title": "2026年高教社杯全国大学生数学建模竞赛",
+    "deadline": null,
+    "deadline_precision": null,
+    "deadline_evidence": null,
+    "target_colleges": [],
+    "category": "学科竞赛",
+    "tags": [
+      "数学建模"
+    ],
+    "summary": "高校组队后经学校和赛区报名。原文给出全国组委会报名节点，校内报名安排以学校通知为准。",
+    "source_title": "2026年高教社杯全国大学生数学建模竞赛第一次通知",
+    "source_url": "https://www.cmathc.org.cn/cumcm/tzgg/418.html",
+    "attachment_url": null,
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
+  },
+  {
+    "event_type": "competition",
+    "title": "第十八届全国大学生数学竞赛",
+    "deadline": null,
+    "deadline_precision": null,
+    "deadline_evidence": null,
+    "target_colleges": [],
+    "category": "学科竞赛",
+    "tags": [
+      "数学"
+    ],
+    "summary": "中国数学会发布第十八届竞赛通知。学生按所在高校及赛区承办单位的要求报名。",
+    "source_title": "点击下载 关于举办第十八届全国大学生数学竞赛的通知",
+    "source_url": "https://www.cmathc.org.cn/static/upload/file/20260610/1781073830252710.pdf",
+    "attachment_url": null,
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
+  },
+  {
+    "event_type": "competition",
+    "title": "2026“外研社·国才杯”“理解当代中国”全国大学生外语能力大赛（英语组）",
+    "deadline": null,
+    "deadline_precision": null,
+    "deadline_evidence": null,
+    "target_colleges": [],
+    "category": "学科竞赛",
+    "tags": [
+      "英语",
+      "笔译"
+    ],
+    "summary": "英语组笔译赛项国赛通知，含参赛安排及比赛要求。",
+    "source_title": "英语组笔译赛项国赛通知 | 2026“外研社·国才杯”“理解当代中国”全国大学生外语能力大赛国赛 2026/11/06",
+    "source_url": "https://ucc.fltrp.com/c/2026-11-06/545130.shtml",
+    "attachment_url": null,
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
+  },
+  {
+    "event_type": "competition",
+    "title": "2026年全国大学生电子设计竞赛（模拟电子系统设计专题赛）",
+    "deadline": null,
+    "deadline_precision": null,
+    "deadline_evidence": null,
+    "target_colleges": [],
+    "category": "电子类",
+    "tags": [
+      "电子设计",
+      "模拟电子"
+    ],
+    "summary": "专题赛第二次通知。学生自愿组队，由所在学校向赛区竞赛组委会统一报名。",
+    "source_title": "关于开展2026年全国大学生电子设计竞赛模拟电子系统设计专题赛的第二次通知",
+    "source_url": "https://www.nuedc-training.com.cn/index/news/details/new_id/353",
+    "attachment_url": null,
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
+  },
+  {
+    "event_type": "competition",
+    "title": "2026 CCF大学生计算机系统与程序设计竞赛（CCSP）",
+    "deadline": null,
+    "deadline_precision": null,
+    "deadline_evidence": null,
+    "target_colleges": [],
+    "category": "学科竞赛",
+    "tags": [
+      "程序设计",
+      "CCSP"
+    ],
+    "summary": "中国计算机学会发布2026年竞赛安排，原文包含参赛及报名说明。",
+    "source_title": "2026 CCF CCSP竞赛将于10月21~22日举办，9月9日开启报名",
+    "source_url": "https://www.ccf.org.cn/ccsp/tzgg/2026-09-09/931080.shtml",
+    "attachment_url": null,
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
+  },
+  {
+    "event_type": "competition",
+    "title": "2026年全国大学生嵌入式芯片与系统设计竞赛（应用赛道）",
+    "deadline": null,
+    "deadline_precision": null,
+    "deadline_evidence": null,
+    "target_colleges": [],
+    "category": "电子类",
+    "tags": [
+      "嵌入式",
+      "芯片"
+    ],
+    "summary": "应用赛道官方报名通知。参赛队在赛事官网注册报名，后续资格由组委会审定。",
+    "source_title": "置顶 大赛通知丨2026嵌入式大赛应用赛道报名通知 82277 2026-02-10",
+    "source_url": "https://www.socchina.net/details?id=9e287fdec96946ecb378ebe4297db8bb",
+    "attachment_url": "http://socoss.socchina.net/file/ueditor/image/20260210/2e475c965f404c55a6435517064a4535.pdf",
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
+  },
+  {
+    "event_type": "competition",
+    "title": "第十二届全国大学生医学创新大赛暨“一带一路”国际竞赛",
+    "deadline": null,
+    "deadline_precision": null,
+    "deadline_evidence": null,
+    "target_colleges": [],
+    "category": "医学类",
+    "tags": [
+      "医学创新"
+    ],
+    "summary": "组委会发布赛事第一轮通知，包含参赛资格、校内选拔和报名材料要求。",
+    "source_title": "第十二届全国大学生医学创新大赛暨“一带一路”国际竞赛第一轮通知",
+    "source_url": "https://oss.moocollege.com/competition-platform/news/file/0/QC6I40ZU_1770446612038.pdf",
+    "attachment_url": null,
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
+  },
+  {
+    "event_type": "competition",
+    "title": "华中科技大学2026年大学生创新创业训练计划（大创）",
+    "deadline": "2026-06-01T00:00:00+08:00",
+    "deadline_precision": "datetime",
+    "deadline_evidence": "5月31日24时前，学生填报",
+    "target_colleges": [],
+    "category": "创业类",
+    "tags": [
+      "华科大",
+      "大创"
+    ],
+    "summary": "本科生院发布国家级、省级和校级大创项目申报安排，学生填报后由导师和院系分阶段审核。",
+    "source_title": "关于做好我校2026年国家级、省级和校级大学生创新训练计划项目申报工作的通知",
+    "source_url": "https://ugs.hust.edu.cn/info/1142/7384.htm",
+    "attachment_url": null,
+    "visibility_status": "published",
+    "extraction_mode": "fixture"
   }
 ]

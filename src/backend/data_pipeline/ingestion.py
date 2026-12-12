@@ -208,7 +208,7 @@ def call_model(notice: Notice, body: str) -> str:
             )},
         ],
         "response_format": {"type": "json_object"},
-        "max_tokens": 1500,
+        "max_tokens": 3500,
     }
     if provider == "deepseek":
         payload["thinking"] = {"type": "disabled"}

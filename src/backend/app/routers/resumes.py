@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.deps import error, get_current_user
+from app.deps import error, get_current_user, require_email_account
 from app.models import ResumeInvitation, User
 from app.schemas.common import Page
 from app.schemas.resume import (
@@ -71,7 +71,7 @@ def my_player_resumes(
 @router.post("/player-resumes", response_model=PlayerResumeOut, status_code=201)
 def create_player_resume(
     body: PlayerResumeCreate,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_email_account),
     db: Session = Depends(get_db),
 ) -> PlayerResumeOut:
     try:
@@ -84,7 +84,7 @@ def create_player_resume(
 @router.get("/player-resumes/{resume_id}", response_model=PlayerResumeOut)
 def player_resume_detail(
     resume_id: int,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_email_account),
     db: Session = Depends(get_db),
 ) -> PlayerResumeOut:
     resume = get_resume(db, resume_id)
@@ -97,7 +97,7 @@ def player_resume_detail(
 def update_player_resume(
     resume_id: int,
     body: PlayerResumeUpdate,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_email_account),
     db: Session = Depends(get_db),
 ) -> PlayerResumeOut:
     if not body.model_fields_set:
@@ -140,7 +140,7 @@ def delete_player_resume(
 def invite_player_resume(
     resume_id: int,
     body: ResumeInvitationCreate,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_email_account),
     db: Session = Depends(get_db),
 ) -> ResumeInvitationOut:
     resume = get_resume(db, resume_id)
@@ -181,7 +181,7 @@ def my_resume_invitations(
 )
 def accept_resume_invitation(
     invitation_id: int,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_email_account),
     db: Session = Depends(get_db),
 ) -> ResumeInvitationOut:
     invitation = db.get(ResumeInvitation, invitation_id)

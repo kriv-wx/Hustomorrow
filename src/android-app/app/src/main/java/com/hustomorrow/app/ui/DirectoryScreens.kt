@@ -315,7 +315,7 @@ fun ClubsScreen(
             listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
         }.distinctUntilChanged().collect { (index, offset) -> vm.saveScroll(index, offset) }
     }
-    var choose by rememberSaveable { mutableStateOf(false) }
+    var clubFilterDialog by rememberSaveable { mutableStateOf("") }
     Box(Modifier.fillMaxSize()) {
         PullToRefreshBox(
             isRefreshing = list.refreshing,
@@ -339,8 +339,8 @@ fun ClubsScreen(
                     query = filter.query,
                     placeholder = "搜索组织名称或研究方向",
                     onQueryChange = { vm.search(it) },
-                    filterActive = filter.category != null,
-                    onFilterClick = { choose = true },
+                    filterActive = filter.category != null || filter.college != null,
+                    onFilterClick = { clubFilterDialog = "filters" },
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -366,7 +366,7 @@ fun ClubsScreen(
                 },
             )
         }
-            pageFooter(list, if (filter.category == null) "暂无已发布的组织" else "该类别暂无已发布的组织", listState, vm::more)
+            pageFooter(list, if (filter.category == null && filter.college == null) "暂无已发布的组织" else "没有符合筛选条件的组织", listState, vm::more)
             }
         }
         ScrollToTopButton(
@@ -374,10 +374,29 @@ fun ClubsScreen(
             Modifier.align(Alignment.BottomEnd).padding(16.dp),
         )
     }
-    if (choose) {
-        SelectionDialog("按类别筛选组织", categories, filter.category, "全部类别", { choose = false }) {
+    when (clubFilterDialog) {
+        "filters" -> AlertDialog(
+            onDismissRequest = { clubFilterDialog = "" },
+            title = { Text("筛选组织") },
+            text = {
+                Column {
+                    TextButton(onClick = { clubFilterDialog = "category" }) {
+                        Text("类别 · ${filter.category ?: "全部类别"}")
+                    }
+                    TextButton(onClick = { clubFilterDialog = "college" }) {
+                        Text("所属学院 · ${filter.college ?: "全部学院"}")
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { clubFilterDialog = "" }) { Text("完成") } },
+        )
+        "category" -> SelectionDialog("按类别筛选组织", categories, filter.category, "全部类别", { clubFilterDialog = "" }) {
             vm.filterCategory(it)
-            choose = false
+            clubFilterDialog = ""
+        }
+        "college" -> SelectionDialog("按所属学院筛选组织", account.options.club_colleges, filter.college, "全部学院", { clubFilterDialog = "" }) {
+            vm.updateFilter(filter.copy(college = it))
+            clubFilterDialog = ""
         }
     }
 }

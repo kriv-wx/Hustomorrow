@@ -15,6 +15,7 @@ def clubs(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=50),
     category: str | None = None,
+    college: str | None = None,
     q: str | None = None,
     db: Session = Depends(get_db),
 ) -> Page[ClubOut]:
@@ -23,5 +24,6 @@ def clubs(
         page=page,
         page_size=page_size,
         category=category,
+        college=college,
         q=q,
     )

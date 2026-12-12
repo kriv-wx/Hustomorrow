@@ -1,4 +1,4 @@
-import { Alert, AutoComplete, Button, Drawer, Form, Input, InputNumber, Select, Space } from 'antd'
+import { Alert, Button, Drawer, Form, Input, InputNumber, Select, Space } from 'antd'
 import { useRef, useState } from 'react'
 import { ApiError, createClub, errorMessage, updateClub } from './api'
 import type { Club, ClubFields, Options } from './api'
@@ -32,7 +32,7 @@ export default function ClubEditor({ token, club, options, onClose, onSaved }: P
   const pending = useRef(false)
   const [error, setError] = useState<string | null>(null)
   const creating = club === null
-  const colleges = [...new Set(['校级组织', ...options.colleges])]
+  const colleges = [...new Set([...options.club_colleges, ...(club ? [club.college] : [])])]
 
   async function save(values: FormValues) {
     if (pending.current) return
@@ -114,12 +114,11 @@ export default function ClubEditor({ token, club, options, onClose, onSaved }: P
             <Form.Item label="组织类别" name="category" rules={[{ required: true, message: '请选择组织类别。' }]}>
               <Select placeholder="请选择类别" options={options.club_categories.map((value) => ({ value }))} />
             </Form.Item>
-            <Form.Item label="所属学院" name="college" rules={[{ ...required, message: '请输入或选择所属学院。' }, { max: 100 }]}>
-              <AutoComplete
-                maxLength={100}
-                placeholder="请选择学院或填写校级组织"
-                options={colleges.map((value) => ({ value }))}
-                filterOption={(input, option) => option?.value.includes(input) ?? false}
+            <Form.Item label="所属学院" name="college" rules={[{ required: true, message: '请选择所属学院。' }]}>
+              <Select
+                showSearch={{ optionFilterProp: 'label' }}
+                placeholder="请选择学院或校级组织"
+                options={colleges.map((value) => ({ value, label: value }))}
               />
             </Form.Item>
           </div>

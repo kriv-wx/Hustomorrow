@@ -24,6 +24,7 @@ from app.services.auth import (
     login_with_dev,
     login_with_guest,
     login_with_supabase,
+    session_auth_method,
 )
 from app.services.supabase_auth import SupabaseAuthError, verify_supabase_token
 
@@ -33,8 +34,8 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
-def token_response(user: User, is_new_user: bool) -> TokenResponse:
-    access, refresh, expires_in = issue_tokens(user)
+def token_response(user: User, is_new_user: bool, auth_method: str) -> TokenResponse:
+    access, refresh, expires_in = issue_tokens(user, auth_method)
     return TokenResponse(
         access_token=access,
         refresh_token=refresh,
@@ -52,7 +53,7 @@ def guest_login(
     device_id = body.device_id if body else None
     device_id = device_id or uuid.uuid4().hex
     user, is_new = login_with_guest(db, device_id)
-    response = token_response(user, is_new)
+    response = token_response(user, is_new, "guest")
     response.device_id = device_id
     return response
 
@@ -71,7 +72,11 @@ def refresh(body: RefreshRequest, db: Session = Depends(get_db)) -> TokenRespons
         raise error(401, "INVALID_SESSION", "登录状态无效")
     if user.status != "active":
         raise error(403, "ACCOUNT_DISABLED", "账号已被禁用")
-    return token_response(user, False)
+    try:
+        method = session_auth_method(user, payload)
+    except AuthError as exc:
+        raise error(exc.status_code, exc.code, exc.message) from None
+    return token_response(user, False, method)
 
 
 @router.post("/logout", status_code=204)
@@ -88,7 +93,7 @@ def dev_login(body: DevLoginRequest, db: Session = Depends(get_db)) -> TokenResp
     if not EMAIL_PATTERN.match(body.email):
         raise error(422, "INVALID_EMAIL", "邮箱格式不正确")
     user, is_new = login_with_dev(db, body.email)
-    return token_response(user, is_new)
+    return token_response(user, is_new, "dev")
 
 
 @router.post("/exchange", response_model=TokenResponse)
@@ -105,4 +110,4 @@ def exchange_supabase_token(
         user, is_new = login_with_supabase(db, identity, current_user)
     except AuthError as exc:
         raise error(exc.status_code, exc.code, exc.message) from None
-    return token_response(user, is_new)
+    return token_response(user, is_new, "supabase")

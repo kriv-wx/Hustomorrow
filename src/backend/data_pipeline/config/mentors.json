@@ -1,12 +1,23 @@
 [
   {
-    "id": "hust_cs",
-    "college": "计算机科学与技术学院",
-    "source": "计算机学院教师名录",
-    "list_url": "https://cs.hust.edu.cn/szdw/jsml/axmpyszmlb.htm",
-    "list_selector": ".js_menu a[href]",
-    "link_prefix": "faculty.hust.edu.cn",
-    "profile_selectors": [".main", ".p_right", ".dft-content", "body"]
+    "id": "hust_2264",
+    "college": "数学与统计学院",
+    "directory_id": 2264
+  },
+  {
+    "id": "hust_2265",
+    "college": "物理学院",
+    "directory_id": 2265
+  },
+  {
+    "id": "hust_2266",
+    "college": "化学与化工学院",
+    "directory_id": 2266
+  },
+  {
+    "id": "hust_2274",
+    "college": "生命科学与技术学院",
+    "directory_id": 2274
   },
   {
     "id": "hust_mse",
@@ -15,46 +26,325 @@
     "list_url": "https://mse.hust.edu.cn/szdw/jsml/jsml/qb.htm",
     "list_selector": "a[href*='/info/']",
     "link_prefix": "/info/",
-    "profile_selectors": [".jsnr", ".main", "body"]
+    "profile_selectors": [
+      ".jsnr",
+      ".main",
+      "body"
+    ],
+    "directory_id": 2267
   },
   {
-    "id": "hust_oei",
-    "college": "光电与集成学院",
-    "source": "光电学院师资队伍",
-    "list_url": "https://oei.hust.edu.cn/szdw/gdgcx.htm",
-    "list_selector": "a[href*='info/'], a[href*='faculty.hust.edu.cn']",
-    "profile_selectors": [".v_news_content", ".main", ".content", "body"]
+    "id": "hust_2268",
+    "college": "材料科学与工程学院",
+    "directory_id": 2268
+  },
+  {
+    "id": "hust_energy",
+    "college": "能源与动力工程学院",
+    "directory_id": 2269
+  },
+  {
+    "id": "hust_2270",
+    "college": "中欧清洁与可再生能源学院",
+    "directory_id": 2270,
+    "list_url": "https://icare.hust.edu.cn/szdw/dsmd.htm",
+    "list_selector": ".news-list tr:has(a[href*=\"../info/\"])",
+    "name_selector": "strong",
+    "link_prefix": "/info/",
+    "profile_selectors": [
+      ".v_news_content",
+      ".wp_articlecontent",
+      "article",
+      "body"
+    ],
+    "portrait_selector": "img",
+    "profile_name_selector": "title"
   },
   {
     "id": "hust_electrical",
-    "college": "电气自动化学院",
-    "source": "电气学院教师名录",
-    "list_url": "https://ceee.hust.edu.cn/szdw/jsml.htm",
-    "list_selector": "a[href*='info/'], a[href*='faculty.hust.edu.cn']",
-    "profile_selectors": [".v_news_content", ".main", ".content", "body"]
+    "college": "电气与电子工程学院",
+    "directory_id": 2272
+  },
+  {
+    "id": "hust_2273",
+    "college": "船舶与海洋工程学院",
+    "directory_id": 2273
+  },
+  {
+    "id": "hust_2276",
+    "college": "电子信息与通信学院",
+    "directory_id": 2276
+  },
+  {
+    "id": "hust_oei",
+    "college": "光学与电子信息学院",
+    "directory_id": 2277
+  },
+  {
+    "id": "hust_2516",
+    "college": "未来技术学院",
+    "directory_id": 2516
+  },
+  {
+    "id": "hust_2280",
+    "college": "工程科学学院",
+    "directory_id": 2280,
+    "list_url": "https://ses.hust.edu.cn/szll.htm",
+    "list_selector": "li[id^=\"line_u8_\"]:has(em:-soup-contains(\"生导师\"))",
+    "name_selector": "h4",
+    "link_prefix": "/info/1016/",
+    "profile_selectors": [
+      ".v_news_content",
+      ".wp_articlecontent",
+      "article",
+      "body"
+    ]
+  },
+  {
+    "id": "hust_2495",
+    "college": "集成电路学院",
+    "directory_id": 2495
   },
   {
     "id": "hust_aia",
     "college": "人工智能与自动化学院",
-    "source": "人工智能与自动化学院师资队伍",
-    "list_url": "https://aia.hust.edu.cn/szdw/xysz/axmpyszmlb.htm",
-    "list_selector": "a[href*='info/'], a[href*='faculty.hust.edu.cn']",
-    "profile_selectors": [".v_news_content", ".main", ".content", "body"]
+    "directory_id": 2278
   },
   {
-    "id": "hust_energy",
-    "college": "能源与动力学院",
-    "source": "能源学院专任教师",
-    "list_url": "https://energy.hust.edu.cn/szdw/zrjs.htm",
-    "list_selector": "a[href*='info/'], a[href*='faculty.hust.edu.cn']",
-    "profile_selectors": [".v_news_content", ".main", ".content", "body"]
+    "id": "hust_cs",
+    "college": "计算机科学与技术学院",
+    "source": "计算机学院教师名录",
+    "list_url": "https://cs.hust.edu.cn/szdw/jsml/axmpyszmlb.htm",
+    "list_selector": ".js_menu a[href]",
+    "link_prefix": "faculty.hust.edu.cn",
+    "profile_selectors": [
+      ".main",
+      ".p_right",
+      ".dft-content",
+      "body"
+    ],
+    "directory_id": 2281
   },
   {
-    "id": "hust_tjmu",
-    "college": "同济医学院",
-    "source": "同济医学院师资队伍",
-    "list_url": "https://www.tjmu.edu.cn/szdw/jsml.htm",
-    "list_selector": "a[href*='info/'], a[href*='faculty.hust.edu.cn']",
-    "profile_selectors": [".v_news_content", ".main", ".content", "body"]
+    "id": "hust_2271",
+    "college": "航空航天学院",
+    "directory_id": 2271
+  },
+  {
+    "id": "hust_2282",
+    "college": "建筑与城市规划学院",
+    "directory_id": 2282
+  },
+  {
+    "id": "hust_2465",
+    "college": "土木与水利工程学院",
+    "directory_id": 2465
+  },
+  {
+    "id": "hust_2284",
+    "college": "环境科学与工程学院",
+    "directory_id": 2284
+  },
+  {
+    "id": "hust_2464",
+    "college": "网络空间安全学院",
+    "directory_id": 2464
+  },
+  {
+    "id": "hust_2286",
+    "college": "软件学院",
+    "directory_id": 2286
+  },
+  {
+    "id": "hust_2565",
+    "college": "设计学院",
+    "directory_id": 2565
+  },
+  {
+    "id": "hust_2287",
+    "college": "管理学院",
+    "directory_id": 2287
+  },
+  {
+    "id": "hust_2288",
+    "college": "经济学院",
+    "directory_id": 2288
+  },
+  {
+    "id": "hust_2292",
+    "college": "公共管理学院",
+    "directory_id": 2292
+  },
+  {
+    "id": "hust_2289",
+    "college": "人文学院",
+    "directory_id": 2289
+  },
+  {
+    "id": "hust_2475",
+    "college": "哲学学院",
+    "directory_id": 2475
+  },
+  {
+    "id": "hust_2290",
+    "college": "法学院",
+    "directory_id": 2290
+  },
+  {
+    "id": "hust_2291",
+    "college": "社会学院",
+    "directory_id": 2291,
+    "list_url": "https://soci.hust.edu.cn/rsrc/szdw/js.htm",
+    "list_selector": ".t_txt a[href*=\"/info/\"]",
+    "require_tutor_label": true,
+    "profile_selectors": [
+      ".v_news_content",
+      ".wp_articlecontent",
+      "article",
+      "body"
+    ]
+  },
+  {
+    "id": "hust_2293",
+    "college": "马克思主义学院",
+    "directory_id": 2293
+  },
+  {
+    "id": "hust_2294",
+    "college": "外国语学院",
+    "directory_id": 2294
+  },
+  {
+    "id": "hust_2297",
+    "college": "新闻与信息传播学院",
+    "directory_id": 2297
+  },
+  {
+    "id": "hust_2295",
+    "college": "教育科学研究院",
+    "directory_id": 2295
+  },
+  {
+    "id": "hust_2296",
+    "college": "体育学院",
+    "directory_id": 2296
+  },
+  {
+    "id": "hust_2372",
+    "college": "艺术学院",
+    "directory_id": 2372,
+    "list_url": "https://art.hust.edu.cn/xygk/szdw/szqk/qzjs.htm",
+    "list_selector": "li[id^=\"line_u11_\"] a[href*=\"/info/1036/\"]",
+    "require_tutor_label": true,
+    "profile_selectors": [
+      ".v_news_content",
+      ".wp_articlecontent",
+      "article",
+      "body"
+    ]
+  },
+  {
+    "id": "hust_2303",
+    "college": "基础医学院",
+    "directory_id": 2303
+  },
+  {
+    "id": "hust_2304",
+    "college": "公共卫生学院",
+    "directory_id": 2304
+  },
+  {
+    "id": "hust_2305",
+    "college": "药学院",
+    "directory_id": 2305
+  },
+  {
+    "id": "hust_2307",
+    "college": "法医学系",
+    "directory_id": 2307,
+    "list_url": "http://fayixi.tjmu.edu.cn/szdw/js.htm",
+    "extra_list_urls": [
+      "http://fayixi.tjmu.edu.cn/szdw/fjs.htm",
+      "http://fayixi.tjmu.edu.cn/szdw/js1.htm"
+    ],
+    "list_selector": ".Leader_dl dd a[href]",
+    "name_selector": "span",
+    "require_tutor_label": true,
+    "profile_selectors": [
+      ".v_news_content",
+      "body"
+    ]
+  },
+  {
+    "id": "hust_2306",
+    "college": "医药卫生管理学院",
+    "directory_id": 2306
+  },
+  {
+    "id": "hust_2308",
+    "college": "护理学院",
+    "directory_id": 2308,
+    "list_url": "http://huli.tjmu.edu.cn/szdw/msfc.htm",
+    "list_selector": "li[id^=\"line_u10_\"] a[href*=\"/info/1104/\"]",
+    "require_tutor_label": true,
+    "profile_selectors": [
+      ".v_news_content",
+      "body"
+    ]
+  },
+  {
+    "id": "hust_2312",
+    "college": "生殖健康研究所",
+    "directory_id": 2312
+  },
+  {
+    "id": "hust_2524",
+    "college": "口腔医学院",
+    "directory_id": 2524
+  },
+  {
+    "id": "hust_2309",
+    "college": "第一临床学院",
+    "directory_id": 2309,
+    "list_url": "https://www.whuh.com/info/1486/58160.htm",
+    "extra_list_urls": [
+      "https://www.whuh.com/info/1486/58160_1.htm"
+    ],
+    "list_selector": "tr td a[href^=\"../\"][href$=\".htm\"]",
+    "link_prefix": "/info/",
+    "profile_selectors": [
+      ".v_news_content",
+      ".wp_articlecontent",
+      "article",
+      "body"
+    ],
+    "profile_redirects": {
+      "https://www.whuh.com/info/1180/6745.htm": "https://www.whuh.com/info/21452/73033.htm"
+    }
+  },
+  {
+    "id": "hust_2310",
+    "college": "第二临床学院",
+    "directory_id": 2316
+  },
+  {
+    "id": "hust_2311",
+    "college": "第三临床学院",
+    "directory_id": 2311,
+    "list_url": "https://www.liyuanhospital.com/other.html",
+    "list_selector": "dd > a[href*=\"/view/\"]:has(.name):has(.ks)",
+    "name_selector": ".name",
+    "require_tutor_label": true,
+    "profile_selectors": [
+      ".v_news_content",
+      ".wp_articlecontent",
+      "article",
+      "body"
+    ]
+  },
+  {
+    "id": "hust_2505",
+    "college": "医疗装备科学与工程研究院",
+    "directory_id": 2505
   }
 ]

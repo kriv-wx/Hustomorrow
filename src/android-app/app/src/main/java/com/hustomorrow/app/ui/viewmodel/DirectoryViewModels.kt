@@ -41,7 +41,7 @@ class ClubViewModel(private val repository: AppRepository) : ViewModel() {
     val filter = mutableFilter.asStateFlow()
     private val listLoader = PageLoader(viewModelScope) {
         val current = filter.value
-        repository.clubs(it, current.query, current.category)
+        repository.clubs(it, current.query, current.category, current.college)
     }
     val clubs = listLoader.state
     private val mutableScroll = MutableStateFlow(0 to 0)
@@ -53,7 +53,7 @@ class ClubViewModel(private val repository: AppRepository) : ViewModel() {
     fun saveScroll(index: Int, offset: Int) { mutableScroll.value = index to offset }
 
     fun updateFilter(value: ClubFilter) {
-        val queryOnly = value.query != filter.value.query && value.category == filter.value.category
+        val queryOnly = value.query != filter.value.query && value.copy(query = filter.value.query) == filter.value
         mutableFilter.value = value
         listLoader.reload(debounce = queryOnly, keep = queryOnly)
     }
@@ -76,4 +76,5 @@ class ClubViewModel(private val repository: AppRepository) : ViewModel() {
 data class ClubFilter(
     val query: String = "",
     val category: String? = null,
+    val college: String? = null,
 )

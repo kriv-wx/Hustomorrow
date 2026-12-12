@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.deps import error, get_current_user
+from app.deps import error, get_current_user, require_email_account
 from app.models import User
 from app.schemas.common import Page
 from app.schemas.team import (
@@ -60,7 +60,7 @@ def team_recruitments(
 @router.post("", response_model=TeamRecruitmentOut, status_code=201)
 def create_team_recruitment(
     body: TeamRecruitmentCreate,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_email_account),
     db: Session = Depends(get_db),
 ) -> TeamRecruitmentOut:
     try:
@@ -101,7 +101,7 @@ def incoming_team_applications(
 @router.get("/{recruitment_id}", response_model=TeamRecruitmentOut)
 def team_recruitment_detail(
     recruitment_id: int,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_email_account),
     db: Session = Depends(get_db),
 ) -> TeamRecruitmentOut:
     recruitment = get_recruitment(db, recruitment_id)
@@ -116,7 +116,7 @@ def team_recruitment_detail(
 def update_team_recruitment(
     recruitment_id: int,
     body: TeamRecruitmentUpdate,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_email_account),
     db: Session = Depends(get_db),
 ) -> TeamRecruitmentOut:
     if not body.model_fields_set:
@@ -162,7 +162,7 @@ def delete_team_recruitment(
 def respond_to_recruitment(
     recruitment_id: int,
     body: TeamResponseCreate,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_email_account),
     db: Session = Depends(get_db),
 ) -> TeamRecruitmentOut:
     recruitment = get_recruitment(db, recruitment_id)
@@ -201,7 +201,7 @@ def respond_to_recruitment(
 def update_my_team_response(
     recruitment_id: int,
     body: TeamResponseCreate,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_email_account),
     db: Session = Depends(get_db),
 ) -> TeamRecruitmentOut:
     recruitment = get_recruitment(db, recruitment_id)
@@ -257,7 +257,7 @@ def recruitment_responses(
 def accept_team_response(
     recruitment_id: int,
     response_id: int,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_email_account),
     db: Session = Depends(get_db),
 ) -> TeamRecruitmentOut:
     try:

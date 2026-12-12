@@ -18,27 +18,46 @@ BACKEND = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND))
 
 from data_pipeline.ingestion import Artifact, Extraction, Notice, check_evidence, write_competition  # noqa: E402
+from data_pipeline import mentors as mentor_pipeline  # noqa: E402
+from data_pipeline import worker  # noqa: E402
 from app.models import Competition  # noqa: E402
 from app.services.competition import get_published, list_competitions  # noqa: E402
 from app.services.seed import import_competitions  # noqa: E402
 
 
-def test_mentor_pipeline_covers_requested_colleges() -> None:
-    config = json.loads(
-        (BACKEND / "data_pipeline" / "config" / "mentors.json").read_text(
-            encoding="utf-8"
-        )
-    )
-    colleges = {item["college"] for item in config}
-    assert {
-        "计算机科学与技术学院",
-        "机械科学与工程学院",
-        "光电与集成学院",
-        "电气自动化学院",
-        "人工智能与自动化学院",
-        "能源与动力学院",
-        "同济医学院",
-    } <= colleges
+def test_mentor_pipeline_follows_public_directory_pages(monkeypatch) -> None:
+    seen = []
+
+    def download(url):
+        page = len(seen) + 1
+        assert f"pageindex={page}" in url
+        seen.append(url)
+        teacher = {
+            "name": f"导师{page}", "gtutor": "研究生导师" if page == 1 else "",
+            "doctorTutor": "博士生导师" if page == 2 else "",
+            "url": f"http://faculty.hust.edu.cn/t{page}/zh_CN/index.htm",
+        }
+        teachers = [teacher]
+        if page == 1:
+            teachers.append({"name": "普通教师", "url": "https://faculty.hust.edu.cn/staff/zh_CN/index.htm"})
+        return json.dumps({
+            "pageindex": page, "totalpage": 2, "totalnum": 3, "teacherData": teachers,
+        }).encode(), url, "utf-8"
+
+    monkeypatch.setattr(mentor_pipeline, "download", download)
+    assert mentor_pipeline.collect_directory_teachers(2264) == {
+        "https://faculty.hust.edu.cn/t1/zh_CN/index.htm": "导师1",
+        "https://faculty.hust.edu.cn/t2/zh_CN/index.htm": "导师2",
+    }
+
+
+def test_mentor_pipeline_preserves_seed_when_only_one_college_is_crawled(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(mentor_pipeline, "DATA", tmp_path)
+    monkeypatch.setattr(mentor_pipeline, "SEED", tmp_path / "seed.json")
+    old = {"college": "计算机科学与技术学院", "name": "甲", "profile_url": "https://faculty.hust.edu.cn/a"}
+    new = {"college": "物理学院", "name": "乙", "profile_url": "https://faculty.hust.edu.cn/b"}
+    mentor_pipeline.write_json(tmp_path / "phys.json", [new])
+    assert mentor_pipeline.combine([{"id": "phys", "college": "物理学院"}], [old]) == [old, new]
 
 
 RAW_DSN = os.getenv(
@@ -88,6 +107,28 @@ def migrated_db() -> str:
         conn.execute("TRUNCATE competitions, competition_crawl_state, admin_logs RESTART IDENTITY CASCADE")
         conn.commit()
     return TEST_DSN
+
+
+def test_worker_keeps_verified_notice_when_deadline_is_unverified(migrated_db, monkeypatch) -> None:
+    source = {"id": "test_unverified_deadline", "type": "competition", "category": "学科竞赛"}
+    entry = {"rank": 1, "rank_basis": "schedule:test"}
+    url = "https://example.com/unverified-deadline"
+    collected = ("测试大赛", "测试大赛将于五月举行，报名安排另行公布。", url, None, "html")
+    response = {
+        "event_type": "competition", "title": "测试大赛", "category": "未知分类",
+        "summary": "测试大赛的官方公告。", "deadline": "2026-04-30T23:59:00+08:00",
+        "deadline_precision": "date", "deadline_evidence": "报名截止时间为2026年4月30日",
+    }
+    monkeypatch.setattr(worker, "call_model", lambda *_: json.dumps(response))
+    with psycopg.connect(migrated_db) as db, db.cursor() as cursor:
+        try:
+            assert "报名截止时间待确认" in worker.persist_notice(cursor, source, entry, collected)
+            assert cursor.execute(
+                "SELECT visibility_status, category, deadline, deadline_evidence FROM competitions WHERE source_url = %s", (url,),
+            ).fetchone() == ("published", "学科竞赛", None, None)
+            assert "正文未变" in worker.persist_notice(cursor, source, entry, collected)
+        finally:
+            db.rollback()
 
 
 def test_competitions_schema_contract(migrated_db: str) -> None:
@@ -172,7 +213,9 @@ def test_seed_import_backfills_verified_notice_on_existing_id(migrated_db: str) 
 
         _, updated_count, _ = import_competitions(db)
         assert updated_count == 1
-        assert import_competitions(db) == (0, 0, 9)
+        seed_path = BACKEND / "data_pipeline" / "seed" / "competitions.json"
+        seed_urls = {row["source_url"] for row in json.loads(seed_path.read_text(encoding="utf-8"))}
+        assert import_competitions(db) == (0, 0, len(seed_urls))
 
         updated = db.get(Competition, original_id)
         assert updated is not None
@@ -203,9 +246,9 @@ def test_seed_import_retires_placeholder_without_hiding_official_notice(migrated
         import_competitions(db)
         assert get_published(db, sample_id) is None
         assert db.get(Competition, sample_id).visibility_status == "unpublished"
-        pending = list_competitions(db, page=1, page_size=20, status="unknown")
-        assert [item.id for item in pending.items] == [
-            db.scalar(select(Competition.id).where(Competition.source_url == "https://www.tiaozhanbei.net/article/15842/"))
+        pending = list_competitions(db, page=1, page_size=20, status="unknown", query="ICPC")
+        assert [item.source_url for item in pending.items] == [
+            "https://icpc.pku.edu.cn/tzgg/bd2cec641fa04d9884104c6509261186.htm"
         ]
         transaction.rollback()
 

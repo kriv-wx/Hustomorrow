@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import jwt
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -23,11 +23,12 @@ class AuthError(Exception):
         self.status_code = status_code
 
 
-def create_token(user_id: int, token_type: str, expires_delta: timedelta) -> str:
+def create_token(user_id: int, token_type: str, expires_delta: timedelta, auth_method: str) -> str:
     now = datetime.now(timezone.utc)
     payload = {
         "sub": str(user_id),
         "type": token_type,
+        "auth_method": auth_method,
         "iat": now,
         "exp": now + expires_delta,
     }
@@ -51,13 +52,23 @@ def decode_token(token: str, expected_type: str) -> dict[str, Any]:
     return payload
 
 
-def issue_tokens(user: User) -> tuple[str, str, int]:
+def session_auth_method(user: User, payload: dict[str, Any]) -> str:
+    method = payload.get("auth_method")
+    if method is None:
+        method = "dev" if user.role == "admin" else "guest"
+    if method == "guest" and user.email:
+        raise AuthError("INVALID_SESSION", "请重新使用邮箱登录", 401)
+    return method
+
+
+def issue_tokens(user: User, auth_method: str = "dev") -> tuple[str, str, int]:
     access_seconds = settings.access_token_expire_minutes * 60
-    access = create_token(user.id, ACCESS_TYPE, timedelta(seconds=access_seconds))
+    access = create_token(user.id, ACCESS_TYPE, timedelta(seconds=access_seconds), auth_method)
     refresh = create_token(
         user.id,
         REFRESH_TYPE,
         timedelta(days=settings.refresh_token_expire_days),
+        auth_method,
     )
     return access, refresh, access_seconds
 
@@ -167,7 +178,7 @@ def login_with_supabase(
                 "管理员邮箱请使用开发登录",
                 403,
             )
-        if current_user is not None and current_user.id != user.id:
+        if current_user is not None and current_user.email and current_user.id != user.id:
             raise AuthError(
                 "EMAIL_ALREADY_LINKED",
                 "该邮箱已经绑定其他账号",
@@ -235,6 +246,9 @@ def login_with_supabase(
     )
     user.last_login_at = now
     try:
+        db.execute(delete(ExternalIdentity).where(
+            ExternalIdentity.user_id == user.id, ExternalIdentity.provider == "guest",
+        ))
         db.commit()
     except IntegrityError:
         db.rollback()

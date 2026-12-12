@@ -456,6 +456,9 @@ def test_team_and_mentor_follows(client) -> None:
 
 def test_supabase_email_exchange_and_guest_binding(client, monkeypatch) -> None:
     http, competition_id = client
+    admin = http.post("/api/v1/auth/dev-login", json={"email": "admin@example.com", "secret": "test-secret"}).json()
+    admin_headers = {"Authorization": f"Bearer {admin['access_token']}"}
+    previous_count = http.get("/api/v1/admin/users/stats", headers=admin_headers).json()["email_registered_users"]
     identity = SupabaseIdentity(
         subject="supabase-user-email-1",
         email="email-login@example.com",
@@ -497,6 +500,16 @@ def test_supabase_email_exchange_and_guest_binding(client, monkeypatch) -> None:
     assert http.get("/api/v1/users/me/subscriptions", headers=linked_headers).json() == {
         "competition_ids": [competition_id]
     }
+    assert http.post("/api/v1/auth/refresh", json={"refresh_token": guest["refresh_token"]}).status_code == 401
+    next_guest = http.post("/api/v1/auth/guest", json={"device_id": guest["device_id"]}).json()
+    assert next_guest["user"]["id"] != guest["user"]["id"]
+    assert next_guest["user"]["email"] is None
+    recovered = http.post(
+        "/api/v1/auth/exchange",
+        headers={"Authorization": f"Bearer {next_guest['access_token']}"},
+        json={"supabase_access_token": "another-valid-supabase-token"},
+    )
+    assert recovered.json()["user"]["id"] == guest["user"]["id"]
 
     monkeypatch.setattr(auth_router, "verify_supabase_token", lambda _: identity)
     repeated = http.post(
@@ -505,6 +518,7 @@ def test_supabase_email_exchange_and_guest_binding(client, monkeypatch) -> None:
     )
     assert repeated.status_code == 200
     assert repeated.json()["user"]["id"] == first_user["id"]
+    assert http.get("/api/v1/admin/users/stats", headers=admin_headers).json()["email_registered_users"] == previous_count + 2
 
 
 def test_supabase_email_conflict_and_invalid_token(client, monkeypatch) -> None:
@@ -869,6 +883,15 @@ def test_team_workspace_is_separate_from_recruitment(client) -> None:
     ).json()
     owner_headers = {"Authorization": f"Bearer {owner['access_token']}"}
 
+    guest = http.post("/api/v1/auth/guest").json()
+    guest_headers = {"Authorization": f"Bearer {guest['access_token']}"}
+    blocked = http.post(
+        "/api/v1/teams", headers=guest_headers,
+        json={"competition_id": competition_id, "name": "未认证游客队伍"},
+    )
+    assert blocked.status_code == 403
+    assert blocked.json()["detail"]["code"] == "EMAIL_REQUIRED"
+
     created_team = http.post(
         "/api/v1/teams",
         headers=owner_headers,
@@ -883,6 +906,13 @@ def test_team_workspace_is_separate_from_recruitment(client) -> None:
     workspace = created_team.json()
     assert workspace["members"][0]["role_name"] == "队长"
     assert workspace["recruitment_id"] is None
+    path = f"/api/v1/teams/{workspace['id']}"
+    reminder = http.patch(path, headers=owner_headers, json={"competition_end_date": "2030-09-20"})
+    assert reminder.json()["competition_end_date"] == "2030-09-20"
+    edited = http.patch(path, headers=owner_headers, json={"name": workspace["name"], "competition_end_date": None})
+    assert edited.json()["competition_end_date"] == "2030-09-20"
+    cleared = http.patch(path, headers=owner_headers, json={"clear_competition_end_date": True})
+    assert cleared.json()["competition_end_date"] is None
     assert http.delete(
         f"/api/v1/teams/{workspace['id']}/membership",
         headers=owner_headers,
@@ -907,6 +937,12 @@ def test_team_workspace_is_separate_from_recruitment(client) -> None:
     assert recruitment.status_code == 201, recruitment.text
     recruitment_id = recruitment.json()["id"]
     assert recruitment.json()["team_id"] == workspace["id"]
+    assert http.get("/api/v1/team-recruitments", headers=guest_headers).status_code == 200
+    assert http.get(f"/api/v1/team-recruitments/{recruitment_id}", headers=guest_headers).status_code == 403
+    assert http.post(
+        f"/api/v1/team-recruitments/{recruitment_id}/responses", headers=guest_headers,
+        json={"role_key": recruitment.json()["roles"][0]["key"], "resume_id": 1},
+    ).status_code == 403
 
     assert http.delete(
         f"/api/v1/team-recruitments/{recruitment_id}",
@@ -1488,6 +1524,7 @@ def test_admin_user_stats_and_college_options(client) -> None:
     option_id = created.json()["id"]
     options = http.get("/api/v1/options").json()
     assert college_name in options["colleges"]
+    assert set(options["club_colleges"]) == {*options["colleges"], "启明学院", "校级组织"}
 
     student = http.post(
         "/api/v1/auth/dev-login",

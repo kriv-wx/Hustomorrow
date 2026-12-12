@@ -1,8 +1,8 @@
 # Hustomorrow 后端 API 设计文档（App / Web 管理端契约）
 
-版本 v1 · 基于 `feat/backend-data-layer` 当前实现 · 以 FastAPI Swagger `/docs` 为最终事实来源
+版本 v1 · 当前请求和响应结构可在 FastAPI Swagger `/docs` 查看。
 
-> 使用方：Android 学生端（`src/android-app`）、Web 管理端（`src/admin-web`）。文档按「App 业务流」与「管理端业务流」组织，覆盖全部已实现接口、请求/响应、权限、错误码与后端业务逻辑规则。
+面向 Android 学生端（`src/android-app`）和 Web 管理端（`src/admin-web`），记录主要业务接口、权限和错误码。
 
 ---
 
@@ -54,10 +54,10 @@
 
 ### POST /auth/exchange
 - 请求：`{"supabase_access_token":"Supabase access token"}`。
-- 如果携带当前游客的 Hustomorrow `Authorization`，已核验邮箱会绑定到当前游客，原有订阅和关注保持不变。
-- 如果未携带本地 Token，后端按 Supabase 身份查找原账号，首次使用时创建本地学生账号。
-- 邮箱已被其他本地账号绑定时返回 `EMAIL_ALREADY_LINKED`(409)。
-- Supabase 登录只能得到学生账号；管理员邮箱返回 `ADMIN_EMAIL_RESERVED`(403)，仍须使用 `dev-login`。
+- 后端先按 Supabase 身份查找已绑定的学生账号。首次绑定且携带游客的 Hustomorrow 令牌时，将核验过的邮箱绑定到游客账号，保留其订阅与关注。
+- 首次绑定且未提供本项目令牌时，按邮箱匹配已有学生账号，或创建学生账号。
+- 绑定发生身份冲突时返回 `EMAIL_ALREADY_LINKED` 或 `ACCOUNT_EMAIL_CONFLICT`（409）。
+- Supabase 验证用于学生账号。涉及管理员账号时返回 `ADMIN_EMAIL_RESERVED`（403），管理员使用后台发放的令牌或开发登录入口。
 - 响应结构同游客登录，但返回的是 Hustomorrow Token，后续接口不再使用 Supabase Token。
 
 ### POST /auth/logout
@@ -159,15 +159,15 @@
 
 | 方法 | 路径 | 权限 | 说明 |
 |---|---|---|---|
-| GET | `/clubs` | 公开 | 列表（**仅 `status=published`**），支持 `q` 与 `category` |
+| GET | `/clubs` | 公开 | 列表（**仅 `status=published`**），支持 `q`、`category` 与 `college` |
 
-- 参数：`category`、`page`、`page_size`；按 `sort_order` 升序。
+- 参数包括 `q`、`category`、`college`、`page` 与 `page_size`。学院选项取 `GET /options` 的 `club_colleges`。
 - 响应项 `ClubOut`：`{id, slug, name, category, college, summary, description, official_url, logo_url, sort_order}`。
 - draft/hidden 社团对学生不可见（由管理端发布，见 §7）。
 
 ### 组队邀请（App）
 
-所有组队接口需登录；游客会话也可使用。
+组队接口需要登录。游客可以读取广场列表。查看招募或简历详情、创建和编辑招募、申请以及接受入队需要邮箱账号，游客调用这些接口返回 `EMAIL_REQUIRED`（403）。已有内容的删除、撤回等操作由后端按所属权限检查。
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
@@ -214,6 +214,20 @@
 - 邀请绑定 `team_id` 和 `role_key`；队伍发布者、简历作者、赛事和岗位必须合法。
 - 简历作者接受邀请时，后端重新检查招募截止时间、队伍容量和岗位容量，并写入一条 `accepted` 队伍回应。
 - 同一用户对同一邀请只保留一条回应；撤回后可重新回应。
+
+### 队伍看板（App）
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/teams/mine` | 查看本人创建或加入的队伍 |
+| POST | `/teams` | 邮箱账号创建队伍 |
+| GET | `/teams/{team_id}` | 队伍成员查看看板 |
+| PATCH | `/teams/{team_id}` | 邮箱账号持有者以队长身份更新看板 |
+| DELETE | `/teams/{team_id}` | 队长解散队伍 |
+| DELETE | `/teams/{team_id}/members/{member_user_id}` | 队长移除指定成员 |
+| DELETE | `/teams/{team_id}/membership` | 成员退出队伍 |
+
+队长可通过 PATCH 设置 `competition_end_date`（`YYYY-MM-DD`），或传 `{"clear_competition_end_date": true}` 清除日期。App 根据日期在本机安排赛后提醒。
 
 ---
 
@@ -291,10 +305,10 @@ closed（终态，不可再变）
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| GET | `/admin/users/stats?days=14` | 从 `users` 表统计账号总量和近期注册 |
+| GET | `/admin/users/stats?days=14` | 统计账号、邮箱验证人数及每日新增 |
 
-- 返回 `total_users`、`registered_users`（有邮箱）、`guest_users`、`active_users_30d`、`new_today`、`new_last_7_days`、`daily_signups`。
-- `daily_signups` 按北京时间日期聚合，`days` 范围 7–90。
+- 返回 `total_users`、`registered_users`（有邮箱）、`email_registered_users`（关联已验证 Supabase 邮箱的去重用户数）、`guest_users`、`active_users_30d`、`new_today`、`new_last_7_days`、`daily_signups`。
+- `daily_signups` 按北京时间聚合，包含所有新账号。 `days` 范围 7–90。
 
 ### 7.5 学院配置
 
@@ -305,6 +319,7 @@ closed（终态，不可再变）
 | PATCH | `/admin/college-options/{id}` | 修改名称、排序或启用状态 |
 
 - 公开 `GET /options` 的 `colleges` 来自 `college_options` 中 `active=true` 的记录，按排序值返回。
+- `club_colleges` 在启用学院基础上补充「校级组织」与「启明学院」，供组织筛选和管理端选项使用。
 - 用户资料 PATCH 的 `college` 必须是当前启用的学院；停用后不再允许新用户选择，但已有用户资料不删除。
 
 ### 7.6 组队与简历管理
@@ -342,6 +357,7 @@ closed（终态，不可再变）
 | `INVALID_SESSION` | 401 | token 过期 / 身份无效 / 关联账号不存在 |
 | `ACCOUNT_DISABLED` | 403 | 账号已被禁用 |
 | `ADMIN_REQUIRED` | 403 | 需要管理员权限 |
+| `EMAIL_REQUIRED` | 403 | 组队或简历操作需要邮箱账号 |
 | `DEV_LOGIN_DISABLED` | 404 | dev-login 未启用 |
 | `DEV_LOGIN_FORBIDDEN` | 403 | dev-login 密钥错误 |
 | `INVALID_EMAIL` | 422 | 邮箱格式不正确 |
@@ -375,7 +391,7 @@ closed（终态，不可再变）
 - 管理员由团队自用入口获取：`dev-login`（`ADMIN_EMAILS` 邮箱，仅开发环境）或 `python -m app.scripts.mint_admin_token <email>`。
 
 ### 开发联调降级
-- 不接 App 时：`POST /auth/guest`（Swagger 里直接调）即可拿到游客令牌走完整业务流；管理端用 `mint_admin_token`。
+- 在 Swagger 中调用 `POST /auth/guest` 获取游客令牌，可测试浏览、订阅、反馈和权限拦截。组队操作使用邮箱会话，管理端可使用 `mint_admin_token` 发放的令牌。
 
 ---
 

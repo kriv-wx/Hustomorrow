@@ -222,7 +222,7 @@ button { font-family: inherit; }
 .competition-correction > .ant-alert { margin-bottom: 16px; }
 .table-actions { display: flex; align-items: center; gap: 3px; white-space: nowrap; }
 .delete-error { margin-top: 12px; }
-.stats-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
+.stats-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
 .stat-card {
   display: flex;
   align-items: center;

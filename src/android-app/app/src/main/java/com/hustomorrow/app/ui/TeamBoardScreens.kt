@@ -108,6 +108,7 @@ fun TeamBoardScreen(
     openTeamDetail: (Long) -> Unit,
     openResumeDetail: (Long) -> Unit,
     openMine: () -> Unit,
+    onEmailRequired: () -> Unit,
     openExperience: (Long) -> Unit,
     writeExperience: (Long?) -> Unit,
 ) {
@@ -186,7 +187,10 @@ fun TeamBoardScreen(
                         ProfileAvatarButton(account, openProfile)
                         Spacer(Modifier.weight(1f))
                         FilledTonalButton(
-                            onClick = { publishChoice = true },
+                            onClick = {
+                                if (section != "experience" && account.user?.email.isNullOrBlank()) onEmailRequired()
+                                else publishChoice = true
+                            },
                             contentPadding = PaddingValues(horizontal = 11.dp, vertical = 7.dp),
                         ) {
                             Icon(Icons.Rounded.Add, null, Modifier.size(17.dp))

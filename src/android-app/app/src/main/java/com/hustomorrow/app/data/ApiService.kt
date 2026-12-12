@@ -89,6 +89,7 @@ interface ApiService {
     suspend fun clubs(
         @Query("page") page: Int,
         @Query("category") category: String?,
+        @Query("college") college: String?,
         @Query("q") q: String?,
     ): Response<Page<Club>>
 

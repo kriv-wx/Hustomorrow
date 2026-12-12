@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_serializer, model_validator
@@ -27,6 +27,8 @@ class TeamUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=50)
     declaration: str | None = Field(default=None, max_length=1000)
     contacts: list[TeamContact] | None = Field(default=None, max_length=8)
+    competition_end_date: date | None = None
+    clear_competition_end_date: bool = False
 
 
 class TeamRecruitmentCreate(BaseModel):
@@ -143,6 +145,7 @@ class TeamOut(BaseModel):
     competition_id: int
     competition_title: str
     competition_deadline: datetime | None = None
+    competition_end_date: date | None = None
     name: str
     owner: TeamUserOut
     declaration: str

@@ -124,6 +124,7 @@ data class TeamInfo(
     val competition_id: Long = 0,
     val competition_title: String = "",
     val competition_deadline: String? = null,
+    val competition_end_date: String? = null,
     val name: String = "",
     val owner: TeamUser = TeamUser(),
     val declaration: String = "",
@@ -148,6 +149,8 @@ data class TeamUpdateRequest(
     val name: String? = null,
     val declaration: String? = null,
     val contacts: List<TeamContact>? = null,
+    val competition_end_date: String? = null,
+    val clear_competition_end_date: Boolean = false,
 )
 
 data class TeamRole(
@@ -405,5 +408,6 @@ data class Options(
     val colleges: List<String> = emptyList(),
     val competition_categories: List<String> = emptyList(),
     val club_categories: List<String> = emptyList(),
+    val club_colleges: List<String> = emptyList(),
     val feedback_reasons: List<FeedbackReason> = emptyList(),
 )

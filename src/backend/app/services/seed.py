@@ -2,6 +2,7 @@ from datetime import datetime
 import hashlib
 import json
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -143,7 +144,9 @@ def import_competitions(db: Session, path: Path | None = None) -> tuple[int, int
                 extraction_mode=record.get("extraction_mode", "fixture"),
             ))
             created += 1
-        elif deadline and _is_unmodified_fixture(db, previous, previous_url):
+        elif _is_unmodified_fixture(db, previous, previous_url) and (
+            deadline or urlsplit(source_url).path == urlsplit(previous_url).path
+        ):
             # 保留 ID，已有订阅和反馈继续关联到此条赛事。
             for field, value in values.items():
                 setattr(previous, field, value)

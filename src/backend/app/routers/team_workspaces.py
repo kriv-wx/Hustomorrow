@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Response
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.deps import error, get_current_user
+from app.deps import error, get_current_user, require_email_account
 from app.models import Team, User
 from app.schemas.team import TeamCreate, TeamOut, TeamUpdate
 from app.services.team_workspace import (
@@ -31,7 +31,7 @@ def my_teams(
 @router.post("", response_model=TeamOut, status_code=201)
 def create_team_workspace(
     body: TeamCreate,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_email_account),
     db: Session = Depends(get_db),
 ) -> TeamOut:
     try:
@@ -57,7 +57,7 @@ def team_detail(
 def update_team_workspace(
     team_id: int,
     body: TeamUpdate,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_email_account),
     db: Session = Depends(get_db),
 ) -> TeamOut:
     if not body.model_fields_set:

@@ -4,6 +4,7 @@
     "name": "中国国际大学生创新大赛（原互联网+）",
     "official": "https://cy.ncss.cn/",
     "type": "competition",
+    "category": "创业类",
     "terms": [
       "中国国际大学生创新大赛"
     ],
@@ -31,14 +32,23 @@
         "t2.chei.com.cn",
         "t3.chei.com.cn",
         "t4.chei.com.cn"
-      ]
-    }
+      ],
+      "title_exclude": "优秀项目资源对接|优秀项目对接|征集"
+    },
+    "poll_fallback": [
+      {
+        "url": "https://www.moe.gov.cn/srcsite/A08/s5672/202607/t20260731_1445670.html",
+        "scope": "已核验的正式赛务公告",
+        "selector": "#downloadContent"
+      }
+    ]
   },
   {
     "id": "challenge_academic",
     "name": "“挑战杯”全国大学生课外学术科技作品竞赛",
     "official": "https://www.tiaozhanbei.net/",
     "type": "competition",
+    "category": "学科竞赛",
     "terms": [
       "课外学术科技作品竞赛"
     ],
@@ -59,14 +69,26 @@
       "title_pattern": "课外学术科技作品竞赛.*(?:通知|竞赛来啦|报名|申报|规程)",
       "link_pattern": "/article/(?P<number>\\d+)/",
       "selector": "article",
-      "scope": "挑战杯课外学术组委会通知"
-    }
+      "scope": "挑战杯课外学术组委会通知",
+      "title_exclude": "第十[七八]届"
+    },
+    "poll_fallback": [
+      {
+        "url": "https://www.tiaozhanbei.net/article/15780/",
+        "scope": "已核验的正式赛务公告"
+      },
+      {
+        "url": "https://qihang.hrbeu.edu.cn/2025/0331/c959a336129/page.htm",
+        "scope": "已核验的正式赛务公告"
+      }
+    ]
   },
   {
     "id": "challenge_entrepreneurship",
     "name": "“挑战杯”中国大学生创业计划竞赛",
     "official": "https://www.tiaozhanbei.net/",
     "type": "competition",
+    "category": "创业类",
     "terms": [
       "中国大学生创业计划竞赛"
     ],
@@ -92,6 +114,7 @@
     "name": "ACM-ICPC 国际大学生程序设计竞赛",
     "official": "https://icpc.global/",
     "type": "competition",
+    "category": "学科竞赛",
     "terms": [
       "ICPC"
     ],
@@ -124,6 +147,7 @@
     "name": "全国大学生计算机系统能力大赛",
     "official": "https://www.csc-he.cn/",
     "type": "competition",
+    "category": "电子类",
     "terms": [
       "计算机系统能力大赛"
     ],
@@ -159,6 +183,7 @@
     "name": "蓝桥杯全国软件和信息技术专业人才大赛",
     "official": "https://dasai.lanqiao.cn/",
     "type": "competition",
+    "category": "学科竞赛",
     "terms": [
       "蓝桥杯"
     ],
@@ -182,6 +207,7 @@
     "name": "“中国软件杯”大学生软件设计大赛",
     "official": "https://www.cnsoftbei.com/",
     "type": "competition",
+    "category": "设计类",
     "terms": [
       "中国软件杯",
       "软件设计"
@@ -203,13 +229,20 @@
       "title_pattern": "软件杯|大赛",
       "selector": ".layout_cont",
       "scope": "官网新闻动态"
-    }
+    },
+    "poll_fallback": [
+      {
+        "url": "https://cse.jsu.edu.cn/cxcy/xkjs/352d92b970ac4d44bc81a993cb669494.htm",
+        "scope": "已核验的正式赛务公告"
+      }
+    ]
   },
   {
     "id": "aic",
     "name": "全球校园人工智能算法精英大赛",
     "official": "https://www.aicomp.cn/",
     "type": "competition",
+    "category": "学科竞赛",
     "terms": [
       "算法",
       "大赛"
@@ -238,6 +271,7 @@
     "name": "全国大学生机器人大赛 RoboCon",
     "official": "https://www.robocon.org.cn/",
     "type": "competition",
+    "category": "电子类",
     "terms": [
       "ROBOCON",
       "机器人大赛"
@@ -278,6 +312,7 @@
     "name": "中国大学生计算机设计大赛",
     "official": "https://jsjds.blcu.edu.cn/",
     "type": "competition",
+    "category": "设计类",
     "terms": [
       "中国大学生计算机设计大赛"
     ],
@@ -296,14 +331,22 @@
       "links": "li a[href]",
       "title_pattern": "中国大学生计算机设计大赛.*(?:通知|公告|公示)",
       "link_pattern": "/info/\\d+/(?P<number>\\d+)\\.htm",
-      "scope": "计算机设计大赛最新公告"
-    }
+      "scope": "计算机设计大赛最新公告",
+      "title_exclude": "征文|交流|论坛|研讨|投诉"
+    },
+    "poll_fallback": [
+      {
+        "url": "https://jsjds.blcu.edu.cn/info/1041/2274.htm",
+        "scope": "已核验的正式赛务公告"
+      }
+    ]
   },
   {
     "id": "cumcm",
     "name": "全国大学生数学建模竞赛",
     "official": "https://www.mcm.edu.cn/",
     "type": "competition",
+    "category": "学科竞赛",
     "terms": [
       "全国大学生数学建模竞赛"
     ],
@@ -328,14 +371,23 @@
       "title_pattern": "全国大学生数学建模竞赛.*(?:通知|通报|公告)",
       "link_pattern": "/cumcm/tzgg/\\d+\\.html",
       "selector": "#maximg",
-      "scope": "数学建模组委会栏目最新通知"
-    }
+      "scope": "数学建模组委会栏目最新通知",
+      "title_exclude": "相似度|赛后|通报"
+    },
+    "poll_fallback": [
+      {
+        "url": "https://www.cmathc.org.cn/cumcm/tzgg/418.html",
+        "scope": "已核验的正式赛务公告",
+        "selector": "#maximg"
+      }
+    ]
   },
   {
     "id": "cmc",
     "name": "全国大学生数学竞赛",
     "official": "https://www.cmathc.org.cn/",
     "type": "competition",
+    "category": "学科竞赛",
     "terms": [
       "全国大学生数学竞赛"
     ],
@@ -362,6 +414,7 @@
     "name": "外研社全国大学生英语系列赛（外语能力大赛英语组）",
     "official": "https://ucc.fltrp.com/",
     "type": "competition",
+    "category": "学科竞赛",
     "terms": [
       "外研社",
       "理解当代中国"
@@ -384,19 +437,30 @@
     ],
     "official_note": "采集当前“外研社·国才杯”“理解当代中国”全国大学生外语能力大赛相关信息。",
     "index": {
-      "url": "https://ucc.fltrp.com/news/index.shtml",
       "links": ".text-list li a[href]",
       "title_pattern": "英语组.*(?:通知|报名|须知)",
       "link_pattern": "/c/20\\d{2}-\\d{2}-\\d{2}/\\d+\\.shtml",
       "selector": ".detail",
-      "scope": "外研社官网最新英语组公告"
-    }
+      "scope": "外研社官网最新英语组公告",
+      "urls": [
+        "https://ucc.fltrp.com/news/index.shtml",
+        "https://ucc.fltrp.com/news/index_3.shtml"
+      ]
+    },
+    "poll_fallback": [
+      {
+        "url": "https://ucc.fltrp.com/c/2026-11-06/545130.shtml",
+        "scope": "已核验的正式赛务公告",
+        "selector": ".detail"
+      }
+    ]
   },
   {
     "id": "nuedc",
     "name": "全国大学生电子设计竞赛",
     "official": "https://nuedc-training.com.cn/",
     "type": "competition",
+    "category": "电子类",
     "terms": [
       "全国大学生电子设计竞赛"
     ],
@@ -421,6 +485,7 @@
     "name": "CCF 大学生计算机系统与程序设计竞赛（CCSP）",
     "official": "https://ccsp.ccf.org.cn/",
     "type": "competition",
+    "category": "学科竞赛",
     "terms": [
       "CCSP",
       "竞赛"
@@ -449,6 +514,7 @@
     "name": "全国大学生嵌入式芯片与系统设计竞赛",
     "official": "https://www.socchina.net/",
     "type": "competition",
+    "category": "电子类",
     "terms": [
       "嵌入式"
     ],
@@ -481,6 +547,7 @@
     "name": "全国大学生医学创新大赛暨“一带一路”国际竞赛",
     "official": "http://www.jcyxds.com/",
     "type": "competition",
+    "category": "医学类",
     "terms": [
       "医学创新大赛"
     ],
@@ -498,6 +565,7 @@
     "name": "华中科技大学大学生创新创业训练计划（大创）",
     "official": "https://ugs.hust.edu.cn/tzgg.htm",
     "type": "competition",
+    "category": "创业类",
     "terms": [
       "大学生创新训练计划"
     ],
@@ -511,7 +579,14 @@
       "link_pattern": "/info/\\d+/(?P<number>\\d+)\\.htm",
       "title_pattern": "创新训练计划|大创",
       "require_schedule": false,
-      "scope": "华中科技大学本科生院通知公告"
-    }
+      "scope": "华中科技大学本科生院通知公告",
+      "title_exclude": "中期检查|结题验收|验收结果"
+    },
+    "poll_fallback": [
+      {
+        "url": "https://ugs.hust.edu.cn/info/1142/7384.htm",
+        "scope": "已核验的正式赛务公告"
+      }
+    ]
   }
 ]

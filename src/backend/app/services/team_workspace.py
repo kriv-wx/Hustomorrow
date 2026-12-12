@@ -77,6 +77,7 @@ def team_out(db: Session, team: Team, current_user: User) -> TeamOut:
         competition_id=competition.id,
         competition_title=competition.title,
         competition_deadline=competition.deadline,
+        competition_end_date=team.competition_end_date,
         name=team.name,
         owner=TeamMemberOut(**_user_data(owner), role_name="队长", is_leader=True),
         declaration=team.declaration,
@@ -157,6 +158,10 @@ def update_team(db: Session, team: Team, owner: User, body: TeamUpdate) -> Team:
         team.declaration = body.declaration.strip()
     if "contacts" in fields and body.contacts is not None:
         team.contacts = [item.model_dump() for item in body.contacts]
+    if body.clear_competition_end_date:
+        team.competition_end_date = None
+    elif body.competition_end_date is not None:
+        team.competition_end_date = body.competition_end_date
     db.commit()
     db.refresh(team)
     return team

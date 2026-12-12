@@ -9,11 +9,14 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -26,6 +29,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hustomorrow.app.AppContainer
 import com.hustomorrow.app.reminder.SignupReminders
+import com.hustomorrow.app.reminder.dissolutionReminderAt
+import com.hustomorrow.app.reminder.dissolutionReminderKey
 import com.hustomorrow.app.ui.*
 import com.hustomorrow.app.ui.theme.Cream
 import com.hustomorrow.app.ui.viewmodel.*
@@ -70,6 +75,11 @@ internal fun AppRoot(
     val context = LocalContext.current
     var sessionSeen by remember { mutableStateOf(false) }
     var askedNotification by remember { mutableStateOf(false) }
+    var showTeamEmailPrompt by rememberSaveable { mutableStateOf(false) }
+    var reminderNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val ownedTeams = teamBoardState.teams.filter {
+        it.is_owner && it.owner.id == accountState.user?.id && !accountState.user?.email.isNullOrBlank()
+    }
     var sidebarReturnPending by remember { mutableStateOf(false) }
     var tutorialTargetOnboarded by rememberSaveable { mutableStateOf(false) }
     var upcomingEvents by remember {
@@ -94,20 +104,38 @@ internal fun AppRoot(
         teamBoard.ensureMineLoaded()
         teamBoard.ensureTeamsLoaded()
         announcementsVm.ensureLoaded()
-        if (
-            screen == Screen.Main &&
-            !askedNotification &&
-            accountState.reminderLeadDays >= 0 &&
-            !SignupReminders.canNotify(context)
-        ) {
-            askedNotification = true
-            if (Build.VERSION.SDK_INT >= 33) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
         val allowed = accountState.subscriptions
         val events = runCatching { competitions.upcomingSubscribed() }.getOrDefault(emptyList())
             .filter { it.id in allowed }
         upcomingEvents = events.filter { it.deadline_status == "upcoming" }
-        SignupReminders.sync(context, events, accountState.reminderLeadDays, accountState.reminderOverrides)
+    }
+    val teamsForReminders = when {
+        accountState.user?.email.isNullOrBlank() -> emptyList()
+        !teamBoardState.teamsLoaded || teamBoardState.teamsError != null -> null
+        else -> ownedTeams
+    }
+    val reminderOwnerId = accountState.user?.takeUnless { it.email.isNullOrBlank() }?.id
+    val remindersEnabled = accountState.reminderLeadDays >= 0 || ownedTeams.any { it.competition_end_date != null }
+    LaunchedEffect(screen, accountState.user?.id, remindersEnabled) {
+        if (
+            accountState.user != null && (screen == Screen.Main || screen is Screen.TeamDashboard) &&
+            remindersEnabled && !askedNotification && !SignupReminders.canNotify(context) &&
+            Build.VERSION.SDK_INT >= 33
+        ) {
+            askedNotification = true
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+    LaunchedEffect(accountState.user?.id, upcomingEvents, accountState.reminderLeadDays, accountState.reminderOverrides, teamsForReminders, reminderOwnerId) {
+        if (accountState.user != null) SignupReminders.sync(
+            context, upcomingEvents, accountState.reminderLeadDays, accountState.reminderOverrides,
+            teamsForReminders, reminderOwnerId,
+        )
+    }
+
+    fun openTeamFeature(page: Screen) {
+        if (accountState.user?.email.isNullOrBlank()) showTeamEmailPrompt = true
+        else navigation.show(page)
     }
 
     fun enter(
@@ -236,7 +264,9 @@ internal fun AppRoot(
     }
     LaunchedEffect(accountState.user?.id) {
         if (accountState.user == null) return@LaunchedEffect
+        teamBoard.refreshTeams()
         while (true) {
+            reminderNow = System.currentTimeMillis()
             delay(60_000)
             teamBoard.refreshMyExperiences()
             teamBoard.refresh()
@@ -259,6 +289,15 @@ internal fun AppRoot(
         }
     }
     val notifications = buildList {
+        ownedTeams.filter { (it.dissolutionReminderAt() ?: Long.MAX_VALUE) <= reminderNow }.forEach { team ->
+            add(AppNotification(
+                key = team.dissolutionReminderKey(),
+                title = "赛后队伍管理提醒",
+                body = "「${team.name}」的比赛已结束。可在队伍看板确认是否解散。",
+                kind = NotificationKind.Team,
+                target = NotificationTarget.TeamDashboard(team.id),
+            ))
+        }
         if (accountState.reminderLeadDays >= 0) {
             upcomingEvents.forEach { event ->
                 add(
@@ -333,7 +372,7 @@ internal fun AppRoot(
     }
     LaunchedEffect(notifications.map { it.key }, deliveredNotificationKeys) {
         notifications.filter { it.key !in deliveredNotificationKeys }.forEach { item ->
-            if (item.kind == NotificationKind.Team) {
+            if (item.kind == NotificationKind.Team && !item.key.startsWith("team-end:")) {
                 SignupReminders.show(
                     context,
                     item.key.hashCode(),
@@ -361,6 +400,24 @@ internal fun AppRoot(
     if (splashVisible) {
         SplashScreen()
         return
+    }
+
+    if (showTeamEmailPrompt) {
+        AlertDialog(
+            onDismissRequest = { showTeamEmailPrompt = false },
+            title = { Text("请先完成邮箱认证") },
+            text = { Text("注册邮箱并完成验证后，即可发布招募、查看队伍名片和申请加入队伍。") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showTeamEmailPrompt = false
+                    emailAuth.prepare()
+                    navigation.show(Screen.EmailLogin(returnToProfile = false))
+                }) { Text("去邮箱认证") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTeamEmailPrompt = false }) { Text("取消") }
+            },
+        )
     }
 
     CompositionLocalProvider(
@@ -449,14 +506,15 @@ internal fun AppRoot(
                     state.tab, accountState, competitions, mentors, clubs, teamBoard,
                     onTab = { if (it == state.tab) loadTab(it, force = true) else navigation.main(it) },
                     onOpen = navigation::show,
-                    onCreateTeam = { navigation.show(Screen.TeamEditor()) },
-                    onCreateTeamWorkspace = { navigation.show(Screen.TeamCreate) },
-                    onCreateResume = { navigation.show(Screen.ResumeEditor()) },
-                    onEditTeam = { navigation.show(Screen.TeamEditor(it)) },
-                    onOpenTeamDashboard = { navigation.show(Screen.TeamDashboard(it)) },
-                    onOpenTeamDetail = { navigation.show(Screen.TeamDetail(it)) },
-                    onOpenResumeDetail = { navigation.show(Screen.ResumeDetail(it)) },
-                    onOpenDiscoveryMine = { navigation.show(Screen.DiscoveryMine) },
+                    onCreateTeam = { openTeamFeature(Screen.TeamEditor()) },
+                    onCreateTeamWorkspace = { openTeamFeature(Screen.TeamCreate) },
+                    onCreateResume = { openTeamFeature(Screen.ResumeEditor()) },
+                    onEditTeam = { openTeamFeature(Screen.TeamEditor(it)) },
+                    onOpenTeamDashboard = { openTeamFeature(Screen.TeamDashboard(it)) },
+                    onOpenTeamDetail = { openTeamFeature(Screen.TeamDetail(it)) },
+                    onOpenResumeDetail = { openTeamFeature(Screen.ResumeDetail(it)) },
+                    onOpenDiscoveryMine = { openTeamFeature(Screen.DiscoveryMine) },
+                    onTeamEmailRequired = { showTeamEmailPrompt = true },
                     onWriteExperience = { navigation.show(Screen.ExperienceEditor(it)) },
                     openProfile = ::openProfileDrawer,
                     onToggleSubscription = { id ->
@@ -640,8 +698,8 @@ internal fun AppRoot(
                             open = { item ->
                                 when (val target = item.target) {
                                     is NotificationTarget.Event -> navigation.show(Screen.Event(target.id))
-                                    is NotificationTarget.Team -> navigation.show(Screen.TeamDetail(target.id))
-                                    is NotificationTarget.TeamDashboard -> navigation.show(
+                                    is NotificationTarget.Team -> openTeamFeature(Screen.TeamDetail(target.id))
+                                    is NotificationTarget.TeamDashboard -> openTeamFeature(
                                         Screen.TeamDashboard(target.id)
                                     )
                                     is NotificationTarget.Experience -> navigation.show(

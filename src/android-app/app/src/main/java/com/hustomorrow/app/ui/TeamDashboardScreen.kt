@@ -12,6 +12,9 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +23,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -34,7 +38,11 @@ import com.hustomorrow.app.data.TeamMember
 import com.hustomorrow.app.data.TeamUpdateRequest
 import com.hustomorrow.app.ui.theme.*
 import com.hustomorrow.app.ui.viewmodel.TeamBoardViewModel
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TeamDashboardScreen(
     vm: TeamBoardViewModel,
@@ -50,6 +58,7 @@ fun TeamDashboardScreen(
     var showMemberManagement by rememberSaveable(teamId) { mutableStateOf(false) }
     var confirmDissolve by rememberSaveable(teamId) { mutableStateOf(false) }
     var confirmLeave by rememberSaveable(teamId) { mutableStateOf(false) }
+    var chooseEndDate by rememberSaveable(teamId) { mutableStateOf(false) }
     var memberToRemove by remember(teamId) { mutableStateOf<TeamMember?>(null) }
     LaunchedEffect(teamId) { vm.loadTeamDashboard(teamId) }
     val team = board.teamDashboard?.takeIf { it.id == teamId }
@@ -141,6 +150,26 @@ fun TeamDashboardScreen(
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                         )
+                    }
+                    if (team.is_owner) {
+                        DashboardTextSection("赛后解散提醒") {
+                            Text(
+                                team.competition_end_date?.let { "比赛结束日期 $it，次日 09:00 提醒" }
+                                    ?: "设置比赛结束日期后，次日上午提醒队长。",
+                                color = Muted,
+                                fontSize = 12.sp,
+                            )
+                            Row {
+                                TextButton(onClick = { chooseEndDate = true }, enabled = !board.teamActionBusy) {
+                                    Text(if (team.competition_end_date == null) "设置结束日期" else "修改日期")
+                                }
+                                if (team.competition_end_date != null) {
+                                    TextButton(onClick = {
+                                        vm.updateTeamWorkspace(team.id, TeamUpdateRequest(clear_competition_end_date = true))
+                                    }, enabled = !board.teamActionBusy) { Text("关闭提醒") }
+                                }
+                            }
+                        }
                     }
                     DashboardTextSection("队伍宣言") {
                         Text(
@@ -479,6 +508,24 @@ fun TeamDashboardScreen(
         )
     }
 
+    if (chooseEndDate && team?.is_owner == true) {
+        val initial = team.competition_end_date?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            ?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli()
+        val picker = rememberDatePickerState(initialSelectedDateMillis = initial)
+        DatePickerDialog(
+            onDismissRequest = { chooseEndDate = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    picker.selectedDateMillis?.let { millis ->
+                        val date = Instant.ofEpochMilli(millis).atOffset(ZoneOffset.UTC).toLocalDate().toString()
+                        vm.updateTeamWorkspace(team.id, TeamUpdateRequest(competition_end_date = date))
+                    }
+                    chooseEndDate = false
+                }, enabled = picker.selectedDateMillis != null) { Text("确定") }
+            },
+            dismissButton = { TextButton(onClick = { chooseEndDate = false }) { Text("取消") } },
+        ) { DatePicker(state = picker) }
+    }
     if (team != null && confirmDissolve) {
         AlertDialog(
             onDismissRequest = { confirmDissolve = false },

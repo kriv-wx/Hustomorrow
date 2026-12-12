@@ -10,7 +10,7 @@ import re
 import threading
 import time
 from urllib.error import HTTPError
-from urllib.parse import urljoin
+from urllib.parse import quote, urlencode, urljoin, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
 from bs4 import BeautifulSoup
@@ -27,6 +27,8 @@ BACKEND = ROOT.parent
 CONFIG = ROOT / "config" / "mentors.json"
 DATA = ROOT / "data" / "mentors"
 SEED = ROOT / "seed" / "mentors.json"
+FACULTY_DIRECTORY = "https://faculty.hust.edu.cn/xy_list.jsp?urltype=tree.TreeTempUrl&wbtreeid=1031"
+FACULTY_QUERY = "https://faculty.hust.edu.cn/system/resource/tsites/asy/asyqueryteacher.jsp"
 
 DEEPSEEK_ENDPOINT = "https://api.deepseek.com/chat/completions"
 PPIO_ENDPOINT = "https://api.ppio.com/openai/v1/chat/completions"
@@ -63,7 +65,20 @@ def compact(text):
 
 def write_json(path, payload):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temporary = path.with_suffix(".json.tmp")
+    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+def read_records(path):
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else []
+
+
+def profile_key(url):
+    parts = urlsplit(url)
+    if parts.hostname == "faculty.hust.edu.cn":
+        return urlunsplit(("https", parts.netloc, quote(parts.path, safe="/%"), "", ""))
+    return urlunsplit(parts._replace(fragment=""))
 
 
 def clean_research(value):
@@ -71,19 +86,22 @@ def clean_research(value):
         return None
     value = re.sub(r"Research\s*focus", "", value, flags=re.IGNORECASE)
     value = re.split(r"团队成员|Research\s*group", value)[0]
+    value = re.split(
+        r"联系方式|电子邮箱|电子邮件|E-mail|发表论文|科研项目|开设课程|教学课程|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}",
+        value,
+        flags=re.IGNORECASE,
+    )[0]
     value = value.replace("暂无内容", "")
-    value = compact(value).strip(" ，,、;；")
+    value = compact(value).strip(" ，,、;；：:")
     return value[:80] or None
 
 
 def heuristic_research(text):
-    match = re.search(r"(?:主要)?研究方向(?:为|是|：|:)?\s*([^。；;]{2,80})", text)
-    if match:
-        return compact(match.group(1))[:80]
-    match = re.search(r"研究领域(?:为|是|：|:)?\s*([^。；;]{2,80})", text)
-    if match:
-        return compact(match.group(1))[:80]
-    return None
+    match = re.search(
+        r"研究(?:方向|领域)(?:和讲授课程|与兴趣|（[^）]{1,30}）)?\s*(?:为|是|：|:)?\s*([^。；;]{2,80})",
+        text,
+    )
+    return match.group(1) if match else None
 
 
 def profile_text(spec, soup):
@@ -97,21 +115,73 @@ def profile_text(spec, soup):
 
 
 def collect_teachers(spec):
-    data, final, encoding = download(spec["list_url"])
-    soup = BeautifulSoup(data, "html.parser", from_encoding=encoding)
+    if "list_url" not in spec:
+        return collect_directory_teachers(spec["directory_id"])
     found = {}
-    for anchor in soup.select(spec["list_selector"]):
-        name = compact(anchor.get_text(" ", strip=True))
-        href = anchor.get("href") or ""
-        if not name or len(name) > 20 or href.startswith("javascript"):
-            continue
-        url = urljoin(final, href)
-        if not url.startswith("http") or url.endswith("#"):
-            continue
-        if spec.get("link_prefix") and spec["link_prefix"] not in url:
-            continue
-        found.setdefault(url, name)
+    portraits = set()
+    for list_url in (spec["list_url"], *spec.get("extra_list_urls", [])):
+        data, final, encoding = download(list_url)
+        soup = BeautifulSoup(data, "html.parser", from_encoding=encoding)
+        for node in soup.select(spec["list_selector"]):
+            title = node.select_one(spec["name_selector"]) if "name_selector" in spec else node
+            anchor = node if node.name == "a" else node.select_one("a[href]")
+            if title is None or anchor is None:
+                continue
+            name = compact(title.get_text(" ", strip=True)).removesuffix("...")
+            href = anchor.get("href") or ""
+            if not name or len(name) > 50 or not href:
+                continue
+            url = urljoin(final, href)
+            if urlsplit(url).scheme not in {"http", "https"} or url.endswith("#"):
+                continue
+            if spec.get("link_prefix") and spec["link_prefix"] not in url:
+                continue
+            url = spec.get("profile_redirects", {}).get(url, url)
+            if spec.get("portrait_selector"):
+                image = node.select_one(spec["portrait_selector"])
+                if image and image.get("src"):
+                    person = (name, urlsplit(urljoin(final, image["src"])).path)
+                    if person in portraits:
+                        continue
+                    portraits.add(person)
+            found.setdefault(profile_key(url), name)
     return found
+
+
+def collect_directory_teachers(directory_id):
+    params = {
+        "collegeid": directory_id, "disciplineid": 0, "pagesize": 50,
+        "rankid": 0, "honorid": 0, "py": "", "viewmode": 8,
+        "viewid": 1036538, "siteOwner": 1845635658, "viewUniqueId": 1036538,
+        "showlang": "", "type": "collgeteacher",
+    }
+    found = {}
+    page = 1
+    listed = 0
+    while True:
+        data, _, _ = download(f"{FACULTY_QUERY}?{urlencode(params | {'pageindex': page})}")
+        payload = json.loads(data)
+        teachers = payload["teacherData"]
+        total = int(payload["totalnum"])
+        last = int(payload["totalpage"])
+        if total == 0 and not teachers and page == 1:
+            return found
+        if int(payload["pageindex"]) != page or not teachers:
+            raise ValueError(f"教师名录分页不完整（第 {page} 页）")
+        listed += len(teachers)
+        for teacher in teachers:
+            if not (teacher.get("doctorTutor") or teacher.get("gtutor")):
+                continue
+            name = compact(teacher.get("name") or teacher.get("showName") or "")
+            url = teacher.get("url") or ""
+            parts = urlsplit(url)
+            if name and parts.scheme in {"http", "https"} and parts.hostname == "faculty.hust.edu.cn":
+                found.setdefault(profile_key(url), name)
+        if page >= last:
+            if listed != total:
+                raise ValueError(f"教师名录分页不完整（预期 {total}，实际 {listed}）")
+            return found
+        page += 1
 
 
 def parse_model_json(content):
@@ -177,10 +247,23 @@ def call_model(name, text):
 def extract_teacher(spec, name, url, use_llm):
     data, final, encoding = download(url)
     soup = BeautifulSoup(data, "html.parser", from_encoding=encoding)
+    if spec.get("profile_name_selector") and (title := soup.select_one(spec["profile_name_selector"])):
+        published_name = compact(title.get_text(" ", strip=True))
+        if 0 < len(published_name) <= 50:
+            name = published_name
     for span in soup.select("span[_tsites_encrypt_field]"):
         span.decompose()
     text = profile_text(spec, soup)
-    research = clean_research(heuristic_research(text))
+    if spec.get("require_tutor_label") and not re.search(r"(?:博士|硕士)(?:研究)?生导师|研究生导师", text):
+        return None
+    topics = [compact(a.get_text(" ", strip=True)) for a in soup.select("ul.direct li a[href]")]
+    research = clean_research("、".join(filter(None, topics)))
+    if not research:
+        content = soup.select_one(".v_news_content, .jsnr, .dft-content, .jj")
+        if content:
+            research = clean_research(heuristic_research(compact(content.get_text(" ", strip=True))))
+        elif spec.get("profile_selectors"):
+            research = clean_research(heuristic_research(text))
     mode = "heuristic"
     if use_llm:
         try:
@@ -195,24 +278,25 @@ def extract_teacher(spec, name, url, use_llm):
         "name": name,
         "college": spec["college"],
         "research_direction": research,
-        "profile_url": final.replace("http://faculty.hust.edu.cn", "https://faculty.hust.edu.cn"),
-        "source": spec.get("source", spec["list_url"]),
+        "profile_url": profile_key(final),
+        "source": spec.get("source") or spec.get("list_url") or FACULTY_DIRECTORY,
         "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "extraction_mode": mode,
     }
 
 
-def run_college(spec, args):
+def run_college(spec, args, seed):
     path = DATA / f"{spec['id']}.json"
-    existing = {}
-    if args.upgrade and path.is_file():
-        existing = {item["profile_url"]: item for item in json.loads(path.read_text(encoding="utf-8"))}
+    existing = {
+        profile_key(item["profile_url"]): item
+        for item in (*read_records(path), *seed) if item["college"] == spec["college"]
+    }
     teachers = collect_teachers(spec)
-    if existing:
+    if args.missing_only or args.upgrade:
         teachers = {
             url: name
             for url, name in teachers.items()
-            if url not in existing or not existing[url]["extraction_mode"].startswith("llm")
+            if url not in existing or (args.upgrade and not existing[url]["extraction_mode"].startswith("llm"))
         }
     if args.limit:
         teachers = dict(list(teachers.items())[: args.limit])
@@ -226,30 +310,47 @@ def run_college(spec, args):
         for index, future in enumerate(as_completed(futures), 1):
             name, url = futures[future]
             try:
-                results.append(future.result())
+                if item := future.result():
+                    results.append(item)
             except Exception as exc:
                 errors.append({"name": name, "url": url, "error": f"{type(exc).__name__}: {exc}"})
             if index % 10 == 0 or index == len(futures):
                 print(f"  {index}/{len(futures)} done, errors={len(errors)}", flush=True)
     merged = dict(existing)
     for item in results:
+        previous = merged.get(item["profile_url"])
+        if previous and previous["research_direction"] and (
+            not item["research_direction"] or (
+                previous["extraction_mode"] == "llm" and item["extraction_mode"] != "llm"
+            )
+        ):
+            continue
         merged[item["profile_url"]] = item
     final = sorted(merged.values(), key=lambda item: item["name"])
-    write_json(path, final)
+    if args.limit is None:
+        write_json(path, final)
+    error_path = DATA / f"{spec['id']}.errors.json"
     if errors:
-        write_json(DATA / f"{spec['id']}.errors.json", errors)
-    return final
+        write_json(error_path, errors)
+    elif args.limit is None:
+        error_path.unlink(missing_ok=True)
+    return results, errors
 
 
-def combine(specs):
-    combined = []
+def combine(specs, seed):
+    combined = {profile_key(item["profile_url"]): item for item in seed}
     for spec in specs:
         path = DATA / f"{spec['id']}.json"
-        if path.is_file():
-            combined += json.loads(path.read_text(encoding="utf-8"))
-    write_json(DATA / "all.json", combined)
-    write_json(SEED, combined)
-    return combined
+        for item in read_records(path):
+            key = profile_key(item["profile_url"])
+            if item["college"] != spec["college"]:
+                continue
+            if key not in combined or combined[key]["college"] == item["college"]:
+                combined[key] = item
+    records = list(combined.values())
+    write_json(DATA / "all.json", records)
+    write_json(SEED, records)
+    return records
 
 
 def main():
@@ -259,19 +360,35 @@ def main():
     parser.add_argument("--limit", type=int, help="每个学院最多采集人数，用于调试")
     parser.add_argument("--workers", type=int, default=6, help="并发数")
     parser.add_argument("--no-llm", action="store_true", help="不调用模型，仅用规则提取")
-    parser.add_argument("--upgrade", action="store_true", help="只补跑尚未用上 LLM 的记录，保留已有结果")
+    refresh = parser.add_mutually_exclusive_group()
+    refresh.add_argument("--upgrade", action="store_true", help="只补跑尚未用上 LLM 的记录，保留已有结果")
+    refresh.add_argument("--missing-only", action="store_true", help="只抓取尚未入快照的个人主页")
     args = parser.parse_args()
+    if args.workers < 1 or (args.limit is not None and args.limit < 1):
+        parser.error("--workers 和 --limit 必须是正整数")
     specs = json.loads(CONFIG.read_text(encoding="utf-8"))
+    seed = read_records(SEED)
     if args.only:
         unknown = set(args.only) - {spec["id"] for spec in specs}
         if unknown:
             parser.error("unknown college IDs: " + ", ".join(sorted(unknown)))
         specs = [spec for spec in specs if spec["id"] in args.only]
+    failures = 0
+    processed = []
     for spec in specs:
-        run_college(spec, args)
-    combined = combine(json.loads(CONFIG.read_text(encoding="utf-8")))
-    print(f"saved {len(combined)} mentors to {DATA}")
-    return 0
+        try:
+            records, errors = run_college(spec, args, seed)
+            processed.append(spec)
+            failures += len(errors)
+            if args.limit is not None:
+                print(json.dumps(records, ensure_ascii=False, indent=2), flush=True)
+        except (OSError, ValueError, KeyError) as exc:
+            print(f"{spec['id']}: {type(exc).__name__}: {exc}", flush=True)
+            failures += 1
+    if args.limit is None:
+        combined = combine(processed, seed)
+        print(f"saved {len(combined)} mentors to {SEED}; failures={failures}")
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":

@@ -20,6 +20,7 @@ export interface Club extends ClubFields {
 export interface Options {
   colleges: string[]
   club_categories: string[]
+  club_colleges: string[]
   feedback_reasons: { code: string; label: string }[]
 }
 
@@ -40,6 +41,7 @@ export interface SignupPoint {
 export interface UserStats {
   total_users: number
   registered_users: number
+  email_registered_users: number
   guest_users: number
   active_users_30d: number
   new_today: number

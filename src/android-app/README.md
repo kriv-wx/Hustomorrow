@@ -1,60 +1,28 @@
-# Hustomorrow Android 学生端
+# Android 学生端
 
-在 Android Studio 中打开本目录，使用 JDK 17 或 Android Studio 内置 JDK 同步 Gradle。使用 Kotlin 和 Jetpack Compose 实现 [学生端功能](../../product/README.md)，接口以 [FastAPI 契约](../backend/API_CONTRACT.md) 为准。
+学生端用 Kotlin、Jetpack Compose 和 MVVM 实现。入口为 `app/src/main/java/com/hustomorrow/app/MainActivity.kt`。底部导航包含赛事、导师、发现、组织和我的。
 
-- 游客进入后选择学院和初始订阅。同一设备可以恢复原账号、订阅、团队关注和导师关注。
-- 支持 Supabase 邮箱验证码登录；游客可在「我的」侧边栏绑定邮箱并保留现有数据。
-- 登录和再次进入时展示品牌开屏。中央首页聚合已订阅赛事、已关注团队和已关注导师。
-- 底部栏为「赛事、导师、首页、团队、发现」，赛事使用奖杯、发现使用指南针图标；主页面左上角头像打开「我的」侧边栏。
-- 「发现」是真实组队广场，数据写入后端；支持搜索、筛选、滑动刷新、发布和重新编辑。卡片只展示紧凑摘要，点击后进入详情页查看联系方式、岗位进度条和申请按钮。
-- 「发现」分为「找队伍」和「招队友」：找队伍展示组队邀请，招队友展示个人简历；顶部可从“发布组队/发布简历”中选择，也可以通过“我的”查看发布的队伍、发布的简历、申请过的队伍和收到的申请。
-- 「找队伍/招队友」是无缝铺满的方形双段切换；列表不再显示搜索栏，筛选按钮位于数量行右侧，支持赛事类别和招募/简历状态。
-- 个人简历包含意愿赛事、个人信息、联系方式、自我介绍、可投入时间和自定义技能。队伍发布者可按相同意愿赛事邀请简历作者加入自己的队伍。
-- 组队邀请只能关联完整赛事库中的已发布赛事；岗位全部自定义且可分别设置需求人数，已有成员与预计招募分开显示，并支持招募截止时间、每周投入滑块、协作方式未定和默认 QQ 联系方式。
-- 组队卡片恢复队伍名称，队伍介绍只在详情中展示；队伍和简历卡片都有进入详情的箭头，发布者可在详情中删除自己的内容。
-- 申请时选择具体岗位，发布者在回应详情中查看岗位、个人信息和联系方式，再决定是否邀请入队；岗位满员、队伍满员或招募到期后停止申请与邀请。
-- 赛事订阅统一使用书签样式动画；主要列表和订阅列表支持滚动后返回顶端。
-- 赛事和团队列表使用顶部搜索栏与筛选按钮；导师页使用长条搜索栏和学院筛选，选定学院后才加载导师名片。
-- 赛事页支持关键词、赛事类型、学院、分类、截止状态及排序。
-- 赛事详情展示北京时间、摘要、标签和适用学院，支持订阅、打开来源及附件、提交纠错。
-- 导师按学院进入后，可按姓名或研究方向搜索并关注。创新团队与社团按分类浏览，详情支持关注和打开公开资料。
-- 「我的」侧边栏支持编辑昵称、学号、学院和订阅，并进入设置与退出账号。
-- 「我的」侧边栏使用紧凑分组列表展示账号、邮箱、订阅和关注，底部进入设置。
-- 设置页支持持久化深色模式、提醒提前量，并集中提供退出账号入口。
-- 「我的」侧边栏提供通知中心；赛事提醒和队伍新增申请会形成通知，未读时头像显示红点。
+| 目录或文件 | 职责 |
+| --- | --- |
+| `ui/` | 赛事、导师、组织、发现、个人页和队伍看板等 Compose 页面 |
+| `ui/navigation/` | `AppRoot.kt` 接入登录与导航，处理赛事详情、组队入口及通知跳转 |
+| `ui/viewmodel/` | ViewModel 加载数据、管理筛选和请求状态，向页面提供状态与交互方法 |
+| `data/` | `ApiClient.kt` 配置 Retrofit/OkHttp，`ApiService.kt` 声明接口，`AppRepository.kt` 组织业务请求，`SupabaseAuthClient.kt` 执行邮箱验证码流程 |
+| `reminder/SignupReminders.kt` | 安排报名截止前和赛后的本地提醒，接收系统广播并打开对应内容 |
+| `app/src/main/res/` | 主题、应用图标、资源图片和通知图标 |
 
-## MVVM 结构
+## 会话与网络
 
-- **View**（`ui/`）用 Compose 渲染状态，将点击、搜索和提交交给对应 ViewModel。`ui/navigation/` 管理页面和标签切换。
-- **ViewModel**（`ui/viewmodel/`）按账号与设置、赛事、导师、社团和组队管理加载、筛选和操作状态。页面按生命周期收集只读 `StateFlow`。
-- **Model**（`data/`）通过 Repository 和 Retrofit 请求 FastAPI。`SessionStore` 保存设备标识和会话令牌。`HustomorrowApp` 为 ViewModel 提供同一个 Repository，以便共享会话和令牌刷新。
+Gradle 将 API 基址注入 `BuildConfig`。模拟器默认连接 `http://10.0.2.2:8000/api/v1/`。真机与远程部署通过 `-PapiBaseUrl` 指定地址，保留末尾斜杠。App 用 Supabase access token 向业务后端换取本项目令牌，后续业务请求携带项目 Bearer token。
 
-App 从后端读取已发布赛事、导师、社团、组队邀请及筛选选项。登录、学院和个人资料、订阅、关注、纠错反馈、组队邀请和回应也通过 API 写回。赛事截止时间随 API 返回，`deadline=null` 时页面显示「截止时间待确认」。
+游客会话能浏览和订阅。在组队广场点击「发布」「我的」和队伍或简历名片时，App 引导完成邮箱认证。队伍看板支持独立建立队伍，队长可填写比赛结束日期。赛后提醒计划使用北京时间次日 09:00，系统通知的展示受设备通知权限和调度策略影响。点击提醒后进入看板，由队长决定是否解散。
 
-## 运行
+## 构建与验证
 
-1. 按 [开发者指南](../../docs/DEVELOPER_GUIDE.md) 启动后端和数据库。
-2. 在 Android Studio 选择 Gradle 模块 `app` 和 Android 模拟器，点击 Run。
-3. 模拟器使用 `http://10.0.2.2:8000/api/v1/` 访问电脑。后端只返回已发布的赛事及团队，种子中包含 12 个已发布的创新团队。
-
-也可在本目录用 PowerShell 构建。
+使用 JDK 17、Android SDK 35 和仓库的 Gradle Wrapper。从本目录运行以下命令，Windows 使用 `.\gradlew.bat`，macOS/Linux 使用 `./gradlew`。
 
 ```powershell
-.\gradlew.bat :app:assembleDebug
+.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest
 ```
 
-邮箱登录构建时需要传入公开配置：
-
-```powershell
-.\gradlew.bat :app:assembleDebug `
-  "-PsupabaseUrl=https://你的项目ID.supabase.co" `
-  "-PsupabasePublishableKey=sb_publishable_你的Key"
-```
-
-只能使用 Supabase publishable key，禁止把 `service_role` key 打进 APK。
-
-APK 位于 `app/build/outputs/apk/debug/app-debug.apk`。真机可在构建时指定设备能够访问的后端 HTTPS 地址。
-
-```powershell
-.\gradlew.bat :app:assembleDebug "-PapiBaseUrl=https://你的后端域名/api/v1/"
-```
+Android Studio 可直接运行 `app`。验证时用游客和邮箱认证账号分别进入组队广场，并在队长账号中设置或清除比赛结束日期。完整 API 地址和邮箱认证构建参数见[项目部署说明](../../README.md#3-构建-android-app)，字段和权限见 [API 契约](../backend/API_CONTRACT.md)。
