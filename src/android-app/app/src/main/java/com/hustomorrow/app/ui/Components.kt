@@ -13,6 +13,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,7 +28,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -51,10 +51,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -126,16 +129,56 @@ fun Header(title: String, subtitle: String) {
 }
 
 @Composable
+fun BackUTurnIcon(modifier: Modifier = Modifier) {
+    val ink = Ink
+    Canvas(modifier.semantics { contentDescription = "返回" }) {
+        val stroke = 2.4.dp.toPx()
+        val path = Path().apply {
+            moveTo(size.width * 0.32f, size.height * 0.28f)
+            lineTo(size.width * 0.60f, size.height * 0.28f)
+            cubicTo(
+                size.width * 0.82f,
+                size.height * 0.28f,
+                size.width * 0.82f,
+                size.height * 0.72f,
+                size.width * 0.60f,
+                size.height * 0.72f,
+            )
+            lineTo(size.width * 0.27f, size.height * 0.72f)
+        }
+        drawPath(
+            path,
+            color = ink,
+            style = Stroke(width = stroke, cap = StrokeCap.Round),
+        )
+        drawLine(
+            color = ink,
+            start = Offset(size.width * 0.27f, size.height * 0.28f),
+            end = Offset(size.width * 0.44f, size.height * 0.17f),
+            strokeWidth = stroke,
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = ink,
+            start = Offset(size.width * 0.27f, size.height * 0.28f),
+            end = Offset(size.width * 0.44f, size.height * 0.39f),
+            strokeWidth = stroke,
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+@Composable
 fun DetailBar(title: String, onBack: () -> Unit, refresh: (() -> Unit)? = null) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack, modifier = Modifier.background(Paper, CircleShape)) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回")
+        IconButton(onClick = onBack, modifier = Modifier.size(40.dp)) {
+            BackUTurnIcon(Modifier.size(26.dp))
         }
-        Spacer(Modifier.width(10.dp))
-        Text(title, Modifier.weight(1f), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.width(4.dp))
+        Text(title, Modifier.weight(1f), color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         if (refresh != null) IconButton(onClick = refresh) {
             Icon(Icons.Rounded.Refresh, contentDescription = "刷新")
         }

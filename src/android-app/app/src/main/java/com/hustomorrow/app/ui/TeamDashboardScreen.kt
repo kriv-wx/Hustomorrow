@@ -115,60 +115,50 @@ fun TeamDashboardScreen(
                             }
                         }
                     }
-                    Surface(
-                        color = PaleGold,
-                        shape = RoundedCornerShape(10.dp),
+                    val myRole = team.my_role_name
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Row(
-                            Modifier.padding(horizontal = 9.dp, vertical = 7.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        Surface(
+                            color = PaleGold,
+                            shape = RoundedCornerShape(10.dp),
                         ) {
-                            Icon(
-                                Icons.Rounded.CalendarMonth,
-                                null,
-                                Modifier.size(15.dp),
-                                tint = Brown,
-                            )
+                            Row(
+                                Modifier.padding(horizontal = 9.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            ) {
+                                Icon(
+                                    Icons.Rounded.CalendarMonth,
+                                    null,
+                                    Modifier.size(15.dp),
+                                    tint = Brown,
+                                )
+                                Text(
+                                    competitionCountdown(team.competition_deadline),
+                                    color = Brown,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
+                        if (!myRole.isNullOrBlank()) {
                             Text(
-                                competitionCountdown(team.competition_deadline),
-                                color = Brown,
+                                "我的岗位 · $myRole",
+                                Modifier.weight(1f, fill = false)
+                                    .background(
+                                        if (team.is_owner) Gold else PaleGold,
+                                        RoundedCornerShape(9.dp),
+                                    )
+                                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                                color = if (team.is_owner) OnGold else Brown,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             )
-                        }
-                    }
-                    val myRole = team.my_role_name
-                    if (!myRole.isNullOrBlank()) {
-                        Text(
-                            "我的岗位 · $myRole",
-                            Modifier.background(
-                                if (team.is_owner) Gold else PaleGold,
-                                RoundedCornerShape(9.dp),
-                            ).padding(horizontal = 10.dp, vertical = 5.dp),
-                            color = if (team.is_owner) OnGold else Brown,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
-                    if (team.is_owner) {
-                        DashboardTextSection("赛后解散提醒") {
-                            Text(
-                                team.competition_end_date?.let { "比赛结束日期 $it，次日 09:00 提醒" }
-                                    ?: "设置比赛结束日期后，次日上午提醒队长。",
-                                color = Muted,
-                                fontSize = 12.sp,
-                            )
-                            Row {
-                                TextButton(onClick = { chooseEndDate = true }, enabled = !board.teamActionBusy) {
-                                    Text(if (team.competition_end_date == null) "设置结束日期" else "修改日期")
-                                }
-                                if (team.competition_end_date != null) {
-                                    TextButton(onClick = {
-                                        vm.updateTeamWorkspace(team.id, TeamUpdateRequest(clear_competition_end_date = true))
-                                    }, enabled = !board.teamActionBusy) { Text("关闭提醒") }
-                                }
-                            }
                         }
                     }
                     DashboardTextSection("队伍宣言") {
@@ -188,6 +178,52 @@ fun TeamDashboardScreen(
                                 fallbackType = "qq",
                                 fallbackValue = "",
                             )
+                        }
+                    }
+                    if (team.is_owner) {
+                        DashboardTextSection("赛后解散提醒") {
+                            Text(
+                                team.competition_end_date?.let { "比赛结束日期 $it，次日 09:00 提醒" }
+                                    ?: "设置比赛结束日期后，次日上午提醒队长。",
+                                color = Muted,
+                                fontSize = 12.sp,
+                            )
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                OutlinedButton(
+                                    onClick = { chooseEndDate = true },
+                                    enabled = !board.teamActionBusy,
+                                    modifier = Modifier.heightIn(min = 34.dp),
+                                    shape = RoundedCornerShape(9.dp),
+                                    border = androidx.compose.foundation.BorderStroke(
+                                        1.dp,
+                                        Brown.copy(alpha = 0.55f),
+                                    ),
+                                    contentPadding = PaddingValues(horizontal = 11.dp, vertical = 6.dp),
+                                ) {
+                                    Text(
+                                        if (team.competition_end_date == null) "设置结束日期" else "修改日期",
+                                        color = Brown,
+                                        fontSize = 11.sp,
+                                    )
+                                }
+                                if (team.competition_end_date != null) {
+                                    TextButton(
+                                        onClick = {
+                                            vm.updateTeamWorkspace(
+                                                team.id,
+                                                TeamUpdateRequest(clear_competition_end_date = true),
+                                            )
+                                        },
+                                        enabled = !board.teamActionBusy,
+                                        contentPadding = PaddingValues(horizontal = 7.dp, vertical = 4.dp),
+                                    ) {
+                                        Text("关闭提醒", color = Muted, fontSize = 10.sp)
+                                    }
+                                }
+                            }
                         }
                     }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

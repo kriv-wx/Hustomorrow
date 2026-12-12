@@ -66,6 +66,7 @@ internal fun AppRoot(
     val announcementState by announcementsVm.state.collectAsStateWithLifecycle()
     val readAnnouncementIds by container.readAnnouncementIds.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    val cardRevealHistory = remember { CardRevealHistory() }
     val focus = LocalFocusManager.current
     val busy = accountState.busy || feedbackBusy
     val screen = state.screen
@@ -422,6 +423,7 @@ internal fun AppRoot(
 
     CompositionLocalProvider(
         LocalAvatarNotificationDot provides unreadNotifications.isNotEmpty(),
+        LocalCardRevealHistory provides cardRevealHistory,
     ) {
     ModalNavigationDrawer(
         drawerState = drawerState,

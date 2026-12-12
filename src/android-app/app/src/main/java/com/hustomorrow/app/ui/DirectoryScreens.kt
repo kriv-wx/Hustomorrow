@@ -25,7 +25,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.*
@@ -74,6 +73,7 @@ fun MentorSearchScreen(
     toggleFollow: (Long) -> Unit,
     openProfile: () -> Unit,
     open: (Long) -> Unit,
+    onFilterVisibilityChange: (Boolean) -> Unit = {},
 ) {
     val filter by vm.filter.collectAsStateWithLifecycle()
     val list by vm.mentors.collectAsStateWithLifecycle()
@@ -84,8 +84,9 @@ fun MentorSearchScreen(
             listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
         }.distinctUntilChanged().collect { (index, offset) -> vm.saveScroll(index, offset) }
     }
-    var chooseCollege by rememberSaveable { mutableStateOf(false) }
+    var showCollegeFilter by rememberSaveable { mutableStateOf(false) }
     var egg by remember { mutableStateOf(false) }
+    ReportFilterVisibility(showCollegeFilter, onFilterVisibilityChange)
     LaunchedEffect(filter.query) {
         if (filter.query.trim() == "尤政") egg = true
     }
@@ -113,7 +114,7 @@ fun MentorSearchScreen(
                     placeholder = if (filter.college == null) "先选择学院，再搜索导师" else "输入姓名或研究方向",
                     onQueryChange = { vm.search(query = it) },
                     filterActive = filter.college != null,
-                    onFilterClick = { chooseCollege = true },
+                    onFilterClick = { showCollegeFilter = !showCollegeFilter },
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -147,7 +148,7 @@ fun MentorSearchScreen(
                     TextButton(onClick = {
                         vm.search(query = "", college = null)
                     }) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, Modifier.size(17.dp))
+                        BackUTurnIcon(Modifier.size(18.dp))
                         Text("更换学院", fontSize = 12.sp)
                     }
                     Spacer(Modifier.weight(1f))
@@ -185,17 +186,35 @@ fun MentorSearchScreen(
             listState,
             Modifier.align(Alignment.BottomEnd).padding(16.dp),
         )
-    }
-    if (chooseCollege) {
-        SelectionDialog(
-            "选择导师学院",
-            account.options.colleges,
-            filter.college,
-            null,
-            { chooseCollege = false },
-        ) { college ->
-            if (college != null) vm.search(query = filter.query, college = college)
-            chooseCollege = false
+        FilterDropdownOverlay(
+            visible = showCollegeFilter,
+            onDismiss = { showCollegeFilter = false },
+            topPadding = 82.dp,
+            toggleTopPadding = 33.dp,
+            toggleEndPadding = 32.dp,
+        ) {
+            var selectedCollege by remember(filter.college) { mutableStateOf(filter.college) }
+            CompactFilterPanel(
+                sortOptions = emptyList(),
+                selectedSort = "",
+                onSort = {},
+                sections = listOf(
+                    FilterMenuSection(
+                        title = "导师学院",
+                        options = listOf("" to "全部学院") +
+                            account.options.colleges.map { it to it },
+                        selected = setOf(selectedCollege.orEmpty()),
+                        multiSelect = false,
+                        onToggle = { selectedCollege = it.ifBlank { null } },
+                        onClear = { selectedCollege = null },
+                    ),
+                ),
+                onReset = { selectedCollege = null },
+                onApply = {
+                    vm.search(query = filter.query, college = selectedCollege)
+                    showCollegeFilter = false
+                },
+            )
         }
     }
     if (egg) YouZhengEgg { egg = false }
@@ -304,6 +323,7 @@ fun ClubsScreen(
     toggleFollow: (Long) -> Unit,
     openProfile: () -> Unit,
     open: (Club) -> Unit,
+    onFilterVisibilityChange: (Boolean) -> Unit = {},
 ) {
     val filter by vm.filter.collectAsStateWithLifecycle()
     val list by vm.clubs.collectAsStateWithLifecycle()
@@ -315,7 +335,8 @@ fun ClubsScreen(
             listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
         }.distinctUntilChanged().collect { (index, offset) -> vm.saveScroll(index, offset) }
     }
-    var clubFilterDialog by rememberSaveable { mutableStateOf("") }
+    var showClubFilter by rememberSaveable { mutableStateOf(false) }
+    ReportFilterVisibility(showClubFilter, onFilterVisibilityChange)
     Box(Modifier.fillMaxSize()) {
         PullToRefreshBox(
             isRefreshing = list.refreshing,
@@ -340,7 +361,7 @@ fun ClubsScreen(
                     placeholder = "搜索组织名称或研究方向",
                     onQueryChange = { vm.search(it) },
                     filterActive = filter.category != null || filter.college != null,
-                    onFilterClick = { clubFilterDialog = "filters" },
+                    onFilterClick = { showClubFilter = !showClubFilter },
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -373,30 +394,49 @@ fun ClubsScreen(
             listState,
             Modifier.align(Alignment.BottomEnd).padding(16.dp),
         )
-    }
-    when (clubFilterDialog) {
-        "filters" -> AlertDialog(
-            onDismissRequest = { clubFilterDialog = "" },
-            title = { Text("筛选组织") },
-            text = {
-                Column {
-                    TextButton(onClick = { clubFilterDialog = "category" }) {
-                        Text("类别 · ${filter.category ?: "全部类别"}")
-                    }
-                    TextButton(onClick = { clubFilterDialog = "college" }) {
-                        Text("所属学院 · ${filter.college ?: "全部学院"}")
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { clubFilterDialog = "" }) { Text("完成") } },
-        )
-        "category" -> SelectionDialog("按类别筛选组织", categories, filter.category, "全部类别", { clubFilterDialog = "" }) {
-            vm.filterCategory(it)
-            clubFilterDialog = ""
-        }
-        "college" -> SelectionDialog("按所属学院筛选组织", account.options.club_colleges, filter.college, "全部学院", { clubFilterDialog = "" }) {
-            vm.updateFilter(filter.copy(college = it))
-            clubFilterDialog = ""
+        FilterDropdownOverlay(
+            visible = showClubFilter,
+            onDismiss = { showClubFilter = false },
+            topPadding = 82.dp,
+            toggleTopPadding = 33.dp,
+            toggleEndPadding = 32.dp,
+        ) {
+            var selectedCategory by remember(filter.category) { mutableStateOf(filter.category) }
+            var selectedCollege by remember(filter.college) { mutableStateOf(filter.college) }
+            CompactFilterPanel(
+                sortOptions = emptyList(),
+                selectedSort = "",
+                onSort = {},
+                sections = listOf(
+                    FilterMenuSection(
+                        title = "组织类别",
+                        options = listOf("" to "全部类别") + categories.map { it to it },
+                        selected = setOf(selectedCategory.orEmpty()),
+                        multiSelect = false,
+                        onToggle = { selectedCategory = it.ifBlank { null } },
+                        onClear = { selectedCategory = null },
+                    ),
+                    FilterMenuSection(
+                        title = "所属学院",
+                        options = listOf("" to "全部学院") +
+                            account.options.club_colleges.map { it to it },
+                        selected = setOf(selectedCollege.orEmpty()),
+                        multiSelect = false,
+                        onToggle = { selectedCollege = it.ifBlank { null } },
+                        onClear = { selectedCollege = null },
+                    ),
+                ),
+                onReset = {
+                    selectedCategory = null
+                    selectedCollege = null
+                },
+                onApply = {
+                    vm.updateFilter(
+                        filter.copy(category = selectedCategory, college = selectedCollege)
+                    )
+                    showClubFilter = false
+                },
+            )
         }
     }
 }

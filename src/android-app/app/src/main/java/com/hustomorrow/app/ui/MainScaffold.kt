@@ -27,9 +27,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.Assignment
+import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.rounded.*
@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import com.hustomorrow.app.R
 import androidx.compose.ui.text.font.FontWeight
@@ -57,6 +58,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hustomorrow.app.data.Competition
 import com.hustomorrow.app.data.EventFilter
@@ -96,7 +98,7 @@ fun AppNavigation(tab: Tab, onSelect: (Tab) -> Unit) {
                             icon = when (target) {
                                 Tab.Discover -> if (tab == target) Icons.Rounded.EmojiEvents else Icons.Outlined.EmojiEvents
                                 Tab.Mentors -> if (tab == target) Icons.Rounded.School else Icons.Outlined.School
-                                Tab.Clubs -> if (tab == target) Icons.Rounded.Groups else Icons.Outlined.Groups
+                                Tab.Clubs -> if (tab == target) Icons.Rounded.AccountBalance else Icons.Outlined.AccountBalance
                                 Tab.Explore -> if (tab == target) Icons.Rounded.Explore else Icons.Outlined.Explore
                                 Tab.Home -> if (tab == target) Icons.Rounded.AccountCircle else Icons.Outlined.PersonOutline
                             },
@@ -269,6 +271,10 @@ fun MainScreen(
     onCheckIn: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var anyFilterVisible by remember { mutableStateOf(false) }
+    val statusBarHeight = with(LocalDensity.current) {
+        WindowInsets.statusBars.getTop(this).toDp()
+    }
     Box(modifier.fillMaxSize()) {
         Box(
             Modifier.fillMaxWidth().height(232.dp).background(
@@ -281,6 +287,15 @@ fun MainScreen(
         ) {
             DotRippleBackground(Modifier.matchParentSize())
         }
+        if (anyFilterVisible) {
+            Box(
+                Modifier.align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .height(statusBarHeight)
+                    .background(Color.Black.copy(alpha = 0.20f))
+                    .zIndex(12f)
+            )
+        }
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             AnimatedContent(
                 targetState = tab,
@@ -288,7 +303,8 @@ fun MainScreen(
                 transitionSpec = { pageTransition(targetState.ordinal > initialState.ordinal, tab = true) },
                 label = "Bottom navigation",
             ) { page ->
-                Box(Modifier.fillMaxSize().activePage(page == tab)) {
+                CompositionLocalProvider(LocalCardRevealNamespace provides page.name) {
+                    Box(Modifier.fillMaxSize().activePage(page == tab)) {
                     when (page) {
                         Tab.Home -> HomeScreen(
                             vm = competitions,
@@ -318,19 +334,24 @@ fun MainScreen(
                             openProfile,
                             { onOpen(Screen.Event(it)) },
                             onToggleSubscription,
+                            onFilterVisibilityChange = { anyFilterVisible = it },
                         )
                         Tab.Mentors -> MentorSearchScreen(
                             mentors,
                             account,
                             onToggleMentorFollow,
                             openProfile,
-                        ) { onOpen(Screen.MentorInfo(it)) }
+                            open = { onOpen(Screen.MentorInfo(it)) },
+                            onFilterVisibilityChange = { anyFilterVisible = it },
+                        )
                         Tab.Clubs -> ClubsScreen(
                             clubs,
                             account,
                             onToggleClubFollow,
                             openProfile,
-                        ) { onOpen(Screen.ClubInfo(it)) }
+                            open = { onOpen(Screen.ClubInfo(it)) },
+                            onFilterVisibilityChange = { anyFilterVisible = it },
+                        )
                         Tab.Explore -> TeamBoardScreen(
                             vm = teamBoard,
                             account = account,
@@ -344,7 +365,9 @@ fun MainScreen(
                             onEmailRequired = onTeamEmailRequired,
                             openExperience = { onOpen(Screen.ExperienceDetail(it)) },
                             writeExperience = onWriteExperience,
+                            onFilterVisibilityChange = { anyFilterVisible = it },
                         )
+                    }
                     }
                 }
             }
@@ -429,15 +452,6 @@ private fun HomeScreen(
             }
             DailyCheckInCard(account, checkIn, Modifier.padding(top = 14.dp))
             HomePendingTasksCard(teamBoardState, openPendingTasks)
-            if (account.subscriptions.isNotEmpty() && account.reminderLeadDays >= 0) {
-                Text(
-                    reminderLeadLabel(account.reminderLeadDays),
-                    Modifier.padding(top = 8.dp),
-                    color = Brown,
-                    fontSize = 12.sp,
-                    lineHeight = 17.sp,
-                )
-            }
         }
         item { SectionHeaderAction("我的队伍", "创建", createTeamWorkspace) }
         if (teamBoardState.teamsLoading && teamBoardState.teams.isEmpty()) {
@@ -656,12 +670,12 @@ internal fun competitionCountdown(raw: String?): String {
         ?: return "赛事时间待确认"
     val now = java.time.ZonedDateTime.now(ZoneId.of("Asia/Shanghai"))
     val target = deadline.atZoneSameInstant(now.zone)
-    if (!target.isAfter(now)) return "赛事已截止"
+    if (!target.isAfter(now)) return "赛事报名已截止"
     val days = ChronoUnit.DAYS.between(now.toLocalDate(), target.toLocalDate())
     return when {
-        days == 0L -> "赛事今天截止"
-        days == 1L -> "赛事还剩 1 天"
-        else -> "赛事还剩 $days 天"
+        days == 0L -> "赛事报名今天截止"
+        days == 1L -> "赛事报名还剩 1 天"
+        else -> "赛事报名还剩 $days 天"
     }
 }
 
@@ -948,6 +962,7 @@ private fun DiscoverScreen(
     openProfile: () -> Unit,
     open: (Long) -> Unit,
     toggleSubscription: (Long) -> Unit,
+    onFilterVisibilityChange: (Boolean) -> Unit = {},
 ) {
     val filter by vm.filter.collectAsStateWithLifecycle()
     val discovery by vm.discovery.collectAsStateWithLifecycle()
@@ -959,6 +974,7 @@ private fun DiscoverScreen(
         }.distinctUntilChanged().collect { (index, offset) -> vm.saveDiscoveryScroll(index, offset) }
     }
     var showFilters by rememberSaveable { mutableStateOf(false) }
+    ReportFilterVisibility(showFilters, onFilterVisibilityChange)
     val active = listOfNotNull(filter.type, filter.college, filter.category, filter.deadline).size +
         if (filter.sort == "latest") 1 else 0
     Box(Modifier.fillMaxSize()) {
@@ -985,7 +1001,7 @@ private fun DiscoverScreen(
                     placeholder = "搜索赛事名称或摘要",
                     onQueryChange = { vm.updateFilter(filter.copy(query = it)) },
                     filterActive = active > 0,
-                    onFilterClick = { showFilters = true },
+                    onFilterClick = { showFilters = !showFilters },
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -1006,69 +1022,94 @@ private fun DiscoverScreen(
             state = listState,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
         )
+        FilterDropdownOverlay(
+            visible = showFilters,
+            onDismiss = { showFilters = false },
+            topPadding = 82.dp,
+            toggleTopPadding = 33.dp,
+            toggleEndPadding = 32.dp,
+        ) {
+            EventFilterDropdown(
+                options = account.options,
+                filter = filter,
+                close = { showFilters = false },
+                apply = vm::updateFilter,
+            )
+        }
     }
-    if (showFilters) FilterSheet(account.options, filter, { showFilters = false }, vm::updateFilter)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FilterSheet(options: Options, filter: EventFilter, close: () -> Unit, apply: (EventFilter) -> Unit) {
+private fun EventFilterDropdown(options: Options, filter: EventFilter, close: () -> Unit, apply: (EventFilter) -> Unit) {
     var type by remember { mutableStateOf(filter.type) }
     var college by remember { mutableStateOf(filter.college) }
     var category by remember { mutableStateOf(filter.category) }
     var deadline by remember { mutableStateOf(filter.deadline) }
     var sort by remember { mutableStateOf(filter.sort) }
-    var pick by remember { mutableStateOf("") }
-    ModalBottomSheet(onDismissRequest = close, containerColor = Cream) {
-        Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding).padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            SectionTitle("筛选赛事")
-            Caption("赛事类型")
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(null to "全部", "competition" to "竞赛", "exam" to "考试").forEach { (value, label) ->
-                    Chip(label, type == value) { type = value }
-                }
-            }
-            RowCard("适用学院", college ?: "全部学院", { IconTile(Icons.Rounded.School) }, { pick = "college" }, 66.dp)
-            RowCard("赛事类别", category ?: "全部类别", { IconTile(Icons.Rounded.Category) }, { pick = "category" }, 66.dp)
-            Caption("截止状态")
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(null to "全部", "upcoming" to "未截止", "expired" to "已截止", "unknown" to "待确认").forEach { (value, label) ->
-                    Chip(label, deadline == value) { deadline = value }
-                }
-            }
-            Caption("排序方式")
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Chip("截止时间", sort == "deadline") { sort = "deadline" }
-                Chip("最新发布", sort == "latest") { sort = "latest" }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ActionButton("重置", {
-                    type = null
-                    college = null
-                    category = null
-                    deadline = null
-                    sort = "deadline"
-                }, Modifier.weight(1f), primary = false)
-                ActionButton("应用筛选", {
-                    apply(filter.copy(
-                        type = type,
-                        college = college,
-                        category = category,
-                        deadline = deadline,
-                        sort = sort,
-                    ))
-                    close()
-                }, Modifier.weight(2f))
-            }
-        }
-    }
-    when (pick) {
-        "college" -> SelectionDialog("选择学院", options.colleges, college, "全部学院", { pick = "" }) { college = it; pick = "" }
-        "category" -> SelectionDialog("选择类别", options.competition_categories, category, "全部类别", { pick = "" }) { category = it; pick = "" }
-    }
+    CompactFilterPanel(
+        sortOptions = listOf("deadline" to "截止时间", "latest" to "最新发布"),
+        selectedSort = sort,
+        onSort = { sort = it },
+        sections = listOf(
+            FilterMenuSection(
+                title = "赛事类型",
+                options = listOf("" to "全部", "competition" to "竞赛", "exam" to "考试"),
+                selected = setOf(type.orEmpty()),
+                multiSelect = false,
+                onToggle = { type = it.ifBlank { null } },
+                onClear = { type = null },
+            ),
+            FilterMenuSection(
+                title = "适用学院",
+                options = listOf("" to "全部学院") + options.colleges.map { it to it },
+                selected = setOf(college.orEmpty()),
+                multiSelect = false,
+                onToggle = { college = it.ifBlank { null } },
+                onClear = { college = null },
+            ),
+            FilterMenuSection(
+                title = "赛事类别",
+                options = listOf("" to "全部类别") + options.competition_categories.map { it to it },
+                selected = setOf(category.orEmpty()),
+                multiSelect = false,
+                onToggle = { category = it.ifBlank { null } },
+                onClear = { category = null },
+            ),
+            FilterMenuSection(
+                title = "截止状态",
+                options = listOf(
+                    "" to "全部状态",
+                    "upcoming" to "未截止",
+                    "expired" to "已截止",
+                    "unknown" to "待确认",
+                ),
+                selected = setOf(deadline.orEmpty()),
+                multiSelect = false,
+                onToggle = { deadline = it.ifBlank { null } },
+                onClear = { deadline = null },
+            ),
+        ),
+        onReset = {
+            type = null
+            college = null
+            category = null
+            deadline = null
+            sort = "deadline"
+        },
+        onApply = {
+            apply(
+                filter.copy(
+                    type = type,
+                    college = college,
+                    category = category,
+                    deadline = deadline,
+                    sort = sort,
+                )
+            )
+            close()
+        },
+    )
 }
 
 @Composable

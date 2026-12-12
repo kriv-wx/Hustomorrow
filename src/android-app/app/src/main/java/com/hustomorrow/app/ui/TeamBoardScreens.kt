@@ -8,8 +8,13 @@ MIT License, Copyright (c) reglobby (murphyy)
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,6 +32,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Cancel
@@ -111,6 +117,7 @@ fun TeamBoardScreen(
     onEmailRequired: () -> Unit,
     openExperience: (Long) -> Unit,
     writeExperience: (Long?) -> Unit,
+    onFilterVisibilityChange: (Boolean) -> Unit = {},
 ) {
     val board by vm.state.collectAsStateWithLifecycle()
     val listState = rememberLazyListState(
@@ -126,34 +133,53 @@ fun TeamBoardScreen(
     }
     val section = board.discoverySection
     var publishChoice by rememberSaveable { mutableStateOf(false) }
-    var showFilter by rememberSaveable { mutableStateOf(false) }
-    var categoryFilter by rememberSaveable { mutableStateOf<String?>(null) }
-    var teamStatusFilter by rememberSaveable { mutableStateOf("all") }
-    var resumeStatusFilter by rememberSaveable { mutableStateOf("all") }
-    var experienceTagFilter by rememberSaveable { mutableStateOf<String?>(null) }
-    var showExperienceFilter by rememberSaveable { mutableStateOf(false) }
-    val visible = board.items.filter { post ->
-        val categoryMatches = categoryFilter == null ||
-            post.competition_category == categoryFilter
-        val statusMatches = when (teamStatusFilter) {
-            "recruiting" -> post.status == "open" && !post.is_full && !post.is_expired
-            "full" -> post.status == "full" || post.is_full
-            "closed" -> post.status == "closed" || post.is_expired
-            else -> true
+    val publishScope = rememberCoroutineScope()
+    fun completePublish(action: () -> Unit) {
+        publishChoice = false
+        publishScope.launch {
+            delay(300)
+            action()
         }
-        categoryMatches && statusMatches
     }
+    var showFilter by rememberSaveable { mutableStateOf(false) }
+    var categoryFilters by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var teamStatusFilters by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var resumeStatusFilters by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var experienceTagFilters by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var teamSort by rememberSaveable { mutableStateOf(TeamRecruitmentSort.Latest) }
+    var experienceSort by rememberSaveable { mutableStateOf(ExperienceSort.Latest) }
+    ReportFilterVisibility(showFilter, onFilterVisibilityChange)
+    val visible = sortTeamRecruitments(
+        board.items.filter { post ->
+            val categoryMatches = categoryFilters.isEmpty() ||
+                post.competition_category in categoryFilters
+            val statusMatches = teamStatusFilters.isEmpty() || teamStatusFilters.any { filter ->
+                when (filter) {
+                    "recruiting" -> post.status == "open" && !post.is_full && !post.is_expired
+                    "full" -> post.status == "full" || post.is_full
+                    "closed" -> post.status == "closed" || post.is_expired
+                    else -> false
+                }
+            }
+            categoryMatches && statusMatches
+        },
+        teamSort,
+    )
     val visibleResumes = board.resumes.filter { resume ->
-        val categoryMatches = categoryFilter == null ||
-            resume.competition_category == categoryFilter
-        val statusMatches = resumeStatusFilter == "all" ||
-            resume.status == resumeStatusFilter
+        val categoryMatches = categoryFilters.isEmpty() ||
+            resume.competition_category in categoryFilters
+        val statusMatches = resumeStatusFilters.isEmpty() ||
+            resume.status in resumeStatusFilters
         categoryMatches && statusMatches
     }
-    val visibleExperiences = board.experiences.filter { post ->
-        experienceTagFilter == null || experienceTagFilter in post.tags
-    }
+    val visibleExperiences = sortExperiences(
+        board.experiences.filter { post ->
+            experienceTagFilters.isEmpty() || post.tags.any { it in experienceTagFilters }
+        },
+        experienceSort,
+    )
     LaunchedEffect(section) {
+        showFilter = false
         if (section == "resumes") vm.ensureResumesLoaded()
         if (section == "experience") vm.ensureExperiencesLoaded()
     }
@@ -186,16 +212,37 @@ fun TeamBoardScreen(
                     ) {
                         ProfileAvatarButton(account, openProfile)
                         Spacer(Modifier.weight(1f))
-                        FilledTonalButton(
-                            onClick = {
-                                if (section != "experience" && account.user?.email.isNullOrBlank()) onEmailRequired()
-                                else publishChoice = true
-                            },
-                            contentPadding = PaddingValues(horizontal = 11.dp, vertical = 7.dp),
-                        ) {
-                            Icon(Icons.Rounded.Add, null, Modifier.size(17.dp))
-                            Spacer(Modifier.width(3.dp))
-                            Text("发布", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Box {
+                            PublishFlyButton(
+                                enabled = !board.actionBusy && !board.resumeActionBusy,
+                                expanded = publishChoice,
+                                onClick = {
+                                    if (section != "experience" && account.user?.email.isNullOrBlank()) {
+                                        onEmailRequired()
+                                    } else {
+                                        publishChoice = true
+                                    }
+                                },
+                            )
+                            DropdownMenu(
+                                expanded = publishChoice,
+                                onDismissRequest = { publishChoice = false },
+                                containerColor = Paper,
+                                shape = RoundedCornerShape(14.dp),
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text("发布队伍招募", fontSize = 13.sp) },
+                                    onClick = { completePublish(createTeam) },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("发布队友自荐", fontSize = 13.sp) },
+                                    onClick = { completePublish(createResume) },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("发布经验分享", fontSize = 13.sp) },
+                                    onClick = { completePublish { writeExperience(null) } },
+                                )
+                            }
                         }
                         OutlinedButton(
                             onClick = openMine,
@@ -225,8 +272,10 @@ fun TeamBoardScreen(
                             Spacer(Modifier.weight(1f))
                             if (board.actionBusy) CircularProgressIndicator(Modifier.size(15.dp), strokeWidth = 2.dp)
                             DiscoveryFilterButton(
-                                active = categoryFilter != null || teamStatusFilter != "all",
-                                onClick = { showFilter = true },
+                                active = categoryFilters.isNotEmpty() ||
+                                    teamStatusFilters.isNotEmpty() ||
+                                    teamSort != TeamRecruitmentSort.Latest,
+                                onClick = { showFilter = !showFilter },
                             )
                         }
                     }
@@ -257,8 +306,9 @@ fun TeamBoardScreen(
                             Spacer(Modifier.weight(1f))
                             if (board.resumeActionBusy) CircularProgressIndicator(Modifier.size(15.dp), strokeWidth = 2.dp)
                             DiscoveryFilterButton(
-                                active = categoryFilter != null || resumeStatusFilter != "all",
-                                onClick = { showFilter = true },
+                                active = categoryFilters.isNotEmpty() ||
+                                    resumeStatusFilters.isNotEmpty(),
+                                onClick = { showFilter = !showFilter },
                             )
                         }
                     }
@@ -291,8 +341,9 @@ fun TeamBoardScreen(
                             Text("${visibleExperiences.size} 篇经验", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.weight(1f))
                             DiscoveryFilterButton(
-                                active = experienceTagFilter != null,
-                                onClick = { showExperienceFilter = true },
+                                active = experienceTagFilters.isNotEmpty() ||
+                                    experienceSort != ExperienceSort.Latest,
+                                onClick = { showFilter = !showFilter },
                             )
                         }
                     }
@@ -338,75 +389,109 @@ fun TeamBoardScreen(
                 modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
             )
         }
-    }
-    if (publishChoice) {
-        AlertDialog(
-            onDismissRequest = { publishChoice = false },
-            title = { Text("发布内容") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    ActionButton("发布组队邀请", {
-                        publishChoice = false
-                        createTeam()
-                    }, Modifier.fillMaxWidth(), arrow = true)
-                    ActionButton("发布个人简历", {
-                        publishChoice = false
-                        createResume()
-                    }, Modifier.fillMaxWidth(), primary = false, arrow = true)
-                    ActionButton("发布经验分享", {
-                        publishChoice = false
-                        writeExperience(null)
-                    }, Modifier.fillMaxWidth(), primary = false, arrow = true)
+        FilterDropdownOverlay(
+            visible = showFilter,
+            onDismiss = { showFilter = false },
+            topPadding = 200.dp,
+            toggleTopPadding = 154.dp,
+            toggleEndPadding = ScreenPadding,
+        ) {
+            when (section) {
+                "teams" -> CompactFilterPanel(
+                    sortOptions = TeamRecruitmentSort.entries.map { it.key to it.label },
+                    selectedSort = teamSort.key,
+                    onSort = { teamSort = TeamRecruitmentSort.fromKey(it) },
+                    sections = listOf(
+                        FilterMenuSection(
+                            title = "赛事类别",
+                            options = account.options.competition_categories.map { it to it },
+                            selected = categoryFilters.toSet(),
+                            onToggle = {
+                                categoryFilters = categoryFilters.toggleFilterValue(it)
+                            },
+                            onClear = { categoryFilters = emptyList() },
+                        ),
+                        FilterMenuSection(
+                            title = "招募状态",
+                            options = listOf(
+                                "recruiting" to "招募中",
+                                "full" to "已满员",
+                                "closed" to "已截止",
+                            ),
+                            selected = teamStatusFilters.toSet(),
+                            onToggle = {
+                                teamStatusFilters = teamStatusFilters.toggleFilterValue(it)
+                            },
+                            onClear = { teamStatusFilters = emptyList() },
+                        ),
+                    ),
+                    onReset = {
+                        teamSort = TeamRecruitmentSort.Latest
+                        categoryFilters = emptyList()
+                        teamStatusFilters = emptyList()
+                    },
+                    onApply = { showFilter = false },
+                )
+                "resumes" -> CompactFilterPanel(
+                    sortOptions = emptyList(),
+                    selectedSort = "",
+                    onSort = {},
+                    sections = listOf(
+                        FilterMenuSection(
+                            title = "赛事类别",
+                            options = account.options.competition_categories.map { it to it },
+                            selected = categoryFilters.toSet(),
+                            onToggle = {
+                                categoryFilters = categoryFilters.toggleFilterValue(it)
+                            },
+                            onClear = { categoryFilters = emptyList() },
+                        ),
+                        FilterMenuSection(
+                            title = "简历状态",
+                            options = listOf("open" to "公开", "closed" to "已关闭"),
+                            selected = resumeStatusFilters.toSet(),
+                            onToggle = {
+                                resumeStatusFilters = resumeStatusFilters.toggleFilterValue(it)
+                            },
+                            onClear = { resumeStatusFilters = emptyList() },
+                        ),
+                    ),
+                    onReset = {
+                        categoryFilters = emptyList()
+                        resumeStatusFilters = emptyList()
+                    },
+                    onApply = { showFilter = false },
+                )
+                else -> {
+                    val tags = (
+                        listOf("杂谈") +
+                            account.options.competition_categories +
+                            board.experiences.flatMap { it.tags }
+                        ).distinct()
+                    CompactFilterPanel(
+                        sortOptions = ExperienceSort.entries.map { it.key to it.label },
+                        selectedSort = experienceSort.key,
+                        onSort = { experienceSort = ExperienceSort.fromKey(it) },
+                        sections = listOf(
+                            FilterMenuSection(
+                                title = "经验标签",
+                                options = tags.map { it to it },
+                                selected = experienceTagFilters.toSet(),
+                                onToggle = {
+                                    experienceTagFilters = experienceTagFilters.toggleFilterValue(it)
+                                },
+                                onClear = { experienceTagFilters = emptyList() },
+                            ),
+                        ),
+                        onReset = {
+                            experienceSort = ExperienceSort.Latest
+                            experienceTagFilters = emptyList()
+                        },
+                        onApply = { showFilter = false },
+                    )
                 }
-            },
-            confirmButton = {},
-            dismissButton = { TextButton(onClick = { publishChoice = false }) { Text("取消") } },
-        )
-    }
-    if (showFilter) {
-        DiscoveryFilterDialog(
-            categories = account.options.competition_categories,
-            category = categoryFilter,
-            status = if (section == "teams") teamStatusFilter else resumeStatusFilter,
-            resumeMode = section == "resumes",
-            close = { showFilter = false },
-            apply = { nextCategory, nextStatus ->
-                categoryFilter = nextCategory
-                if (section == "teams") teamStatusFilter = nextStatus else resumeStatusFilter = nextStatus
-                showFilter = false
-            },
-        )
-    }
-    if (showExperienceFilter) {
-        val availableTags = listOf("杂谈") + account.options.competition_categories +
-            board.experiences.flatMap { it.tags }
-        val tags = availableTags.distinct()
-        AlertDialog(
-            onDismissRequest = { showExperienceFilter = false },
-            title = { Text("筛选经验标签") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(
-                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(7.dp),
-                    ) {
-                        Chip("全部", experienceTagFilter == null) {
-                            experienceTagFilter = null
-                            showExperienceFilter = false
-                        }
-                        tags.forEach { tag ->
-                            Chip(tag, experienceTagFilter == tag) {
-                                experienceTagFilter = tag
-                                showExperienceFilter = false
-                            }
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showExperienceFilter = false }) { Text("关闭") }
-            },
-        )
+            }
+        }
     }
 }
 
@@ -731,6 +816,73 @@ private fun validateExperience(title: String, content: String): String? = when {
     else -> null
 }
 
+/*
+From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/smart-moth-68
+MIT License, Copyright (c) adamgiebl (Adam Giebl)
+*/
+@Composable
+private fun PublishFlyButton(
+    enabled: Boolean,
+    expanded: Boolean,
+    onClick: () -> Unit,
+) {
+    val iconOffset by animateDpAsState(
+        targetValue = if (expanded) 30.dp else 0.dp,
+        animationSpec = tween(280),
+        label = "Publish icon offset",
+    )
+    val labelOffset by animateDpAsState(
+        targetValue = if (expanded) 78.dp else 0.dp,
+        animationSpec = tween(300),
+        label = "Publish label offset",
+    )
+    val rotation by animateFloatAsState(
+        targetValue = if (expanded) 45f else 0f,
+        animationSpec = tween(300),
+        label = "Publish icon rotation",
+    )
+    val iconScale by animateFloatAsState(
+        targetValue = if (expanded) 1.1f else 1f,
+        animationSpec = tween(300),
+        label = "Publish icon scale",
+    )
+
+    Box(
+        Modifier.height(42.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (enabled) Gold else Edge)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 12.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.offset(x = iconOffset)
+                    .graphicsLayer {
+                        rotationZ = rotation
+                        scaleX = iconScale
+                        scaleY = iconScale
+                    }
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Rounded.Send,
+                    contentDescription = "发布",
+                    Modifier.size(18.dp),
+                    tint = if (enabled) Ink else Muted,
+                )
+            }
+            Spacer(Modifier.width(6.dp))
+            Text(
+                "发布",
+                Modifier.offset(x = labelOffset),
+                color = if (enabled) Ink else Muted,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+    }
+}
+
 @Composable
 private fun DiscoveryFilterButton(active: Boolean, onClick: () -> Unit) {
     Box(
@@ -748,90 +900,72 @@ private fun DiscoveryFilterButton(active: Boolean, onClick: () -> Unit) {
     }
 }
 
-@Composable
-private fun DiscoveryFilterDialog(
-    categories: List<String>,
-    category: String?,
-    status: String,
-    resumeMode: Boolean,
-    close: () -> Unit,
-    apply: (String?, String) -> Unit,
-) {
-    var nextCategory by rememberSaveable { mutableStateOf(category) }
-    var nextStatus by rememberSaveable { mutableStateOf(status) }
-    AlertDialog(
-        onDismissRequest = close,
-        title = { Text(if (resumeMode) "筛选简历" else "筛选队伍") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                FormTitle("赛事类别")
-                Row(
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Chip("全部", nextCategory == null) { nextCategory = null }
-                    categories.forEach { item ->
-                        Chip(item, nextCategory == item) { nextCategory = item }
-                    }
-                }
-                FormTitle(if (resumeMode) "简历状态" else "招募状态")
-                Row(
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    val options = if (resumeMode) {
-                        listOf("all" to "全部", "open" to "公开", "closed" to "已关闭")
-                    } else {
-                        listOf(
-                            "all" to "全部",
-                            "recruiting" to "招募中",
-                            "full" to "已满员",
-                            "closed" to "已截止",
-                        )
-                    }
-                    options.forEach { (value, label) ->
-                        Chip(label, nextStatus == value) { nextStatus = value }
-                    }
-                }
+private enum class TeamRecruitmentSort(val key: String, val label: String) {
+    Latest("latest", "发布时间"),
+    Deadline("deadline", "剩余截止日期"),
+    Openings("openings", "剩余空位");
+
+    companion object {
+        fun fromKey(key: String) = entries.firstOrNull { it.key == key } ?: Latest
+    }
+}
+
+private enum class ExperienceSort(val key: String, val label: String) {
+    Latest("latest", "发布时间"),
+    Likes("likes", "最多点赞");
+
+    companion object {
+        fun fromKey(key: String) = entries.firstOrNull { it.key == key } ?: Latest
+    }
+}
+
+private fun sortTeamRecruitments(
+    items: List<TeamRecruitment>,
+    sort: TeamRecruitmentSort,
+): List<TeamRecruitment> = when (sort) {
+    TeamRecruitmentSort.Latest -> items.sortedWith(
+        compareByDescending<TeamRecruitment> { parseTimeMillis(it.created_at) }
+            .thenByDescending { it.id },
+    )
+    TeamRecruitmentSort.Deadline -> items.sortedWith(
+        compareBy<TeamRecruitment> { it.is_expired }
+            .thenBy {
+                if (it.is_expired) Long.MAX_VALUE
+                else parseTimeMillis(it.recruitment_deadline).takeIf { value -> value != Long.MIN_VALUE }
+                    ?: Long.MAX_VALUE
             }
-        },
-        confirmButton = {
-            TextButton(onClick = { apply(nextCategory, nextStatus) }) { Text("应用筛选") }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = {
-                    nextCategory = null
-                    nextStatus = "all"
-                    apply(null, "all")
-                },
-            ) { Text("重置") }
-        },
+            .thenByDescending { parseTimeMillis(it.created_at) },
+    )
+    TeamRecruitmentSort.Openings -> items.sortedWith(
+        compareBy<TeamRecruitment> { it.is_expired }
+            .thenBy { remainingOpenings(it) }
+            .thenByDescending { parseTimeMillis(it.created_at) },
     )
 }
 
-@Composable
-private fun DiscoverySectionButton(
-    text: String,
-    selected: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        color = if (selected) Brown else Paper,
-        border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) Brown else Edge),
-    ) {
-        Text(
-            text,
-            Modifier.padding(vertical = 10.dp),
-            color = if (selected) Color.White else Ink,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        )
+private fun remainingOpenings(team: TeamRecruitment): Int =
+    (team.expected_recruits - team.accepted_count).coerceAtLeast(0)
+
+private fun sortExperiences(
+    items: List<ExperiencePost>,
+    sort: ExperienceSort,
+): List<ExperiencePost> = when (sort) {
+    ExperienceSort.Latest -> items.sortedWith(
+        compareByDescending<ExperiencePost> { parseTimeMillis(it.created_at) }
+            .thenByDescending { it.id },
+    )
+    ExperienceSort.Likes -> items.sortedWith(
+        compareByDescending<ExperiencePost> { it.like_count }
+            .thenByDescending { parseTimeMillis(it.created_at) }
+            .thenByDescending { it.id },
+    )
+}
+
+private fun parseTimeMillis(raw: String): Long {
+    if (raw.isBlank()) return Long.MIN_VALUE
+    return runCatching { Instant.parse(raw).toEpochMilli() }.getOrElse {
+        runCatching { OffsetDateTime.parse(raw).toInstant().toEpochMilli() }
+            .getOrDefault(Long.MIN_VALUE)
     }
 }
 
@@ -974,7 +1108,7 @@ internal fun TeamRecruitmentCard(
             Row(horizontalArrangement = Arrangement.spacedBy(11.dp), verticalAlignment = Alignment.CenterVertically) {
                 MetaItem(Icons.Rounded.CalendarMonth, deadlineLabel(post.recruitment_deadline, post.is_expired))
                 MetaItem(Icons.Rounded.Schedule, commitmentLabel(post.commitment_hours))
-                MetaItem(Icons.Rounded.LocationOn, post.collaboration_mode ?: "协作方式未定")
+                MetaItem(Icons.Rounded.LocationOn, post.collaboration_mode?.takeIf { it.isNotBlank() } ?: "未定")
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(post.owner.nickname ?: "发布者", color = Ink, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -1055,7 +1189,7 @@ private fun MetaItem(icon: androidx.compose.ui.graphics.vector.ImageVector, text
 }
 
 private fun commitmentLabel(hours: Int?): String =
-    hours?.let { "每周 $it 小时" } ?: "每周投入未定"
+    hours?.let { "每周 ${it}h" } ?: "未定"
 
 private fun deadlineLabel(raw: String, expired: Boolean): String {
     if (raw.isBlank()) return "请选择截止时间"
@@ -1626,7 +1760,7 @@ fun TeamDetailScreen(
                 .statusBarsPadding()
                 .padding(bottom = 12.dp),
         ) {
-            DetailBar("队伍详情", back)
+            DetailBar("招募详情", back)
             post?.let {
                 TeamDetailHeader(
                     it,
@@ -1663,7 +1797,7 @@ fun TeamDetailScreen(
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(13.dp)) {
                         MetaItem(Icons.Rounded.Schedule, commitmentLabel(post.commitment_hours))
-                        MetaItem(Icons.Rounded.LocationOn, post.collaboration_mode ?: "协作方式未定")
+                        MetaItem(Icons.Rounded.LocationOn, post.collaboration_mode?.takeIf { it.isNotBlank() } ?: "未定")
                     }
                     HorizontalDivider(color = Edge)
                     if (post.is_owner) {
@@ -2264,48 +2398,55 @@ internal fun TeamMemberRow(
     removeBusy: Boolean = false,
     onRemove: (() -> Unit)? = null,
 ) {
+    val shape = RoundedCornerShape(14.dp)
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = Paper,
-        shape = RoundedCornerShape(14.dp),
+        color = SoftGold,
+        shape = shape,
         border = androidx.compose.foundation.BorderStroke(1.dp, Edge),
     ) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 9.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(9.dp),
-        ) {
-            UserAvatar(
-                avatarData = member.avatar_data,
-                fallbackText = member.nickname?.firstOrNull()?.toString() ?: "同",
-                modifier = Modifier.size(36.dp),
-                shape = RoundedCornerShape(11.dp),
-                fontSize = 14.sp,
+        Box(Modifier.clip(shape)) {
+            NameCardBackground(
+                NameCardStyle.fromKey(member.name_card_style),
+                Modifier.matchParentSize(),
             )
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(9.dp),
+            ) {
+                UserAvatar(
+                    avatarData = member.avatar_data,
+                    fallbackText = member.nickname?.firstOrNull()?.toString() ?: "同",
+                    modifier = Modifier.size(36.dp),
+                    shape = RoundedCornerShape(11.dp),
+                    fontSize = 14.sp,
+                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        member.nickname ?: "未命名同学",
+                        color = Ink,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        member.college ?: "学院未填写",
+                        color = Muted,
+                        fontSize = 10.sp,
+                    )
+                }
                 Text(
-                    member.nickname ?: "未命名同学",
-                    color = Ink,
-                    fontSize = 13.sp,
+                    if (isLeader) "队长" else member.role_name.ifBlank { "成员" },
+                    Modifier.background(if (isLeader) Gold else PaleGold, RoundedCornerShape(8.dp))
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    color = if (isLeader) OnGold else Brown,
+                    fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                 )
-                Text(
-                    member.college ?: "学院未填写",
-                    color = Muted,
-                    fontSize = 10.sp,
-                )
-            }
-            Text(
-                if (isLeader) "队长" else member.role_name.ifBlank { "成员" },
-                Modifier.background(if (isLeader) Gold else PaleGold, RoundedCornerShape(8.dp))
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                color = if (isLeader) OnGold else Brown,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-            )
-            if (canRemove && !isLeader && onRemove != null) {
-                TextButton(onClick = onRemove, enabled = !removeBusy) {
-                    Text("移除", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+                if (canRemove && !isLeader && onRemove != null) {
+                    TextButton(onClick = onRemove, enabled = !removeBusy) {
+                        Text("移除", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+                    }
                 }
             }
         }
@@ -2803,9 +2944,16 @@ fun ResumeDetailScreen(
                             OutlinedButton(onClick = editResume, modifier = Modifier.weight(1f)) {
                                 Text("编辑", maxLines = 1)
                             }
-                            TextButton(
+                            OutlinedButton(
                                 onClick = { confirmDelete = true },
-                            ) { Text("删除", color = MaterialTheme.colorScheme.error) }
+                                modifier = Modifier.weight(1f),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.error.copy(alpha = 0.72f),
+                                ),
+                            ) {
+                                Text("删除", color = MaterialTheme.colorScheme.error)
+                            }
                         }
                     } else {
                         when (resume.sent_invitation_status) {
@@ -2951,6 +3099,68 @@ private fun ResumeInviteDialog(
     )
 }
 
+/*
+From Uiverse.io by srinivasaiml - https://uiverse.io/srinivasaiml/calm-parrot-39
+MIT License, Copyright (c) srinivasaiml (Srinivas )
+*/
+@Composable
+private fun MinePillRadio(
+    options: List<Pair<String, String>>,
+    selected: String,
+    onSelect: (String) -> Unit,
+) {
+    val selectedIndex = options.indexOfFirst { it.first == selected }.coerceAtLeast(0)
+    val indicator = remember { Animatable(selectedIndex.toFloat()) }
+    LaunchedEffect(selectedIndex) {
+        indicator.animateTo(selectedIndex.toFloat(), animationSpec = tween(300))
+    }
+    val shape = RoundedCornerShape(14.dp)
+    BoxWithConstraints(
+        Modifier.fillMaxWidth().height(46.dp)
+            .clip(shape)
+            .background(Color(0xFFF0EADD), shape)
+            .border(1.dp, Color(0x14000000), shape)
+            .padding(4.dp)
+    ) {
+        val itemWidth = maxWidth / options.size
+        Box(
+            Modifier.align(Alignment.BottomStart)
+                .offset(x = itemWidth * indicator.value)
+                .width(itemWidth)
+                .height(3.dp)
+                .padding(horizontal = 10.dp)
+                .background(
+                    Brush.horizontalGradient(listOf(Gold, Brown.copy(alpha = 0.72f))),
+                    CircleShape,
+                )
+        )
+        Row(Modifier.fillMaxSize()) {
+            options.forEach { (key, label) ->
+                val active = key == selected
+                val color by animateColorAsState(
+                    targetValue = if (active) Brown else Muted,
+                    animationSpec = tween(220),
+                    label = "Mine pill radio color",
+                )
+                Box(
+                    Modifier.weight(1f).fillMaxHeight()
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable { onSelect(key) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        label,
+                        color = color,
+                        fontSize = 11.sp,
+                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
 @Composable
 fun DiscoveryMineScreen(
     vm: TeamBoardViewModel,
@@ -2975,28 +3185,24 @@ fun DiscoveryMineScreen(
     }
     val postedRecruitments = board.items.filter { it.is_owner }
     val appliedTeams = board.items.filter { it.my_response_id != null }
-    val incomingCount = board.incomingApplications.count { it.status == "pending" } +
-        board.resumeInvitations.count { it.status == "pending" }
     Column(Modifier.fillMaxSize().background(Cream)) {
-        DetailBar("我的组队", back)
+        DetailBar("我的发布", back)
         Column(
             Modifier.weight(1f).verticalScroll(mineScrollState)
                 .padding(horizontal = ScreenPadding).padding(bottom = 22.dp),
             verticalArrangement = Arrangement.spacedBy(9.dp),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DiscoverySectionButton("发布的招募 ${postedRecruitments.size}", section == "teams", Modifier.weight(1f)) { vm.selectMineSection("teams") }
-                DiscoverySectionButton("发布的简历 ${board.myResumes.size}", section == "resumes", Modifier.weight(1f)) { vm.selectMineSection("resumes") }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DiscoverySectionButton("申请的队伍 ${appliedTeams.size}", section == "applied", Modifier.weight(1f)) { vm.selectMineSection("applied") }
-                DiscoverySectionButton("发来的申请 $incomingCount", section == "incoming", Modifier.weight(1f)) { vm.selectMineSection("incoming") }
-            }
-            DiscoverySectionButton(
-                "我的经验 ${board.myExperiences.size}",
-                section == "experience",
-                Modifier.fillMaxWidth(),
-            ) { vm.selectMineSection("experience") }
+            MinePillRadio(
+                options = listOf(
+                    "teams" to "招募",
+                    "resumes" to "自荐",
+                    "applied" to "申请",
+                    "incoming" to "待处理",
+                    "experience" to "经验",
+                ),
+                selected = section,
+                onSelect = vm::selectMineSection,
+            )
             when {
                 board.mineLoading && section in listOf("resumes", "incoming") -> Loading()
                 section == "teams" -> {
@@ -4013,7 +4219,7 @@ private fun TeamDraftPreview(
             ) {
                 MetaItem(Icons.Rounded.CalendarMonth, deadlineDateLabel(deadline))
                 MetaItem(Icons.Rounded.Schedule, commitmentLabel(commitmentHours))
-                MetaItem(Icons.Rounded.LocationOn, collaborationMode ?: "协作方式未定")
+                MetaItem(Icons.Rounded.LocationOn, collaborationMode?.takeIf { it.isNotBlank() } ?: "未定")
             }
             if (contacts.isNotEmpty()) {
                 ContactCapsules(contacts, contacts.first().type, contacts.first().value)

@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -30,6 +31,13 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.invisibleToUser
 import androidx.compose.ui.unit.dp
 import com.hustomorrow.app.ui.navigation.Screen
+
+internal class CardRevealHistory {
+    val revealedKeys = mutableSetOf<String>()
+}
+
+internal val LocalCardRevealHistory = staticCompositionLocalOf<CardRevealHistory?> { null }
+internal val LocalCardRevealNamespace = staticCompositionLocalOf { "" }
 
 internal val Screen.depth: Int
     get() = when (this) {
@@ -52,11 +60,13 @@ internal val Screen.depth: Int
 
 internal fun pageTransition(forward: Boolean, tab: Boolean = false): ContentTransform {
     val direction = if (forward) 1 else -1
-    val widthDivisor = if (tab) 4 else 10
-    val enter = fadeIn(tween(if (tab) 420 else 180)) +
-        slideInHorizontally(tween(if (tab) 640 else 260, easing = FastOutSlowInEasing)) { direction * it / widthDivisor }
-    val exit = fadeOut(tween(if (tab) 360 else 150)) +
-        slideOutHorizontally(tween(if (tab) 560 else 200, easing = FastOutSlowInEasing)) { -direction * it / widthDivisor }
+    val widthDivisor = if (tab) 5 else 10
+    val fadeMillis = if (tab) 300 else 220
+    val slideMillis = if (tab) 420 else 300
+    val enter = fadeIn(tween(fadeMillis)) +
+        slideInHorizontally(tween(slideMillis, easing = FastOutSlowInEasing)) { direction * it / widthDivisor }
+    val exit = fadeOut(tween(fadeMillis)) +
+        slideOutHorizontally(tween(slideMillis, easing = FastOutSlowInEasing)) { -direction * it / widthDivisor }
     return enter togetherWith exit
 }
 
@@ -98,7 +108,6 @@ internal fun Modifier.reveal(delayMillis: Int = 0): Modifier {
     )
     return graphicsLayer {
         alpha = progress
-        translationY = (1f - progress) * 16.dp.toPx()
         val scale = 0.95f + progress * 0.05f
         scaleX = scale
         scaleY = scale
@@ -110,15 +119,24 @@ internal fun Modifier.reveal(delayMillis: Int = 0): Modifier {
 internal fun Modifier.staggeredReveal(
     index: Int,
     key: Any? = null,
-    delayStepMillis: Int = 28,
+    delayStepMillis: Int = 18,
 ): Modifier {
-    var visible by remember(key) { mutableStateOf(false) }
-    LaunchedEffect(key) { visible = true }
-    val delay = minOf(index, 4) * delayStepMillis
+    val history = LocalCardRevealHistory.current
+    val namespace = LocalCardRevealNamespace.current
+    val revealKey = "$namespace:${key?.toString() ?: "index-$index"}"
+    val alreadyRevealed = history?.revealedKeys?.contains(revealKey) == true
+    var visible by remember(key, revealKey) { mutableStateOf(alreadyRevealed) }
+    LaunchedEffect(key, revealKey) {
+        if (!visible) {
+            history?.revealedKeys?.add(revealKey)
+            visible = true
+        }
+    }
+    val delay = minOf(index, 3) * delayStepMillis
     val progress by animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
         animationSpec = tween(
-            durationMillis = 320,
+            durationMillis = 260,
             delayMillis = delay,
             easing = FastOutSlowInEasing,
         ),
@@ -126,8 +144,7 @@ internal fun Modifier.staggeredReveal(
     )
     return graphicsLayer {
         alpha = progress
-        translationY = (1f - progress) * 18.dp.toPx()
-        val scale = 0.95f + progress * 0.05f
+        val scale = 0.96f + progress * 0.04f
         scaleX = scale
         scaleY = scale
         transformOrigin = TransformOrigin(0.5f, 0.08f)

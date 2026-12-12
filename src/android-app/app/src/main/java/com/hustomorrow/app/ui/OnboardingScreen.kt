@@ -5,9 +5,14 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.graphics.Paint as AndroidPaint
 import android.graphics.Typeface
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -46,6 +51,7 @@ import com.hustomorrow.app.ui.theme.*
 import com.hustomorrow.app.ui.viewmodel.AccountState
 import com.hustomorrow.app.ui.viewmodel.AccountViewModel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -126,7 +132,6 @@ fun WelcomeScreen(
                 onClick = onEmailLogin,
                 enabled = !busy,
                 primary = true,
-                trailingArrow = true,
             )
             Spacer(Modifier.height(11.dp))
             CircuitWelcomeButton(
@@ -282,28 +287,101 @@ private fun CircuitWelcomeButton(
     onClick: () -> Unit,
     enabled: Boolean,
     primary: Boolean,
-    trailingArrow: Boolean = false,
 ) {
-    val shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
+    /*
+    From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/new-bird-34
+    MIT License, Copyright (c) adamgiebl (Adam Giebl)
+    */
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(15.dp)
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    var activating by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val textColor = when {
+        !enabled -> Color(0xFF8E856E)
+        primary -> Color(0xFF171208)
+        else -> CircuitIvory
+    }
     Button(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp),
+        onClick = {
+            if (!enabled || activating) return@Button
+            activating = true
+            scope.launch {
+                delay(320)
+                onClick()
+                activating = false
+            }
+        },
+        interactionSource = interaction,
+        modifier = Modifier.fillMaxWidth().height(56.dp),
         enabled = enabled,
         shape = shape,
-        border = if (primary) null else BorderStroke(1.dp, CircuitGold.copy(alpha = 0.78f)),
+        border = if (primary) null else BorderStroke(1.dp, CircuitGold.copy(alpha = 0.82f)),
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (primary) CircuitGold else Color(0xCC111008),
+            containerColor = Color.Transparent,
             contentColor = if (primary) Color(0xFF171208) else CircuitIvory,
-            disabledContainerColor = Color(0xFF272318),
+            disabledContainerColor = Color.Transparent,
             disabledContentColor = Color(0xFF8E856E),
         ),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
+        contentPadding = PaddingValues(0.dp),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
     ) {
-        Text(text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        if (trailingArrow) {
-            Spacer(Modifier.width(8.dp))
-            Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, Modifier.size(19.dp))
+        BoxWithConstraints(
+            Modifier.fillMaxSize()
+                .background(if (primary) CircuitGold else Color.Transparent, shape)
+                .then(
+                    if (!enabled) Modifier.background(Color(0xFF272318), shape)
+                    else Modifier
+                )
+        ) {
+            Text(
+                text,
+                Modifier.align(Alignment.Center),
+                color = textColor,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.4.sp,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+            val iconWidth by animateDpAsState(
+                targetValue = if ((pressed || activating) && enabled) maxWidth - 8.dp else 42.dp,
+                animationSpec = tween(durationMillis = 240),
+                label = "Login button icon width",
+            )
+            Box(
+                Modifier.align(Alignment.CenterEnd)
+                    .padding(end = 5.dp)
+                    .width(iconWidth)
+                    .height(42.dp)
+                    .background(
+                        when {
+                            !enabled -> Color(0xFF3A3428)
+                            primary -> Color.White
+                            else -> Color(0xE6111008)
+                        },
+                        androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                    )
+                    .then(
+                        if (primary) Modifier
+                        else Modifier.border(
+                            1.dp,
+                            CircuitGold.copy(alpha = 0.72f),
+                            androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                        )
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Rounded.ArrowForward,
+                    contentDescription = null,
+                    Modifier.size(19.dp),
+                    tint = when {
+                        !enabled -> Color(0xFF77705E)
+                        primary -> Color(0xFF77521B)
+                        else -> CircuitGold
+                    },
+                )
+            }
         }
     }
 }
