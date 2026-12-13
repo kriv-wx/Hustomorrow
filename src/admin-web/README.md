@@ -12,11 +12,22 @@
 | `CollegeWorkspace.tsx` | 管理学院的名称、顺序和启用状态 |
 | `api.ts` | 封装 `/api/v1` 请求、管理员 Bearer token 和 API 错误 |
 
-## 账号与网络
+## 本地启动
 
-开发服务器通过 `vite.config.ts` 把同源 `/api` 转发给 `HUSTOMORROW_API_PROXY` 指定的 API 根地址，默认 `http://127.0.0.1:8000`。生产把 `dist/` 作为静态站点提供，反向代理在同一域名保留 `/api/v1` 前缀并转发。后端验证管理员权限。
+先按[本地部署](../../README.md#本地部署)启动后端并确认 API 就绪。使用 Node.js 24，在当前目录运行下面的命令。
 
-「开发登录」使用后端配置的邮箱白名单和开发登录密钥。「访问令牌」使用后端签发的管理员令牌。部署及令牌签发命令见[项目部署说明](../../README.md)。
+```powershell
+npm.cmd ci
+npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+打开 [Web 管理端](http://127.0.0.1:5173)，在「开发登录」使用后端 `.env` 中的 `ADMIN_EMAILS` 和 `DEV_LOGIN_SECRET`。macOS/Linux 使用 `npm`。
+
+## 网络与部署
+
+Vite 通过 `vite.config.ts` 将同源 `/api` 转发到 `http://127.0.0.1:8000`。连接共享 API 时，在启动 Vite 前设置 `HUSTOMORROW_API_PROXY` 为后端根地址，如 `https://api.example.com`。Vite 会保留请求的 `/api/v1/` 路径。
+
+执行 `npm run build` 检查 TypeScript 并生成 `dist/`。生产部署将 `dist/` 作为静态站点提供，反向代理在同一域名转发 `/api/v1/`。管理端通过「访问令牌」登录，令牌由后端签发。 [服务器部署和令牌签发](../../README.md#服务器部署)
 
 ## 维护与验证
 
@@ -24,4 +35,4 @@
 - 处理赛事反馈时先查看原文。报名截止日期、精度和原文证据一起更新。保存时同时校验反馈和赛事版本，如有并发修改需重新加载。
 - 用户监测的「邮箱注册」使用 `email_registered_users`，按经 Supabase 邮箱验证的用户去重。`registered_users` 包含设置了邮箱的账号，每日新增曲线包含游客。
 
-从本目录执行 `npm ci` 安装锁定依赖，`npm run dev` 启动开发服务器，`npm run build` 检查 TypeScript 并产出 `dist/`。后端接口见 [API 契约](../backend/API_CONTRACT.md)。
+后端接口见 [API 契约](../backend/API_CONTRACT.md)。

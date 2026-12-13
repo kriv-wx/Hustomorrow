@@ -30,7 +30,7 @@
 
 ## 服务器部署
 
-先按[项目部署说明](../../../README.md#服务器部署)启动 PostgreSQL 并运行迁移。默认在 `src/backend/.secrets/deepseek_key` 和 `src/backend/.secrets/database_url` 分别存放模型密钥和 Worker 数据库连接串。也可通过 `DEEPSEEK_KEY_FILE`、`INGESTION_DATABASE_FILE` 指向其他私有文件。
+先按[项目部署说明](../../../README.md#服务器部署)启动后端 Compose，等待 API 容器完成迁移并就绪。只演示 App 和 Web 时可以直接导入仓库种子。需要定时抓取赛事时，再启动 Worker。默认在 `src/backend/.secrets/deepseek_key` 和 `src/backend/.secrets/database_url` 分别存放模型密钥和 Worker 数据库连接串。也可通过 `DEEPSEEK_KEY_FILE`、`INGESTION_DATABASE_FILE` 指向其他私有文件。
 
 容器与 PostgreSQL 使用同一个 Compose 网络时，连接串格式为 `postgresql://<用户>:<密码>@postgres:5432/<库名>`。数据库凭据中的保留字符需按 URL 编码。`LLM_PROVIDER` 默认 `deepseek`，也支持 `ppio`。需要指定模型时设置 `DEEPSEEK_MODEL`。默认每 6 小时在北京时间 00、06、12、18 点轮询，可调整 `CRAWL_INTERVAL_HOURS`。
 
@@ -86,4 +86,4 @@ python -m data_pipeline.mentors --missing-only --no-llm
 python -m app.scripts.import_seed
 ```
 
-种子导入命令同时处理赛事、导师和社团。学院命名与数据核对可参考[华中科技大学院系设置](https://www.hust.edu.cn/yxsz.htm)和[学校教师主页](https://faculty.hust.edu.cn/xy_list.jsp?urltype=tree.TreeTempUrl&wbtreeid=1031)。
+种子导入命令同时处理赛事、导师和社团。API 镜像在构建时复制种子文件。如果通过 API 容器导入更新后的快照，先用 `up -d --build --wait` 更新 API 镜像和容器，再执行[种子导入命令](../../../README.md#1-配置并启动-api)。学院命名与数据核对可参考[华中科技大学院系设置](https://www.hust.edu.cn/yxsz.htm)和[学校教师主页](https://faculty.hust.edu.cn/xy_list.jsp?urltype=tree.TreeTempUrl&wbtreeid=1031)。

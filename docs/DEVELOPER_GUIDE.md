@@ -8,6 +8,6 @@
 
 ## 共享后端
 
-局域网联调由后端所在电脑使用 `--host 0.0.0.0` 启动 FastAPI，在局域网放行端口 `8000`。真机在构建时传入 `-PapiBaseUrl=http://<后端电脑局域网IP>:8000/api/v1/`。Web 管理端在启动 Vite 前设置 `HUSTOMORROW_API_PROXY` 为后端根地址，例如 `http://192.168.1.20:8000`。跨网段使用团队的 HTTPS 后端入口。
+局域网联调时，在后端电脑的 `src/backend/.env` 将 `API_BIND_ADDRESS` 设为电脑的局域网 IP，重新运行 Compose 启动命令，并在防火墙放行局域网访问 `8000`。采用宿主机 Python 调试时，可以通过 Uvicorn 的 `--host` 指定监听地址。真机在构建时传入 `-PapiBaseUrl=http://<后端电脑局域网IP>:8000/api/v1/`。Web 管理端在启动 Vite 前设置 `HUSTOMORROW_API_PROXY` 为后端根地址，例如 `http://192.168.1.20:8000`。跨网段使用团队的 HTTPS 后端入口。
 
 每位开发者通过本机 Docker 卷保存测试数据。联调时先确认 Web 和 App 实际连接同一个后端。可以用游客在 App 提交一条赛事纠错，然后在 Web「反馈管理」核对工单是否出现。
